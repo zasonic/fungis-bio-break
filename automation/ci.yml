@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pip install build
+        if: matrix.python-version == '3.12'
+      - run: ruff check src tests scripts
+      - run: pytest
+      - run: python scripts/generate_atlas.py
+      - run: python scripts/export_schemas.py
+      - run: git diff --exit-code -- docs/SOURCES.md schemas
+      - run: python -m build
+        if: matrix.python-version == '3.12'
+      - name: Build container image
+        if: matrix.python-version == '3.12'
+        run: docker build -t fungis-bio-break:ci .
+      - name: Verify unprivileged container can write a run
+        if: matrix.python-version == '3.12'
+        run: >-
+          docker run --rm --entrypoint python fungis-bio-break:ci -c
+          "from pathlib import Path; from fungis_bio_break.storage import RunStore;
+          store = RunStore(Path('/work/runs/container-smoke'));
+          store.write_records([]); print('container workspace writable')"

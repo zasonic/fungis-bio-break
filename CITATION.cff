@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Fungi's Bio Break"
+message: "If you use this software, please cite it and every upstream data resource used."
+type: software
+version: 0.1.0
+date-released: 2026-12-25
+repository-code: "https://github.com/zasonic/fungis-bio-break"
+url: "https://github.com/zasonic/fungis-bio-break"
+license: MIT
+authors:
+  - name: "Fungi's Bio Break contributors"
+abstract: "A provenance-first, multimodal fungal data aggregation CLI and source atlas."
+keywords:
+  - fungi
+  - mycology
+  - bioinformatics
+  - biodiversity
+  - provenance
+  - FAIR data
