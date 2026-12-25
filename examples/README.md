@@ -20,6 +20,26 @@ fbb collect "Pleurotus ostreatus" \
 
 Review `statuses.json` before interpreting counts. An upstream error or empty result is not biological absence.
 
+## Collect a bacterial strain and occurrence
+
+```bash
+fbb collect "Escherichia coli" \
+  --sources bacdive,gbif,uniprot \
+  --gbif-kingdom Bacteria \
+  --limit 3
+```
+
+BacDive preserves the complete nested strain record and reports whether its bounded lookup/fetch finished. `--gbif-kingdom` scopes only GBIF; it is not a cross-connector filter. Inspect `statuses.json` and each BacDive record's `attributes.lookup` metadata before treating results as complete.
+
+## Route to yeast specialists
+
+```bash
+fbb sources list --organism yeast
+fbb collect "Saccharomyces cerevisiae" --sources gbif,uniprot --limit 3
+```
+
+Yeasts are fungi, so the default GBIF Fungi scope remains appropriate. Use the atlas to reach SGD, PomBase, CGD, JaponicusDB, YEASTRACT+, and other specialist resources rather than expecting one general connector to replace their curation.
+
 ## Resolve chemistry separately from biological origin
 
 ```bash

@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import sys
-from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,14 +19,17 @@ def escape(value: str) -> str:
 def main() -> None:
     sources = load_sources()
     lines = [
-        "# Fungal data source atlas",
+        "# Fungal, yeast, and bacterial data source atlas",
         "",
         "> Generated from `registry/sources.yaml`. Edit the YAML, not this file.",
         "",
         "This atlas is a routing layer, not a claim that every resource has the same scope, quality,",
         "license, or taxonomic interpretation. `registry-only` means no executable adapter is shipped;",
         "it does not mean the resource is less valuable. License fields marked for verification must be",
-        "checked against the upstream release before redistribution.",
+        "checked against the upstream release before redistribution. Organism groups are routing tags for",
+        "this project's fungal, yeast, bacterial, and archaeal coverage; they are not exhaustive taxonomic",
+        "statements about each resource.",
+        "Yeasts remain fungi, and archaea are never relabelled as bacteria.",
         "",
         "## Connector status",
         "",
@@ -36,30 +38,24 @@ def main() -> None:
         "- **download-only:** use the upstream versioned download; no live adapter is implied.",
         "- **registry-only:** reviewed routing metadata; implementation has not been verified.",
         "",
-        "## Sources by modality",
+        "## Reviewed sources",
         "",
+        "Use `fbb sources list --organism <group>` or `--modality <type>` for filtered views.",
+        "",
+        "| Source | Organisms | Modalities | Access | Auth | Connector | Identifiers | License / rights |",
+        "|---|---|---|---|---|---|---|---|",
     ]
-    grouped: dict[str, list] = defaultdict(list)
-    for source in sources.values():
-        for modality in source.modalities:
-            grouped[modality].append(source)
-    for modality in sorted(grouped):
-        lines.extend(
-            [
-                f"### {modality.replace('-', ' ').title()}",
-                "",
-                "| Source | Access | Auth | Connector | Identifiers | License / rights |",
-                "|---|---|---|---|---|---|",
-            ]
+    for source in sorted(sources.values(), key=lambda item: item.name.lower()):
+        identifiers = ", ".join(f"`{item}`" for item in source.identifiers) or "—"
+        organisms = ", ".join(source.organism_groups)
+        modalities = ", ".join(source.modalities)
+        license_note = source.license if source.license_verified else f"[unverified] {source.license}"
+        lines.append(
+            f"| [{escape(source.name)}]({source.homepage}) | {escape(organisms)} | {escape(modalities)} "
+            f"| {source.access} | {source.auth} | `{source.connector}` "
+            f"| {escape(identifiers)} | {escape(license_note)} |"
         )
-        for source in sorted(grouped[modality], key=lambda item: item.name.lower()):
-            identifiers = ", ".join(f"`{item}`" for item in source.identifiers) or "—"
-            license_note = source.license if source.license_verified else f"[unverified] {source.license}"
-            lines.append(
-                f"| [{escape(source.name)}]({source.homepage}) | {source.access} | {source.auth} "
-                f"| `{source.connector}` | {escape(identifiers)} | {escape(license_note)} |"
-            )
-        lines.append("")
+    lines.append("")
     lines.extend(
         [
             "## Full review notes",

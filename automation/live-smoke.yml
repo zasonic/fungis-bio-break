@@ -20,6 +20,14 @@ jobs:
       - run: python -m pip install .
       - name: Resolve a fungal name
         run: fbb resolve "Pleurotus ostreatus" --limit 2 --output-root smoke-runs
+      - name: Collect a bacterial strain and occurrence
+        run: >-
+          fbb collect "Escherichia coli" --sources bacdive,gbif
+          --gbif-kingdom Bacteria --limit 1 --output-root smoke-runs
+      - name: Collect a yeast occurrence and protein
+        run: >-
+          fbb collect "Saccharomyces cerevisiae" --sources gbif,uniprot
+          --limit 1 --output-root smoke-runs
       - name: Upload smoke evidence
         if: always()
         uses: actions/upload-artifact@v4

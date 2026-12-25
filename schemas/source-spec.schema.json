@@ -32,6 +32,13 @@
       "title": "Modalities",
       "type": "array"
     },
+    "organism_groups": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Organism Groups",
+      "type": "array"
+    },
     "identifiers": {
       "items": {
         "type": "string"
@@ -79,8 +86,8 @@
       "title": "License Verified",
       "type": "boolean"
     },
-    "fungi_scope": {
-      "title": "Fungi Scope",
+    "organism_scope": {
+      "title": "Organism Scope",
       "type": "string"
     },
     "notes": {
@@ -98,7 +105,7 @@
     "auth",
     "connector",
     "license",
-    "fungi_scope"
+    "organism_scope"
   ],
   "title": "SourceSpec",
   "type": "object",

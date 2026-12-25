@@ -8,6 +8,12 @@ This roadmap uses capability waves rather than calendar commitments. Each wave h
 
 **Exit gate:** clean package build; registry/connector consistency; offline suite passes; live failures are reported explicitly; no silent taxonomy or biological-association merging.
 
+## Wave 1b — bacterial and yeast expansion (delivered in v0.2.0)
+
+**Deliverables:** explicit organism-routing tags, a yeast source filter, kingdom-selectable GBIF queries with Fungi as the default, a paginated BacDive REST v2 connector, and specialist bacterial/archaeal and yeast atlas entries.
+
+**Exit gate:** bacterial and yeast live queries produce schema-valid records; BacDive preserves full nested records and domain labels; pagination or missing-ID shortfalls set `complete=false`; all offline tests and registry/connector checks pass. This wave does not claim enumeration of every organism or every upstream record.
+
 ## Wave 2 — versioned fungal downloads
 
 **Candidates:** UNITE release files, GlobalFungi, FungalTraits/FunFun, Catalogue of Life/ChecklistBank exports, Ensembl Fungi, FungiDB where access permits, and other resources whose upstream terms allow automated retrieval.

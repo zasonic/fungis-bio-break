@@ -2,7 +2,7 @@
 
 ## Decision
 
-Build a **federated assertion collector**, not another authoritative fungal database. Existing resources already curate names, sequences, genomes, occurrences, traits, and literature. Fungi's Bio Break connects those resources, preserves their evidence and disagreements, and makes small research queries reproducible.
+Build a **federated assertion collector**, not another authoritative taxonomy or organism database. Existing resources already curate names, strains, sequences, genomes, occurrences, traits, and literature. Fungi's Bio Break connects those resources across fungi, yeasts, bacteria, and explicitly labelled archaeal records, preserves their evidence and disagreements, and makes small research queries reproducible.
 
 ## First-release flow
 
@@ -39,14 +39,22 @@ The common envelope normalizes provenance and routing fields:
 - Differences between observation, specimen, sequence, prediction, and experiment.
 - Entry-level PDB matches versus chain/entity-level organism assignments.
 - Literature mentions versus demonstrated biological associations.
-- Compound identity versus fungal origin, production, or bioactivity.
+- Compound identity versus organism origin, production, or bioactivity.
+- Bacterial versus archaeal domains, and strain-level observations versus species-level generalizations.
+- Curated regulatory or interaction evidence versus predicted or orthology-inferred associations.
 - Empty search results versus biological absence.
 
 ## Identity policy
 
-No universal “master taxon ID” is invented. GBIF usage keys, NCBI Taxonomy IDs, UNITE Species Hypothesis DOIs, INSDC accessions, UniProt accessions, DOIs, PMIDs/PMCIDs, InChIKeys, PubChem CIDs, and PDB IDs remain distinct. GBIF v2 keys are retained with their `checklistKey` because they are checklist-scoped and may be alphanumeric. Crosswalks must be explicit, source-attributed assertions with relationship types; string equality is not enough.
+No universal “master taxon ID” is invented. GBIF usage keys, NCBI Taxonomy IDs, UNITE Species Hypothesis DOIs, INSDC accessions, UniProt accessions, BacDive strain IDs and record DOIs, GTDB releases/species clusters, DOIs, PMIDs/PMCIDs, InChIKeys, PubChem CIDs, and PDB IDs remain distinct. A BacDive strain ID is not recast as a universal taxon ID. GBIF v2 keys are retained with their `checklistKey` because they are checklist-scoped and may be alphanumeric. Crosswalks must be explicit, source-attributed assertions with relationship types; string equality is not enough.
 
-Name matching is scoped to Fungi where the API supports it, but fungal-only filtering does not eliminate homonyms, synonym conflicts, outdated classifications, or mixed-species records. Review match confidence and provenance before joining. Curated mappings should use SSSOM with predicate, justification, author, confidence, mapping-set version, and license; `skos:exactMatch` is reserved for genuine equivalence and is never inferred transitively.
+GBIF name matching is scoped to a declared kingdom: Fungi remains the backward-compatible default, while Bacteria and Archaea require explicit CLI selection. Kingdom filtering does not eliminate homonyms, synonym conflicts, outdated classifications, or mixed-species records. BacDive preserves the source's own `domain` value, so Archaea are never silently relabelled as Bacteria. GTDB genome-based taxonomy, LPSN nomenclature, NCBI Taxonomy, and GBIF checklist matches remain separate assertions. Review match confidence and provenance before joining. Curated mappings should use SSSOM with predicate, justification, author, confidence, mapping-set version, and license; `skos:exactMatch` is reserved for genuine equivalence and is never inferred transitively.
+
+## Organism and evidence routing
+
+`SourceSpec.organism_groups` is a routing field, separate from data modalities. It supports atlas filters for fungi, yeasts, bacteria, archaea, oomycetes, and viruses where reviewed; these tags are project-relevant coverage, not exhaustive statements about every taxon in a resource. `organism_scope` retains the prose scope, and the legacy `fungi_scope` input key remains a deprecated validation alias for compatibility. GBIF's `--gbif-kingdom` option is deliberately source-specific and is never represented as a filter on BacDive or other connectors.
+
+Specialist evidence remains specialist evidence: FYPO is vocabulary rather than a phenotype assertion; BioGRID physical and genetic interactions remain distinct; IntAct expansion status must be retained; STRING and eggNOG predictions are not experimental interactions; YEASTRACT direct, indirect, motif-predicted, and orthology-inferred associations are not interchangeable. CARD/VFDB noncommercial terms and YEASTRACT+ custom substantial-copy terms are routing metadata, not permissions granted by this repository.
 
 ## Standards to reuse
 
@@ -66,8 +74,8 @@ Name matching is scoped to Fungi where the API supports it, but fungal-only filt
 
 ### Included now
 
-- Reviewed, machine-readable source atlas.
-- Small bounded API queries with exact raw JSON capture.
+- Reviewed, machine-readable source atlas with explicit organism routing.
+- Small bounded API queries with exact raw JSON capture, including bounded multi-page BacDive lookup/fetch batches.
 - Common assertion envelope and machine-readable schemas.
 - Per-source completion states, checksums, retrieval events, and run manifests.
 - Credential-redacted request/query metadata; raw bytes are stored after HTTP content decoding.
@@ -92,4 +100,4 @@ Name matching is scoped to Fungi where the API supports it, but fungal-only filt
 
 ## Failure and quality gates
 
-A release should not pass if registry entries and executable connector declarations disagree, raw files lack hashes, connector failures are converted to empty biological results, tests require live services, or a new adapter silently creates organism–compound or organism–literature relationships from search terms alone.
+A release should not pass if registry entries and executable connector declarations disagree, raw files lack hashes, connector failures are converted to empty biological results, detected pagination shortfalls are marked complete, Bacteria and Archaea are conflated, tests require live services, or a new adapter silently creates organism–compound or organism–literature relationships from search terms alone.
