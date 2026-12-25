@@ -33,3 +33,24 @@ def test_record_id_is_namespaced_not_a_new_global_identifier():
 def test_source_status_rejects_ambiguous_status():
     with pytest.raises(ValidationError):
         SourceStatus(source="example", status="no_data", query={})
+
+
+def test_source_spec_accepts_legacy_fungi_scope_keyword():
+    from fungis_bio_break.models import SourceSpec
+
+    legacy = {
+        "id": "legacy",
+        "name": "Legacy source",
+        "homepage": "https://example.org",
+        "modalities": ["taxonomy"],
+        "access": "web",
+        "auth": "none",
+        "connector": "registry-only",
+        "license": "Check upstream",
+        "fungi_scope": "Legacy fungal scope",
+    }
+    source = SourceSpec(**legacy)
+    assert source.organism_scope == "Legacy fungal scope"
+    assert source.organism_groups == ["fungi"]
+    assert "fungi_scope" not in source.model_dump()
+    assert source.model_dump()["organism_scope"] == "Legacy fungal scope"

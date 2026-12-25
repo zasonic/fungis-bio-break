@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 Status = Literal["success", "empty", "error", "not_verified"]
 
@@ -83,13 +83,14 @@ class SourceSpec(StrictModel):
     homepage: str
     documentation: str | None = None
     modalities: list[str]
+    organism_groups: list[str] = Field(default_factory=lambda: ["fungi"])
     identifiers: list[str] = Field(default_factory=list)
     access: Literal["api", "download", "web", "mixed"]
     auth: Literal["none", "optional", "required", "varies", "unknown"]
     connector: Literal["live", "lookup", "download-only", "registry-only"]
     license: str
     license_verified: bool = False
-    fungi_scope: str
+    organism_scope: str = Field(validation_alias=AliasChoices("organism_scope", "fungi_scope"))
     notes: str = ""
 
 

@@ -41,10 +41,16 @@ def _occurrence_taxon(item: dict[str, Any]) -> TaxonAssertion:
     )
 
 
-def _is_fungal_match(payload: dict[str, Any]) -> bool:
+def _has_kingdom(payload: dict[str, Any], kingdom: str) -> bool:
+    # GBIF checklists can place Bacteria and Archaea at DOMAIN while Fungi is a KINGDOM.
     return any(
-        item.get("rank") == "KINGDOM" and item.get("name") == "Fungi" for item in payload.get("classification", [])
+        item.get("rank") in {"KINGDOM", "DOMAIN"} and item.get("name", "").casefold() == kingdom.casefold()
+        for item in payload.get("classification", [])
     )
+
+
+def _requested_kingdom(ctx: CollectionContext) -> str:
+    return str(ctx.options.get("gbif_kingdom", "Fungi"))
 
 
 class GBIFConnector(BaseConnector):
@@ -59,6 +65,7 @@ class GBIFConnector(BaseConnector):
     def resolve(self, name: str, limit: int, ctx: CollectionContext) -> ConnectorResult:
         del limit  # species/match returns one candidate match, not a result list
         checklist_key = self.checklist_key()
+        kingdom = _requested_kingdom(ctx)
         params = {"scientificName": name, "checklistKey": checklist_key}
         payload, prov = self._request_json(
             ctx, "GET", self.match_api, label="species-match-v2", query=params, params=params
@@ -67,10 +74,10 @@ class GBIFConnector(BaseConnector):
         diagnostics = payload.get("diagnostics", {})
         if diagnostics.get("matchType") == "NONE" or not usage.get("key"):
             return ConnectorResult(request_urls=[prov.request_url], message="GBIF returned no match")
-        if not _is_fungal_match(payload):
+        if not _has_kingdom(payload, kingdom):
             return ConnectorResult(
                 request_urls=[prov.request_url],
-                message="GBIF candidate was not classified under Fungi in the selected checklist",
+                message=f"GBIF candidate was not classified under {kingdom} in the selected checklist",
             )
         key = str(usage["key"])
         record = AssertionRecord(
@@ -83,7 +90,7 @@ class GBIFConnector(BaseConnector):
             # alphanumeric keys do not have a verified equivalent landing route.
             source_url=None,
             taxa=[_match_taxon(payload, checklist_key)],
-            attributes={"match": payload, "checklistKey": checklist_key},
+            attributes={"match": payload, "checklistKey": checklist_key, "requestedKingdom": kingdom},
             provenance=prov,
         )
         return ConnectorResult(
@@ -97,7 +104,7 @@ class GBIFConnector(BaseConnector):
         # into the legacy occurrence index has not been assumed to be a valid crosswalk.
         occurrence_params = {
             "scientific_name": name,
-            "kingdom": "Fungi",
+            "kingdom": _requested_kingdom(ctx),
             "limit": min(limit, 300),
             "offset": 0,
         }
@@ -121,27 +128,31 @@ class GBIFConnector(BaseConnector):
                 for medium in item.get("media", [])
             ]
             attributes = {
-                key_name: item.get(key_name)
-                for key_name in (
-                    "basisOfRecord",
-                    "eventDate",
-                    "year",
-                    "countryCode",
-                    "decimalLatitude",
-                    "decimalLongitude",
-                    "coordinateUncertaintyInMeters",
-                    "datasetKey",
-                    "publishingOrgKey",
-                    "institutionCode",
-                    "collectionCode",
-                    "catalogNumber",
-                    "occurrenceID",
-                    "occurrenceStatus",
-                    "acceptedScientificName",
-                    "typeStatus",
-                    "license",
-                )
-                if item.get(key_name) is not None
+                "requestedKingdom": occurrence_params["kingdom"],
+                **{
+                    key_name: item.get(key_name)
+                    for key_name in (
+                        "kingdom",
+                        "basisOfRecord",
+                        "eventDate",
+                        "year",
+                        "countryCode",
+                        "decimalLatitude",
+                        "decimalLongitude",
+                        "coordinateUncertaintyInMeters",
+                        "datasetKey",
+                        "publishingOrgKey",
+                        "institutionCode",
+                        "collectionCode",
+                        "catalogNumber",
+                        "occurrenceID",
+                        "occurrenceStatus",
+                        "acceptedScientificName",
+                        "typeStatus",
+                        "license",
+                    )
+                    if item.get(key_name) is not None
+                },
             }
             if media:
                 attributes["media"] = media

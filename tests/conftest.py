@@ -21,18 +21,19 @@ def source_spec() -> SourceSpec:
         auth="none",
         connector="live",
         license="Test fixture only",
-        fungi_scope="Fungi",
+        organism_scope="Fungi",
     )
 
 
 @pytest.fixture
 def make_context(tmp_path: Path, source_spec: SourceSpec):
-    def factory(handler, source: SourceSpec | None = None) -> CollectionContext:
+    def factory(handler, source: SourceSpec | None = None, options: dict | None = None) -> CollectionContext:
         client = httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True)
         return CollectionContext(
             client=client,
             store=RunStore(tmp_path / "run"),
             source=source or source_spec,
+            options=options or {},
         )
 
     return factory

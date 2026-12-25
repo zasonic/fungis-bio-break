@@ -6,7 +6,7 @@ import time
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import httpx
 
@@ -33,6 +33,7 @@ def execute(
     *,
     limit: int,
     output_root: Path,
+    options: dict[str, Any] | None = None,
 ) -> tuple[Path, RunManifest]:
     if not 1 <= limit <= 300:
         raise ValueError("limit must be between 1 and 300")
@@ -41,7 +42,8 @@ def execute(
     started_at = utc_now()
     records: list[AssertionRecord] = []
     statuses: list[SourceStatus] = []
-    query = {"operation": operation, "identifier": identifier, "limit": limit, "sources": sources}
+    options = options or {}
+    query = {"operation": operation, "identifier": identifier, "limit": limit, "sources": sources, "options": options}
 
     with httpx.Client(
         timeout=httpx.Timeout(30.0, connect=10.0),
@@ -55,7 +57,7 @@ def execute(
         for source_id in sources:
             spec = get_source(source_id)
             connector = connector_for(source_id)
-            ctx = CollectionContext(client=client, store=store, source=spec)
+            ctx = CollectionContext(client=client, store=store, source=spec, options=options)
             started = time.perf_counter()
             try:
                 result = getattr(connector, operation)(identifier, limit, ctx)
@@ -64,7 +66,7 @@ def execute(
                     SourceStatus(
                         source=source_id,
                         status="success" if result.records else "empty",
-                        complete=True,
+                        complete=result.complete,
                         query=query,
                         record_count=len(result.records),
                         request_urls=result.request_urls,

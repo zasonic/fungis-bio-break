@@ -55,6 +55,7 @@ class CollectionContext:
     client: httpx.Client
     store: RunStore
     source: SourceSpec
+    options: dict[str, Any] = field(default_factory=dict)
 
     def capture_json(
         self,
@@ -108,6 +109,7 @@ class ConnectorResult:
     records: list[AssertionRecord] = field(default_factory=list)
     request_urls: list[str] = field(default_factory=list)
     message: str | None = None
+    complete: bool = True
 
 
 class BaseConnector:

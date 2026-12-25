@@ -1,6 +1,7 @@
 """Connector registry: only adapters listed here are executable."""
 
 from fungis_bio_break.connectors.alphafold import AlphaFoldConnector
+from fungis_bio_break.connectors.bacdive import BacDiveConnector
 from fungis_bio_break.connectors.base import BaseConnector
 from fungis_bio_break.connectors.europe_pmc import EuropePMCConnector
 from fungis_bio_break.connectors.gbif import GBIFConnector
@@ -11,6 +12,7 @@ from fungis_bio_break.connectors.uniprot import UniProtConnector
 
 CONNECTORS: dict[str, type[BaseConnector]] = {
     "alphafold-db": AlphaFoldConnector,
+    "bacdive": BacDiveConnector,
     "europe-pmc": EuropePMCConnector,
     "gbif": GBIFConnector,
     "ncbi-taxonomy": NCBITaxonomyConnector,
