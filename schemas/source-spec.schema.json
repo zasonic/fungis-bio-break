@@ -1,0 +1,106 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "homepage": {
+      "title": "Homepage",
+      "type": "string"
+    },
+    "documentation": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Documentation"
+    },
+    "modalities": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Modalities",
+      "type": "array"
+    },
+    "identifiers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Identifiers",
+      "type": "array"
+    },
+    "access": {
+      "enum": [
+        "api",
+        "download",
+        "web",
+        "mixed"
+      ],
+      "title": "Access",
+      "type": "string"
+    },
+    "auth": {
+      "enum": [
+        "none",
+        "optional",
+        "required",
+        "varies",
+        "unknown"
+      ],
+      "title": "Auth",
+      "type": "string"
+    },
+    "connector": {
+      "enum": [
+        "live",
+        "lookup",
+        "download-only",
+        "registry-only"
+      ],
+      "title": "Connector",
+      "type": "string"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "license_verified": {
+      "default": false,
+      "title": "License Verified",
+      "type": "boolean"
+    },
+    "fungi_scope": {
+      "title": "Fungi Scope",
+      "type": "string"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "homepage",
+    "modalities",
+    "access",
+    "auth",
+    "connector",
+    "license",
+    "fungi_scope"
+  ],
+  "title": "SourceSpec",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/source-spec.schema.json"
+}

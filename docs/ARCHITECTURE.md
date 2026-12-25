@@ -1,0 +1,95 @@
+# Architecture and design decisions
+
+## Decision
+
+Build a **federated assertion collector**, not another authoritative fungal database. Existing resources already curate names, sequences, genomes, occurrences, traits, and literature. Fungi's Bio Break connects those resources, preserves their evidence and disagreements, and makes small research queries reproducible.
+
+## First-release flow
+
+```text
+scientific name or identifier
+        │
+        ▼
+source registry + bounded connector
+        │
+        ├── exact upstream response bytes ──► raw/<source>/…json + SHA-256
+        │
+        └── selected normalized assertions ─► records.jsonl
+                                             statuses.json
+                                             manifest.json
+```
+
+Every source runs independently. A slow, failed, or empty source is recorded without blocking other adapters and is never translated into evidence of biological absence.
+
+## What is normalized
+
+The common envelope normalizes provenance and routing fields:
+
+- `schema_version` makes the normalized contract explicit.
+- `source` and `source_record_id` retain the upstream authority and native identifier.
+- `record_id` is only a source-namespaced local key such as `uniprot:P12345`; it is **not** a new global identifier.
+- `record_type` distinguishes taxa, occurrences, proteins, literature, compounds, and structures.
+- `taxa` contains taxonomic assertions attached by that source. An empty list is intentional when a query does not prove an organism relationship.
+- `attributes` retains selected source-specific content; the exact API response remains under `raw/`.
+- `provenance` records request URL, query, retrieval time, raw path, SHA-256, connector version, and rights note.
+
+## What is deliberately not normalized away
+
+- Competing accepted names, synonymies, ranks, or identifier mappings.
+- Differences between observation, specimen, sequence, prediction, and experiment.
+- Entry-level PDB matches versus chain/entity-level organism assignments.
+- Literature mentions versus demonstrated biological associations.
+- Compound identity versus fungal origin, production, or bioactivity.
+- Empty search results versus biological absence.
+
+## Identity policy
+
+No universal “master taxon ID” is invented. GBIF usage keys, NCBI Taxonomy IDs, UNITE Species Hypothesis DOIs, INSDC accessions, UniProt accessions, DOIs, PMIDs/PMCIDs, InChIKeys, PubChem CIDs, and PDB IDs remain distinct. GBIF v2 keys are retained with their `checklistKey` because they are checklist-scoped and may be alphanumeric. Crosswalks must be explicit, source-attributed assertions with relationship types; string equality is not enough.
+
+Name matching is scoped to Fungi where the API supports it, but fungal-only filtering does not eliminate homonyms, synonym conflicts, outdated classifications, or mixed-species records. Review match confidence and provenance before joining. Curated mappings should use SSSOM with predicate, justification, author, confidence, mapping-set version, and license; `skos:exactMatch` is reserved for genuine equivalence and is never inferred transitively.
+
+## Standards to reuse
+
+| Concern | Reuse | Repository behavior |
+|---|---|---|
+| Occurrences and taxon fields | Darwin Core | Preserve GBIF/DwC field names where practical; do not invent replacements for full exports. |
+| Environmental samples | MIxS and archive sample metadata | Route users to ENA/SRA/MGnify releases rather than defining a competing sample checklist. |
+| Sequence accessions | INSDC accessions and versions | Retain accession.version and database origin; do not treat all versions as interchangeable. |
+| Taxon checklists | Catalogue of Life / ChecklistBank and source-native formats | Use versioned checklist exports for serious reconciliation; the live resolver is a discovery aid only. |
+| Provenance | W3C PROV concepts | Model sources, activities, retrieval times, and derivations explicitly in run manifests. |
+| Packaging | RO-Crate | Planned export after the core JSONL contract is validated; do not claim RO-Crate compliance yet. |
+| Curated mappings | SSSOM | Keep reviewed crosswalks separate from source assertions, with mapping justification and versions. |
+| Versioned evidence integration | GloBI / Preston / Nomer precedents | Reuse content hashes, retrieval events, verbatim records, and candidate maps; do not copy first-match auto-replacement. |
+| Citation | `CITATION.cff` plus source citations | Cite both this software and every upstream dataset/resource used. |
+
+## Repository boundaries
+
+### Included now
+
+- Reviewed, machine-readable source atlas.
+- Small bounded API queries with exact raw JSON capture.
+- Common assertion envelope and machine-readable schemas.
+- Per-source completion states, checksums, retrieval events, and run manifests.
+- Credential-redacted request/query metadata; raw bytes are stored after HTTP content decoding.
+- Offline tests using mocked transport; optional live smoke tests.
+
+### Not claimed now
+
+- Complete mirrors of upstream databases.
+- Automatic taxonomy reconciliation or universal entity resolution.
+- Bulk high-throughput sequence analysis.
+- License clearance for downstream redistribution.
+- Experimental validation, protein-design validation, or clinical inference.
+- A hosted web application or workflow engine.
+
+### Natural extensions
+
+1. Versioned download adapters with byte limits, checksums, release DOIs, and immutable manifests.
+2. ChecklistBank/Catalogue of Life reconciliation for explicit crosswalk assertions.
+3. Frictionless validation and RO-Crate export using their reference implementations.
+4. Optional DuckDB/Parquet views over JSONL for larger local result sets.
+5. Snakemake or Nextflow handoff only when a real multi-step analysis justifies it.
+
+## Failure and quality gates
+
+A release should not pass if registry entries and executable connector declarations disagree, raw files lack hashes, connector failures are converted to empty biological results, tests require live services, or a new adapter silently creates organism–compound or organism–literature relationships from search terms alone.
