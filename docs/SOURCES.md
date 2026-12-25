@@ -1,11 +1,14 @@
-# Fungal data source atlas
+# Fungal, yeast, and bacterial data source atlas
 
 > Generated from `registry/sources.yaml`. Edit the YAML, not this file.
 
 This atlas is a routing layer, not a claim that every resource has the same scope, quality,
 license, or taxonomic interpretation. `registry-only` means no executable adapter is shipped;
 it does not mean the resource is less valuable. License fields marked for verification must be
-checked against the upstream release before redistribution.
+checked against the upstream release before redistribution. Organism groups are routing tags for
+this project's fungal, yeast, bacterial, and archaeal coverage; they are not exhaustive taxonomic
+statements about each resource.
+Yeasts remain fungi, and archaea are never relabelled as bacteria.
 
 ## Connector status
 
@@ -14,398 +17,87 @@ checked against the upstream release before redistribution.
 - **download-only:** use the upstream versioned download; no live adapter is implied.
 - **registry-only:** reviewed routing metadata; implementation has not been verified.
 
-## Sources by modality
-
-### Bioactivity
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [ChEMBL](https://www.ebi.ac.uk/chembl/) | mixed | none | `registry-only` | `ChEMBL compound ID`, `target ID`, `assay ID`, `activity ID` | CC BY-SA 3.0; review calculated-property cautions and release attribution |
-| [PubChem](https://pubchem.ncbi.nlm.nih.gov/) | api | none | `lookup` | `CID`, `InChIKey`, `SID`, `AID` | [unverified] Review PubChem data-use notices and depositor-specific content |
-
-### Biosynthetic Gene Clusters
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [MIBiG](https://mibig.secondarymetabolites.org/) | download | unknown | `download-only` | `MIBiG BGC accession`, `INSDC locus accession` | [unverified] Verify MIBiG release terms and linked sequence-record rights |
-
-### Chemistry
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [ChEBI](https://www.ebi.ac.uk/chebi/) | mixed | none | `registry-only` | `ChEBI ID`, `InChIKey` | [unverified] Verify current ChEBI license and release attribution |
-| [ChEMBL](https://www.ebi.ac.uk/chembl/) | mixed | none | `registry-only` | `ChEMBL compound ID`, `target ID`, `assay ID`, `activity ID` | CC BY-SA 3.0; review calculated-property cautions and release attribution |
-| [LOTUS Natural Products](https://lotus.naturalproducts.net/) | download | unknown | `download-only` | `LOTUS record`, `InChIKey`, `Wikidata QID`, `DOI` | [unverified] Verify LOTUS release and contributing-source licenses before redistribution |
-| [PubChem](https://pubchem.ncbi.nlm.nih.gov/) | api | none | `lookup` | `CID`, `InChIKey`, `SID`, `AID` | [unverified] Review PubChem data-use notices and depositor-specific content |
-
-### Citizen Science
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [iNaturalist](https://www.inaturalist.org/) | api | varies | `registry-only` | `observation ID`, `taxon ID`, `photo ID` | Observation and media licenses are record-specific; verify each item |
-| [Mushroom Observer](https://mushroomobserver.org/) | api | varies | `registry-only` | `observation ID`, `name ID`, `image ID` | [unverified] Check observation, image, and API terms separately |
-
-### Comparative Genomics
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Ensembl Fungi](https://fungi.ensembl.org/) | mixed | none | `registry-only` | `Ensembl gene/protein ID`, `assembly accession` | [unverified] Ensembl software/data and third-party source terms must be distinguished |
-
-### Compounds
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [ChEBI](https://www.ebi.ac.uk/chebi/) | mixed | none | `registry-only` | `ChEBI ID`, `InChIKey` | [unverified] Verify current ChEBI license and release attribution |
-| [PubChem](https://pubchem.ncbi.nlm.nih.gov/) | api | none | `lookup` | `CID`, `InChIKey`, `SID`, `AID` | [unverified] Review PubChem data-use notices and depositor-specific content |
-
-### Culture Collections
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [ARS Culture Collection (NRRL)](https://apps.ars.usda.gov/nrrl/) | web | varies | `registry-only` | `NRRL strain number` | [unverified] Check catalog data and material-transfer terms separately |
-| [ATCC](https://www.atcc.org/) | web | varies | `registry-only` | `ATCC catalog/strain number` | [unverified] Commercial catalog, website, sequence, and material-transfer terms require review |
-| [Fungal Genetics Stock Center](https://www.fgsc.net/) | web | varies | `registry-only` | `FGSC accession`, `strain/genetic-stock identifier` | [unverified] Catalog data and strain/material terms require separate verification |
-| [Westerdijk Fungal Biodiversity Institute Collections](https://wi.knaw.nl/Collection) | web | varies | `registry-only` | `CBS strain number`, `collection accession` | [unverified] Catalog, strain data, ordering, and material-transfer terms differ |
-
-### Datasets
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Expression Atlas](https://www.ebi.ac.uk/gxa/home) | mixed | none | `registry-only` | `E-MTAB/E-GEOD accession`, `gene ID` | [unverified] Verify Expression Atlas and source-study reuse terms |
-| [NCBI Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/) | mixed | none | `registry-only` | `GSE`, `GSM`, `GPL`, `SRA accession` | [unverified] Review GEO data-use and submitter-specific terms |
-
-### Domains
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [InterPro](https://www.ebi.ac.uk/interpro/) | api | none | `registry-only` | `InterPro entry`, `member-database signature` | [unverified] Verify EBI/InterPro terms and member-database attribution |
-
-### Ecology
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [FunFun / traitecoevo fungaltraits](https://github.com/traitecoevo/fungaltraits) | download | none | `download-only` | `taxon name`, `Zenodo release DOI` | [unverified] Verify each versioned data release and its Zenodo metadata |
-| [FungalTraits](https://doi.org/10.1186/s13225-020-00466-2) | download | none | `download-only` | `taxon name`, `source citation`, `trait record` | [unverified] Verify data-release license and cite the associated versioned Zenodo release |
-| [FUNGuild](https://github.com/UMNFuN/FUNGuild) | download | none | `registry-only` | `taxon name`, `guild`, `trophic mode` | No LICENSE file was found in the official repository at review; obtain permission before redistribution |
-| [Global Biotic Interactions](https://www.globalbioticinteractions.org/) | mixed | none | `registry-only` | `interaction statement`, `source taxon ID`, `DOI` | [unverified] Check GloBI and each contributing dataset license |
-
-### Environmental Dna
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [European Nucleotide Archive](https://www.ebi.ac.uk/ena/browser/home) | api | varies | `registry-only` | `INSDC accession`, `study accession`, `sample accession` | [unverified] Review ENA terms and submitter metadata |
-| [GlobalFungi](https://globalfungi.com/) | api | none | `registry-only` | `sequence variant`, `sample ID`, `study ID`, `UNITE SH` | [unverified] Verify current GlobalFungi release terms; third-party mirrors may assert different terms |
-| [MGnify](https://www.ebi.ac.uk/metagenomics) | api | varies | `registry-only` | `MGnify study`, `sample`, `analysis`, `assembly accession` | [unverified] Check MGnify/ENA terms and study-specific access |
-| [MycoDiversity Database](https://mycodiversity.liacs.nl/) | web | unknown | `registry-only` | `UNITE SH`, `BioProject`, `BioSample`, `SRA accession` | [unverified] No explicit bulk-data license was verified |
-| [NCBI Sequence Read Archive](https://www.ncbi.nlm.nih.gov/sra) | mixed | varies | `registry-only` | `SRR`, `SRS`, `SRP`, `BioSample`, `BioProject` | [unverified] Public and controlled-access content differ; verify study and sample terms |
-| [SILVA rRNA Database](https://www.arb-silva.de/) | download | varies | `download-only` | `SILVA accession`, `sequence ID`, `taxon path` | [unverified] Verify license for the exact SILVA release and subset |
-| [UNITE Community](https://unite.ut.ee/) | download | varies | `download-only` | `UNITE Species Hypothesis DOI`, `SH code`, `INSDC accession` | Database CC BY-SA 4.0; website text CC BY-SA 3.0; verify exact release attribution |
-
-### Enzymes
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [BRENDA](https://www.brenda-enzymes.org/) | mixed | required | `registry-only` | `EC number`, `BRENDA enzyme/organism record` | [unverified] Registration and academic/commercial reuse conditions require explicit review |
-| [CAZy](https://www.cazy.org/) | web | varies | `registry-only` | `CAZy family`, `GenBank accession`, `protein ID` | [unverified] Verify CAZy download, citation, and redistribution conditions |
-| [KEGG](https://www.genome.jp/kegg/) | api | varies | `registry-only` | `KEGG organism`, `gene`, `compound`, `pathway`, `KO` | [unverified] KEGG API, FTP, academic, and commercial use have distinct conditions |
-| [MetaCyc / BioCyc](https://metacyc.org/) | mixed | required | `registry-only` | `BioCyc pathway/reaction/compound ID` | [unverified] BioCyc/MetaCyc access and redistribution terms require review |
-
-### Evidence
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Europe PMC](https://europepmc.org/) | api | none | `live` | `PMID`, `PMCID`, `DOI`, `Europe PMC source/ID` | Article, abstract, full-text, and metadata rights vary by publisher and OA subset |
-| [PubMed / PubMed Central](https://pubmed.ncbi.nlm.nih.gov/) | api | optional | `registry-only` | `PMID`, `PMCID`, `DOI` | Citations, abstracts, and PMC full text have different reuse rights |
-
-### Experimental Data
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [RCSB Protein Data Bank](https://www.rcsb.org/) | api | none | `live` | `PDB ID`, `entity ID`, `chain ID`, `UniProt accession` | PDB archive/API data CC0 1.0, except integrated external-resource content retains provider terms |
-
-### Expression
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [European Nucleotide Archive](https://www.ebi.ac.uk/ena/browser/home) | api | varies | `registry-only` | `INSDC accession`, `study accession`, `sample accession` | [unverified] Review ENA terms and submitter metadata |
-| [Expression Atlas](https://www.ebi.ac.uk/gxa/home) | mixed | none | `registry-only` | `E-MTAB/E-GEOD accession`, `gene ID` | [unverified] Verify Expression Atlas and source-study reuse terms |
-| [FungiDB / VEuPathDB](https://fungidb.org/) | mixed | required | `registry-only` | `gene ID`, `organism/strain`, `dataset ID` | Mirroring/redistribution requires express permission; current data-use and subscription terms apply |
-| [JGI MycoCosm](https://mycocosm.jgi.doe.gov/mycocosm/home) | mixed | varies | `registry-only` | `JGI genome/portal ID`, `gene model`, `BioProject` | Public-release JGI data and restricted/third-party material have distinct policy requirements |
-| [NCBI Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/) | mixed | none | `registry-only` | `GSE`, `GSM`, `GPL`, `SRA accession` | [unverified] Review GEO data-use and submitter-specific terms |
-| [NCBI Sequence Read Archive](https://www.ncbi.nlm.nih.gov/sra) | mixed | varies | `registry-only` | `SRR`, `SRS`, `SRP`, `BioSample`, `BioProject` | [unverified] Public and controlled-access content differ; verify study and sample terms |
-
-### Functional Annotation
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [BRENDA](https://www.brenda-enzymes.org/) | mixed | required | `registry-only` | `EC number`, `BRENDA enzyme/organism record` | [unverified] Registration and academic/commercial reuse conditions require explicit review |
-| [CAZy](https://www.cazy.org/) | web | varies | `registry-only` | `CAZy family`, `GenBank accession`, `protein ID` | [unverified] Verify CAZy download, citation, and redistribution conditions |
-| [InterPro](https://www.ebi.ac.uk/interpro/) | api | none | `registry-only` | `InterPro entry`, `member-database signature` | [unverified] Verify EBI/InterPro terms and member-database attribution |
-| [UniProtKB](https://www.uniprot.org/) | api | none | `live` | `UniProt accession`, `entry name`, `NCBI taxon ID` | Creative Commons Attribution 4.0; verify current UniProt copyright notice |
-
-### Genetics
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Fungal Genetics Stock Center](https://www.fgsc.net/) | web | varies | `registry-only` | `FGSC accession`, `strain/genetic-stock identifier` | [unverified] Catalog data and strain/material terms require separate verification |
-
-### Genomics
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Candida Genome Database](https://www.candidagenome.org/) | mixed | unknown | `registry-only` | `CGD ID`, `gene/locus name` | [unverified] Verify CGD download and attribution terms |
-| [Ensembl Fungi](https://fungi.ensembl.org/) | mixed | none | `registry-only` | `Ensembl gene/protein ID`, `assembly accession` | [unverified] Ensembl software/data and third-party source terms must be distinguished |
-| [FungiDB / VEuPathDB](https://fungidb.org/) | mixed | required | `registry-only` | `gene ID`, `organism/strain`, `dataset ID` | Mirroring/redistribution requires express permission; current data-use and subscription terms apply |
-| [JGI MycoCosm](https://mycocosm.jgi.doe.gov/mycocosm/home) | mixed | varies | `registry-only` | `JGI genome/portal ID`, `gene model`, `BioProject` | Public-release JGI data and restricted/third-party material have distinct policy requirements |
-| [KEGG](https://www.genome.jp/kegg/) | api | varies | `registry-only` | `KEGG organism`, `gene`, `compound`, `pathway`, `KO` | [unverified] KEGG API, FTP, academic, and commercial use have distinct conditions |
-| [MIBiG](https://mibig.secondarymetabolites.org/) | download | unknown | `download-only` | `MIBiG BGC accession`, `INSDC locus accession` | [unverified] Verify MIBiG release terms and linked sequence-record rights |
-| [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | mixed | optional | `registry-only` | `assembly accession`, `BioProject`, `BioSample`, `taxon ID` | [unverified] Review NCBI data-use and submitter-specific terms |
-| [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) | api | optional | `live` | `NCBI Taxonomy ID` | [unverified] Review NCBI disclaimers and submitter-specific rights |
-| [Saccharomyces Genome Database](https://www.yeastgenome.org/) | mixed | unknown | `registry-only` | `SGD ID`, `systematic gene name`, `locus ID` | [unverified] Verify SGD download and attribution terms |
-
-### Identifiers
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Crossref](https://www.crossref.org/) | api | optional | `registry-only` | `DOI`, `ISSN` | Crossref-generated metadata is open; abstracts and linked full text retain publisher/author rights |
-| [Wikidata](https://www.wikidata.org/) | api | none | `registry-only` | `Wikidata QID`, `external-ID property`, `taxon name` | Wikidata structured data is CC0; references and linked media retain their own rights |
-
-### Images
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [GBIF](https://www.gbif.org/) | api | none | `live` | `GBIF taxon key`, `occurrence ID`, `dataset key`, `DOI` | Occurrence/dataset licenses vary; retain dataset attribution and license |
-| [iNaturalist](https://www.inaturalist.org/) | api | varies | `registry-only` | `observation ID`, `taxon ID`, `photo ID` | Observation and media licenses are record-specific; verify each item |
-| [Mushroom Observer](https://mushroomobserver.org/) | api | varies | `registry-only` | `observation ID`, `name ID`, `image ID` | [unverified] Check observation, image, and API terms separately |
-| [MyCoPortal](https://mycoportal.org/portal/) | download | varies | `registry-only` | `Symbiota occid`, `occurrenceID`, `catalogNumber` | Central policy restricts redistribution; use only per-dataset explicitly licensed exports |
-| [U.S. National Fungus Collections (BPI)](https://biocollections.ars.usda.gov/collections/misc/collprofiles.php?collid=7) | download | none | `download-only` | `BPI catalogue number`, `occurrenceID` | CC0 for the official GBIF dataset; verify release and media rights separately |
-
-### Infrastructure
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [ChecklistBank](https://www.checklistbank.org/) | mixed | varies | `registry-only` | `dataset key`, `taxon ID`, `release DOI` | Platform and hosted checklist rights differ; inspect each dataset |
-| [Nomer](https://github.com/globalbioticinteractions/nomer) | download | none | `registry-only` | `source taxon ID`, `matched name`, `checklist release` | [unverified] Verify software and each offline taxonomy index license separately |
-
-### Interactions
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Global Biotic Interactions](https://www.globalbioticinteractions.org/) | mixed | none | `registry-only` | `interaction statement`, `source taxon ID`, `DOI` | [unverified] Check GloBI and each contributing dataset license |
-| [PHI-base](https://www.phi-base.org/) | download | unknown | `download-only` | `PHI-base accession`, `gene ID`, `interaction ID` | [unverified] Verify current PHI-base release license and citation requirements |
-
-### Kinetics
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [BRENDA](https://www.brenda-enzymes.org/) | mixed | required | `registry-only` | `EC number`, `BRENDA enzyme/organism record` | [unverified] Registration and academic/commercial reuse conditions require explicit review |
-
-### Knowledge Graph
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Wikidata](https://www.wikidata.org/) | api | none | `registry-only` | `Wikidata QID`, `external-ID property`, `taxon name` | Wikidata structured data is CC0; references and linked media retain their own rights |
-
-### Literature
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Candida Genome Database](https://www.candidagenome.org/) | mixed | unknown | `registry-only` | `CGD ID`, `gene/locus name` | [unverified] Verify CGD download and attribution terms |
-| [Crossref](https://www.crossref.org/) | api | optional | `registry-only` | `DOI`, `ISSN` | Crossref-generated metadata is open; abstracts and linked full text retain publisher/author rights |
-| [Europe PMC](https://europepmc.org/) | api | none | `live` | `PMID`, `PMCID`, `DOI`, `Europe PMC source/ID` | Article, abstract, full-text, and metadata rights vary by publisher and OA subset |
-| [PubMed / PubMed Central](https://pubmed.ncbi.nlm.nih.gov/) | api | optional | `registry-only` | `PMID`, `PMCID`, `DOI` | Citations, abstracts, and PMC full text have different reuse rights |
-| [Saccharomyces Genome Database](https://www.yeastgenome.org/) | mixed | unknown | `registry-only` | `SGD ID`, `systematic gene name`, `locus ID` | [unverified] Verify SGD download and attribution terms |
-
-### Metabolites
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [LOTUS Natural Products](https://lotus.naturalproducts.net/) | download | unknown | `download-only` | `LOTUS record`, `InChIKey`, `Wikidata QID`, `DOI` | [unverified] Verify LOTUS release and contributing-source licenses before redistribution |
-| [MetaCyc / BioCyc](https://metacyc.org/) | mixed | required | `registry-only` | `BioCyc pathway/reaction/compound ID` | [unverified] BioCyc/MetaCyc access and redistribution terms require review |
-| [MIBiG](https://mibig.secondarymetabolites.org/) | download | unknown | `download-only` | `MIBiG BGC accession`, `INSDC locus accession` | [unverified] Verify MIBiG release terms and linked sequence-record rights |
-
-### Metagenomics
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [MGnify](https://www.ebi.ac.uk/metagenomics) | api | varies | `registry-only` | `MGnify study`, `sample`, `analysis`, `assembly accession` | [unverified] Check MGnify/ENA terms and study-specific access |
-
-### Name Resolution
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Global Names Verifier](https://verifier.globalnames.org/) | api | none | `registry-only` | `input name ID`, `matched name string`, `data-source ID` | [unverified] Verify service output, underlying checklist, and software licenses separately |
-| [Nomer](https://github.com/globalbioticinteractions/nomer) | download | none | `registry-only` | `source taxon ID`, `matched name`, `checklist release` | [unverified] Verify software and each offline taxonomy index license separately |
-
-### Nomenclature
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Catalogue of Life](https://www.catalogueoflife.org/) | mixed | varies | `download-only` | `COL taxon ID`, `checklist release` | CC BY 4.0 unless otherwise indicated; inspect contributing-source metadata |
-| [ChecklistBank](https://www.checklistbank.org/) | mixed | varies | `registry-only` | `dataset key`, `taxon ID`, `release DOI` | Platform and hosted checklist rights differ; inspect each dataset |
-| [Fungal Names](https://nmdc.cn/fungalnames/) | api | none | `registry-only` | `FN identifier`, `fungal name` | [unverified] Data reuse and redistribution terms were not verified |
-| [Index Fungorum](https://www.indexfungorum.org/) | api | none | `registry-only` | `Index Fungorum record`, `fungal name` | [unverified] Verify current reuse and automated-access terms |
-| [MycoBank](https://www.mycobank.org/) | api | required | `registry-only` | `MycoBank number`, `fungal name` | [unverified] Verify current MycoBank terms and permitted bulk access before reuse |
-| [Species Fungorum](https://www.speciesfungorum.org/) | mixed | none | `download-only` | `Species Fungorum record`, `fungal name` | CC BY 4.0 for the official Species Fungorum Plus GBIF dataset; verify release |
-
-### Occurrences
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [GBIF](https://www.gbif.org/) | api | none | `live` | `GBIF taxon key`, `occurrence ID`, `dataset key`, `DOI` | Occurrence/dataset licenses vary; retain dataset attribution and license |
-| [GlobalFungi](https://globalfungi.com/) | api | none | `registry-only` | `sequence variant`, `sample ID`, `study ID`, `UNITE SH` | [unverified] Verify current GlobalFungi release terms; third-party mirrors may assert different terms |
-| [iNaturalist](https://www.inaturalist.org/) | api | varies | `registry-only` | `observation ID`, `taxon ID`, `photo ID` | Observation and media licenses are record-specific; verify each item |
-| [LOTUS Natural Products](https://lotus.naturalproducts.net/) | download | unknown | `download-only` | `LOTUS record`, `InChIKey`, `Wikidata QID`, `DOI` | [unverified] Verify LOTUS release and contributing-source licenses before redistribution |
-| [Mushroom Observer](https://mushroomobserver.org/) | api | varies | `registry-only` | `observation ID`, `name ID`, `image ID` | [unverified] Check observation, image, and API terms separately |
-| [MycoDiversity Database](https://mycodiversity.liacs.nl/) | web | unknown | `registry-only` | `UNITE SH`, `BioProject`, `BioSample`, `SRA accession` | [unverified] No explicit bulk-data license was verified |
-| [MyCoPortal](https://mycoportal.org/portal/) | download | varies | `registry-only` | `Symbiota occid`, `occurrenceID`, `catalogNumber` | Central policy restricts redistribution; use only per-dataset explicitly licensed exports |
-| [U.S. National Fungus Collections (BPI)](https://biocollections.ars.usda.gov/collections/misc/collprofiles.php?collid=7) | download | none | `download-only` | `BPI catalogue number`, `occurrenceID` | CC0 for the official GBIF dataset; verify release and media rights separately |
-
-### Ontology
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [ChEBI](https://www.ebi.ac.uk/chebi/) | mixed | none | `registry-only` | `ChEBI ID`, `InChIKey` | [unverified] Verify current ChEBI license and release attribution |
-
-### Pathogen Host
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [PHI-base](https://www.phi-base.org/) | download | unknown | `download-only` | `PHI-base accession`, `gene ID`, `interaction ID` | [unverified] Verify current PHI-base release license and citation requirements |
-
-### Pathways
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [KEGG](https://www.genome.jp/kegg/) | api | varies | `registry-only` | `KEGG organism`, `gene`, `compound`, `pathway`, `KO` | [unverified] KEGG API, FTP, academic, and commercial use have distinct conditions |
-| [MetaCyc / BioCyc](https://metacyc.org/) | mixed | required | `registry-only` | `BioCyc pathway/reaction/compound ID` | [unverified] BioCyc/MetaCyc access and redistribution terms require review |
-
-### Phenotypes
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Candida Genome Database](https://www.candidagenome.org/) | mixed | unknown | `registry-only` | `CGD ID`, `gene/locus name` | [unverified] Verify CGD download and attribution terms |
-| [FungiDB / VEuPathDB](https://fungidb.org/) | mixed | required | `registry-only` | `gene ID`, `organism/strain`, `dataset ID` | Mirroring/redistribution requires express permission; current data-use and subscription terms apply |
-| [PHI-base](https://www.phi-base.org/) | download | unknown | `download-only` | `PHI-base accession`, `gene ID`, `interaction ID` | [unverified] Verify current PHI-base release license and citation requirements |
-| [Saccharomyces Genome Database](https://www.yeastgenome.org/) | mixed | unknown | `registry-only` | `SGD ID`, `systematic gene name`, `locus ID` | [unverified] Verify SGD download and attribution terms |
-
-### Phylogeny
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Open Tree Taxonomy](https://tree.opentreeoflife.org/about/taxonomy-version) | mixed | none | `registry-only` | `OTT ID`, `source taxon ID` | [unverified] Taxonomy combines sources; verify release and upstream attribution |
-
-### Predictions
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/) | api | none | `lookup` | `UniProt accession`, `model entry ID`, `model version` | Standard structure predictions returned by this connector are CC BY 4.0; AlphaFold Kinome is CC BY-NC 4.0 and outside this connector's scope; verify current terms |
-
-### Proteins
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/) | api | none | `lookup` | `UniProt accession`, `model entry ID`, `model version` | Standard structure predictions returned by this connector are CC BY 4.0; AlphaFold Kinome is CC BY-NC 4.0 and outside this connector's scope; verify current terms |
-| [Candida Genome Database](https://www.candidagenome.org/) | mixed | unknown | `registry-only` | `CGD ID`, `gene/locus name` | [unverified] Verify CGD download and attribution terms |
-| [CAZy](https://www.cazy.org/) | web | varies | `registry-only` | `CAZy family`, `GenBank accession`, `protein ID` | [unverified] Verify CAZy download, citation, and redistribution conditions |
-| [Ensembl Fungi](https://fungi.ensembl.org/) | mixed | none | `registry-only` | `Ensembl gene/protein ID`, `assembly accession` | [unverified] Ensembl software/data and third-party source terms must be distinguished |
-| [FungiDB / VEuPathDB](https://fungidb.org/) | mixed | required | `registry-only` | `gene ID`, `organism/strain`, `dataset ID` | Mirroring/redistribution requires express permission; current data-use and subscription terms apply |
-| [InterPro](https://www.ebi.ac.uk/interpro/) | api | none | `registry-only` | `InterPro entry`, `member-database signature` | [unverified] Verify EBI/InterPro terms and member-database attribution |
-| [RCSB Protein Data Bank](https://www.rcsb.org/) | api | none | `live` | `PDB ID`, `entity ID`, `chain ID`, `UniProt accession` | PDB archive/API data CC0 1.0, except integrated external-resource content retains provider terms |
-| [Saccharomyces Genome Database](https://www.yeastgenome.org/) | mixed | unknown | `registry-only` | `SGD ID`, `systematic gene name`, `locus ID` | [unverified] Verify SGD download and attribution terms |
-| [UniProtKB](https://www.uniprot.org/) | api | none | `live` | `UniProt accession`, `entry name`, `NCBI taxon ID` | Creative Commons Attribution 4.0; verify current UniProt copyright notice |
-
-### Provenance
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Global Biotic Interactions](https://www.globalbioticinteractions.org/) | mixed | none | `registry-only` | `interaction statement`, `source taxon ID`, `DOI` | [unverified] Check GloBI and each contributing dataset license |
-
-### Sequences
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Barcode of Life Data System](https://www.boldsystems.org/) | api | varies | `registry-only` | `BOLD process ID`, `BIN`, `specimen ID`, `INSDC accession` | [unverified] Check BOLD terms and record-level submitter permissions |
-| [European Nucleotide Archive](https://www.ebi.ac.uk/ena/browser/home) | api | varies | `registry-only` | `INSDC accession`, `study accession`, `sample accession` | [unverified] Review ENA terms and submitter metadata |
-| [JGI MycoCosm](https://mycocosm.jgi.doe.gov/mycocosm/home) | mixed | varies | `registry-only` | `JGI genome/portal ID`, `gene model`, `BioProject` | Public-release JGI data and restricted/third-party material have distinct policy requirements |
-| [MGnify](https://www.ebi.ac.uk/metagenomics) | api | varies | `registry-only` | `MGnify study`, `sample`, `analysis`, `assembly accession` | [unverified] Check MGnify/ENA terms and study-specific access |
-| [MycoDiversity Database](https://mycodiversity.liacs.nl/) | web | unknown | `registry-only` | `UNITE SH`, `BioProject`, `BioSample`, `SRA accession` | [unverified] No explicit bulk-data license was verified |
-| [MyCoPortal](https://mycoportal.org/portal/) | download | varies | `registry-only` | `Symbiota occid`, `occurrenceID`, `catalogNumber` | Central policy restricts redistribution; use only per-dataset explicitly licensed exports |
-| [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | mixed | optional | `registry-only` | `assembly accession`, `BioProject`, `BioSample`, `taxon ID` | [unverified] Review NCBI data-use and submitter-specific terms |
-| [NCBI Sequence Read Archive](https://www.ncbi.nlm.nih.gov/sra) | mixed | varies | `registry-only` | `SRR`, `SRS`, `SRP`, `BioSample`, `BioProject` | [unverified] Public and controlled-access content differ; verify study and sample terms |
-| [SILVA rRNA Database](https://www.arb-silva.de/) | download | varies | `download-only` | `SILVA accession`, `sequence ID`, `taxon path` | [unverified] Verify license for the exact SILVA release and subset |
-| [UniProtKB](https://www.uniprot.org/) | api | none | `live` | `UniProt accession`, `entry name`, `NCBI taxon ID` | Creative Commons Attribution 4.0; verify current UniProt copyright notice |
-| [UNITE Community](https://unite.ut.ee/) | download | varies | `download-only` | `UNITE Species Hypothesis DOI`, `SH code`, `INSDC accession` | Database CC BY-SA 4.0; website text CC BY-SA 3.0; verify exact release attribution |
-
-### Specimens
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [ARS Culture Collection (NRRL)](https://apps.ars.usda.gov/nrrl/) | web | varies | `registry-only` | `NRRL strain number` | [unverified] Check catalog data and material-transfer terms separately |
-| [ATCC](https://www.atcc.org/) | web | varies | `registry-only` | `ATCC catalog/strain number` | [unverified] Commercial catalog, website, sequence, and material-transfer terms require review |
-| [Barcode of Life Data System](https://www.boldsystems.org/) | api | varies | `registry-only` | `BOLD process ID`, `BIN`, `specimen ID`, `INSDC accession` | [unverified] Check BOLD terms and record-level submitter permissions |
-| [GBIF](https://www.gbif.org/) | api | none | `live` | `GBIF taxon key`, `occurrence ID`, `dataset key`, `DOI` | Occurrence/dataset licenses vary; retain dataset attribution and license |
-| [MyCoPortal](https://mycoportal.org/portal/) | download | varies | `registry-only` | `Symbiota occid`, `occurrenceID`, `catalogNumber` | Central policy restricts redistribution; use only per-dataset explicitly licensed exports |
-| [U.S. National Fungus Collections (BPI)](https://biocollections.ars.usda.gov/collections/misc/collprofiles.php?collid=7) | download | none | `download-only` | `BPI catalogue number`, `occurrenceID` | CC0 for the official GBIF dataset; verify release and media rights separately |
-| [Westerdijk Fungal Biodiversity Institute Collections](https://wi.knaw.nl/Collection) | web | varies | `registry-only` | `CBS strain number`, `collection accession` | [unverified] Catalog, strain data, ordering, and material-transfer terms differ |
-
-### Strains
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Fungal Genetics Stock Center](https://www.fgsc.net/) | web | varies | `registry-only` | `FGSC accession`, `strain/genetic-stock identifier` | [unverified] Catalog data and strain/material terms require separate verification |
-
-### Structures
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/) | api | none | `lookup` | `UniProt accession`, `model entry ID`, `model version` | Standard structure predictions returned by this connector are CC BY 4.0; AlphaFold Kinome is CC BY-NC 4.0 and outside this connector's scope; verify current terms |
-| [RCSB Protein Data Bank](https://www.rcsb.org/) | api | none | `live` | `PDB ID`, `entity ID`, `chain ID`, `UniProt accession` | PDB archive/API data CC0 1.0, except integrated external-resource content retains provider terms |
-
-### Targets
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [ChEMBL](https://www.ebi.ac.uk/chembl/) | mixed | none | `registry-only` | `ChEMBL compound ID`, `target ID`, `assay ID`, `activity ID` | CC BY-SA 3.0; review calculated-property cautions and release attribution |
-
-### Taxonomy
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Barcode of Life Data System](https://www.boldsystems.org/) | api | varies | `registry-only` | `BOLD process ID`, `BIN`, `specimen ID`, `INSDC accession` | [unverified] Check BOLD terms and record-level submitter permissions |
-| [Catalogue of Life](https://www.catalogueoflife.org/) | mixed | varies | `download-only` | `COL taxon ID`, `checklist release` | CC BY 4.0 unless otherwise indicated; inspect contributing-source metadata |
-| [ChecklistBank](https://www.checklistbank.org/) | mixed | varies | `registry-only` | `dataset key`, `taxon ID`, `release DOI` | Platform and hosted checklist rights differ; inspect each dataset |
-| [Fungal Names](https://nmdc.cn/fungalnames/) | api | none | `registry-only` | `FN identifier`, `fungal name` | [unverified] Data reuse and redistribution terms were not verified |
-| [GBIF](https://www.gbif.org/) | api | none | `live` | `GBIF taxon key`, `occurrence ID`, `dataset key`, `DOI` | Occurrence/dataset licenses vary; retain dataset attribution and license |
-| [Global Names Verifier](https://verifier.globalnames.org/) | api | none | `registry-only` | `input name ID`, `matched name string`, `data-source ID` | [unverified] Verify service output, underlying checklist, and software licenses separately |
-| [Index Fungorum](https://www.indexfungorum.org/) | api | none | `registry-only` | `Index Fungorum record`, `fungal name` | [unverified] Verify current reuse and automated-access terms |
-| [Mushroom Observer](https://mushroomobserver.org/) | api | varies | `registry-only` | `observation ID`, `name ID`, `image ID` | [unverified] Check observation, image, and API terms separately |
-| [MycoBank](https://www.mycobank.org/) | api | required | `registry-only` | `MycoBank number`, `fungal name` | [unverified] Verify current MycoBank terms and permitted bulk access before reuse |
-| [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | mixed | optional | `registry-only` | `assembly accession`, `BioProject`, `BioSample`, `taxon ID` | [unverified] Review NCBI data-use and submitter-specific terms |
-| [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) | api | optional | `live` | `NCBI Taxonomy ID` | [unverified] Review NCBI disclaimers and submitter-specific rights |
-| [Nomer](https://github.com/globalbioticinteractions/nomer) | download | none | `registry-only` | `source taxon ID`, `matched name`, `checklist release` | [unverified] Verify software and each offline taxonomy index license separately |
-| [Open Tree Taxonomy](https://tree.opentreeoflife.org/about/taxonomy-version) | mixed | none | `registry-only` | `OTT ID`, `source taxon ID` | [unverified] Taxonomy combines sources; verify release and upstream attribution |
-| [SILVA rRNA Database](https://www.arb-silva.de/) | download | varies | `download-only` | `SILVA accession`, `sequence ID`, `taxon path` | [unverified] Verify license for the exact SILVA release and subset |
-| [Species Fungorum](https://www.speciesfungorum.org/) | mixed | none | `download-only` | `Species Fungorum record`, `fungal name` | CC BY 4.0 for the official Species Fungorum Plus GBIF dataset; verify release |
-| [UNITE Community](https://unite.ut.ee/) | download | varies | `download-only` | `UNITE Species Hypothesis DOI`, `SH code`, `INSDC accession` | Database CC BY-SA 4.0; website text CC BY-SA 3.0; verify exact release attribution |
-| [Westerdijk Fungal Biodiversity Institute Collections](https://wi.knaw.nl/Collection) | web | varies | `registry-only` | `CBS strain number`, `collection accession` | [unverified] Catalog, strain data, ordering, and material-transfer terms differ |
-| [Wikidata](https://www.wikidata.org/) | api | none | `registry-only` | `Wikidata QID`, `external-ID property`, `taxon name` | Wikidata structured data is CC0; references and linked media retain their own rights |
-
-### Traits
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [FunFun / traitecoevo fungaltraits](https://github.com/traitecoevo/fungaltraits) | download | none | `download-only` | `taxon name`, `Zenodo release DOI` | [unverified] Verify each versioned data release and its Zenodo metadata |
-| [FungalTraits](https://doi.org/10.1186/s13225-020-00466-2) | download | none | `download-only` | `taxon name`, `source citation`, `trait record` | [unverified] Verify data-release license and cite the associated versioned Zenodo release |
-| [FUNGuild](https://github.com/UMNFuN/FUNGuild) | download | none | `registry-only` | `taxon name`, `guild`, `trophic mode` | No LICENSE file was found in the official repository at review; obtain permission before redistribution |
-| [GlobalFungi](https://globalfungi.com/) | api | none | `registry-only` | `sequence variant`, `sample ID`, `study ID`, `UNITE SH` | [unverified] Verify current GlobalFungi release terms; third-party mirrors may assert different terms |
-
-### Transcriptomics
-
-| Source | Access | Auth | Connector | Identifiers | License / rights |
-|---|---|---|---|---|---|
-| [Expression Atlas](https://www.ebi.ac.uk/gxa/home) | mixed | none | `registry-only` | `E-MTAB/E-GEOD accession`, `gene ID` | [unverified] Verify Expression Atlas and source-study reuse terms |
-| [NCBI Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/) | mixed | none | `registry-only` | `GSE`, `GSM`, `GPL`, `SRA accession` | [unverified] Review GEO data-use and submitter-specific terms |
+## Reviewed sources
+
+Use `fbb sources list --organism <group>` or `--modality <type>` for filtered views.
+
+| Source | Organisms | Modalities | Access | Auth | Connector | Identifiers | License / rights |
+|---|---|---|---|---|---|---|---|
+| [AlphaFold Protein Structure Database](https://alphafold.ebi.ac.uk/) | fungi, yeast, bacteria, archaea | structures, proteins, predictions | api | none | `lookup` | `UniProt accession`, `model entry ID`, `model version` | Standard structure predictions returned by this connector are CC BY 4.0; AlphaFold Kinome is CC BY-NC 4.0 and outside this connector's scope; verify current terms |
+| [ARS Culture Collection (NRRL)](https://apps.ars.usda.gov/nrrl/) | fungi, yeast, bacteria | culture-collections, specimens | web | varies | `registry-only` | `NRRL strain number` | [unverified] Check catalog data and material-transfer terms separately |
+| [ATCC](https://www.atcc.org/) | fungi, yeast, bacteria, archaea | culture-collections, specimens | web | varies | `registry-only` | `ATCC catalog/strain number` | [unverified] Commercial catalog, website, sequence, and material-transfer terms require review |
+| [BacDive](https://bacdive.dsmz.de/) | bacteria, archaea | strains, phenotypes, culture-collections, taxonomy, sequences, genomics | api | none | `live` | `BacDive ID`, `record DOI`, `culture collection number`, `INSDC accession` | CC BY 4.0; the site asks commercial users to contact DSMZ, and DSI benefit-sharing obligations may apply |
+| [Bacterial and Viral Bioinformatics Resource Center (BV-BRC)](https://www.bv-brc.org/) | bacteria, archaea, viruses | genomics, sequences, proteins, phenotypes, taxonomy | mixed | varies | `registry-only` | `BV-BRC genome_id`, `feature_id`, `NCBI Taxonomy ID`, `INSDC accession` | Public data are documented as freely usable with citation; no blanket CC license or third-party rights clearance is claimed |
+| [Barcode of Life Data System](https://www.boldsystems.org/) | fungi, yeast | sequences, specimens, taxonomy | api | varies | `registry-only` | `BOLD process ID`, `BIN`, `specimen ID`, `INSDC accession` | [unverified] Check BOLD terms and record-level submitter permissions |
+| [Biological General Repository for Interaction Datasets (BioGRID)](https://thebiogrid.org/) | fungi, yeast, bacteria | interactions, proteins, genetics, literature | mixed | varies | `download-only` | `BioGRID interaction ID`, `BioGRID interactor ID`, `NCBI Taxonomy ID`, `PMID` | MIT License for BioGRID downloads; citation requested |
+| [BRENDA](https://www.brenda-enzymes.org/) | fungi, yeast, bacteria, archaea | enzymes, kinetics, functional-annotation | mixed | required | `registry-only` | `EC number`, `BRENDA enzyme/organism record` | [unverified] Registration and academic/commercial reuse conditions require explicit review |
+| [Candida Genome Database](https://www.candidagenome.org/) | fungi, yeast | genomics, phenotypes, proteins, literature | mixed | unknown | `registry-only` | `CGD ID`, `gene/locus name` | [unverified] Verify CGD download and attribution terms |
+| [Catalogue of Life](https://www.catalogueoflife.org/) | fungi, yeast, bacteria, archaea | taxonomy, nomenclature | mixed | varies | `download-only` | `COL taxon ID`, `checklist release` | CC BY 4.0 unless otherwise indicated; inspect contributing-source metadata |
+| [CAZy](https://www.cazy.org/) | fungi, yeast, bacteria, archaea | enzymes, proteins, functional-annotation | web | varies | `registry-only` | `CAZy family`, `GenBank accession`, `protein ID` | [unverified] Verify CAZy download, citation, and redistribution conditions |
+| [ChEBI](https://www.ebi.ac.uk/chebi/) | fungi, yeast, bacteria, archaea | chemistry, compounds, ontology | mixed | none | `registry-only` | `ChEBI ID`, `InChIKey` | [unverified] Verify current ChEBI license and release attribution |
+| [ChecklistBank](https://www.checklistbank.org/) | fungi, yeast, bacteria, archaea | taxonomy, nomenclature, infrastructure | mixed | varies | `registry-only` | `dataset key`, `taxon ID`, `release DOI` | Platform and hosted checklist rights differ; inspect each dataset |
+| [ChEMBL](https://www.ebi.ac.uk/chembl/) | fungi, yeast, bacteria, archaea | chemistry, bioactivity, targets | mixed | none | `registry-only` | `ChEMBL compound ID`, `target ID`, `assay ID`, `activity ID` | CC BY-SA 3.0; review calculated-property cautions and release attribution |
+| [Comprehensive Antibiotic Resistance Database (CARD)](https://card.mcmaster.ca/) | fungi, yeast, bacteria | antimicrobial-resistance, genomics, proteins, ontology | download | none | `download-only` | `ARO accession`, `CARD detection-model ID`, `CARD Short Name` | CC BY-NC 4.0; commercial/for-profit use requires separate licensing and attribution is required |
+| [Crossref](https://www.crossref.org/) | fungi, yeast, bacteria, archaea | literature, identifiers | api | optional | `registry-only` | `DOI`, `ISSN` | Crossref-generated metadata is open; abstracts and linked full text retain publisher/author rights |
+| [eggNOG](https://eggnogdb.org/) | fungi, yeast, bacteria, archaea | orthology, proteins, comparative-genomics, functional-annotation | download | none | `download-only` | `eggNOG protein ID`, `orthologous-group ID`, `e7 release` | [unverified] No current eggNOG 7 dataset-reuse license was located; article and mapper software licences do not settle data rights |
+| [Ensembl Fungi](https://fungi.ensembl.org/) | fungi, yeast | genomics, proteins, comparative-genomics | mixed | none | `registry-only` | `Ensembl gene/protein ID`, `assembly accession` | [unverified] Ensembl software/data and third-party source terms must be distinguished |
+| [Europe PMC](https://europepmc.org/) | fungi, yeast, bacteria, archaea | literature, evidence | api | none | `live` | `PMID`, `PMCID`, `DOI`, `Europe PMC source/ID` | Article, abstract, full-text, and metadata rights vary by publisher and OA subset |
+| [European Nucleotide Archive](https://www.ebi.ac.uk/ena/browser/home) | fungi, yeast, bacteria, archaea | sequences, environmental-dna, expression | api | varies | `registry-only` | `INSDC accession`, `study accession`, `sample accession` | [unverified] Review ENA terms and submitter metadata |
+| [Expression Atlas](https://www.ebi.ac.uk/gxa/home) | fungi, yeast, bacteria, archaea | expression, transcriptomics, datasets | mixed | none | `registry-only` | `E-MTAB/E-GEOD accession`, `gene ID` | [unverified] Verify Expression Atlas and source-study reuse terms |
+| [Fission Yeast Phenotype Ontology (FYPO)](https://obofoundry.org/ontology/fypo.html) | fungi, yeast | ontology, phenotypes | download | none | `download-only` | `FYPO ID`, `versionIRI` | CC BY 4.0 |
+| [FunFun / traitecoevo fungaltraits](https://github.com/traitecoevo/fungaltraits) | fungi, yeast | traits, ecology | download | none | `download-only` | `taxon name`, `Zenodo release DOI` | [unverified] Verify each versioned data release and its Zenodo metadata |
+| [Fungal Genetics Stock Center](https://www.fgsc.net/) | fungi | culture-collections, strains, genetics | web | varies | `registry-only` | `FGSC accession`, `strain/genetic-stock identifier` | [unverified] Catalog data and strain/material terms require separate verification |
+| [Fungal Names](https://nmdc.cn/fungalnames/) | fungi, yeast | taxonomy, nomenclature | api | none | `registry-only` | `FN identifier`, `fungal name` | [unverified] Data reuse and redistribution terms were not verified |
+| [FungalTraits](https://doi.org/10.1186/s13225-020-00466-2) | fungi, yeast | traits, ecology | download | none | `download-only` | `taxon name`, `source citation`, `trait record` | [unverified] Verify data-release license and cite the associated versioned Zenodo release |
+| [FungiDB / VEuPathDB](https://fungidb.org/) | fungi, yeast, oomycetes | genomics, proteins, expression, phenotypes | mixed | required | `registry-only` | `gene ID`, `organism/strain`, `dataset ID` | Mirroring/redistribution requires express permission; current data-use and subscription terms apply |
+| [FUNGuild](https://github.com/UMNFuN/FUNGuild) | fungi, yeast | traits, ecology | download | none | `registry-only` | `taxon name`, `guild`, `trophic mode` | No LICENSE file was found in the official repository at review; obtain permission before redistribution |
+| [GBIF](https://www.gbif.org/) | fungi, yeast, bacteria, archaea | taxonomy, occurrences, specimens, images | api | none | `live` | `GBIF taxon key`, `occurrence ID`, `dataset key`, `DOI` | Occurrence/dataset licenses vary; retain dataset attribution and license |
+| [Genome Taxonomy Database (GTDB)](https://gtdb.ecogenomic.org/) | bacteria, archaea | taxonomy, phylogeny, genomics | download | none | `download-only` | `GTDB release`, `genome accession`, `species cluster` | CC BY-SA 4.0; preserve attribution and share-alike obligations for the exact release |
+| [Global Biotic Interactions](https://www.globalbioticinteractions.org/) | fungi, yeast, bacteria, archaea | interactions, ecology, provenance | mixed | none | `registry-only` | `interaction statement`, `source taxon ID`, `DOI` | [unverified] Check GloBI and each contributing dataset license |
+| [Global Names Verifier](https://verifier.globalnames.org/) | fungi, yeast, bacteria, archaea | taxonomy, name-resolution | api | none | `registry-only` | `input name ID`, `matched name string`, `data-source ID` | [unverified] Verify service output, underlying checklist, and software licenses separately |
+| [GlobalFungi](https://globalfungi.com/) | fungi, yeast | environmental-dna, occurrences, traits | api | none | `registry-only` | `sequence variant`, `sample ID`, `study ID`, `UNITE SH` | [unverified] Verify current GlobalFungi release terms; third-party mirrors may assert different terms |
+| [iNaturalist](https://www.inaturalist.org/) | fungi, yeast | occurrences, images, citizen-science | api | varies | `registry-only` | `observation ID`, `taxon ID`, `photo ID` | Observation and media licenses are record-specific; verify each item |
+| [Index Fungorum](https://www.indexfungorum.org/) | fungi, yeast | taxonomy, nomenclature | api | none | `registry-only` | `Index Fungorum record`, `fungal name` | [unverified] Verify current reuse and automated-access terms |
+| [IntAct Molecular Interaction Database](https://www.ebi.ac.uk/intact/) | fungi, yeast, bacteria, archaea | interactions, proteins, complexes, literature | mixed | none | `download-only` | `EBI interaction accession`, `IMEx ID`, `UniProt accession`, `PSI-MI term` | IntAct data CC BY 4.0; software, SQL/graph dumps, and branding have separately documented terms |
+| [InterPro](https://www.ebi.ac.uk/interpro/) | fungi, yeast, bacteria, archaea | proteins, functional-annotation, domains | api | none | `registry-only` | `InterPro entry`, `member-database signature` | [unverified] Verify EBI/InterPro terms and member-database attribution |
+| [JaponicusDB](https://www.japonicusdb.org/) | fungi, yeast | genomics, phenotypes, proteins, literature | mixed | none | `registry-only` | `SJAG gene ID`, `UniProt accession`, `FYPO ID` | [unverified] No explicit JaponicusDB data license was found; do not inherit PomBase terms by assumption |
+| [JGI Integrated Microbial Genomes and Microbiomes (IMG/M)](https://img.jgi.doe.gov/) | fungi, yeast, bacteria, archaea | genomics, metagenomics, sequences, functional-annotation | mixed | varies | `registry-only` | `IMG Taxon OID`, `Gene OID`, `GOLD project ID`, `JGI Data Portal file ID` | [unverified] No current blanket data license was verified; reserved, public-release, and third-party records have different terms |
+| [JGI MycoCosm](https://mycocosm.jgi.doe.gov/mycocosm/home) | fungi, yeast | genomics, sequences, expression | mixed | varies | `registry-only` | `JGI genome/portal ID`, `gene model`, `BioProject` | Public-release JGI data and restricted/third-party material have distinct policy requirements |
+| [KEGG](https://www.genome.jp/kegg/) | fungi, yeast, bacteria, archaea | pathways, enzymes, genomics | api | varies | `registry-only` | `KEGG organism`, `gene`, `compound`, `pathway`, `KO` | [unverified] KEGG API, FTP, academic, and commercial use have distinct conditions |
+| [List of Prokaryotic Names with Standing in Nomenclature (LPSN)](https://lpsn.dsmz.de/) | bacteria, archaea | nomenclature, taxonomy | mixed | required | `registry-only` | `LPSN taxon/name record`, `nomenclatural type` | [unverified] Free-to-use service; explicit bulk-data redistribution license was not verified |
+| [LOTUS Natural Products](https://lotus.naturalproducts.net/) | fungi, yeast, bacteria, archaea | metabolites, chemistry, occurrences | download | unknown | `download-only` | `LOTUS record`, `InChIKey`, `Wikidata QID`, `DOI` | [unverified] Verify LOTUS release and contributing-source licenses before redistribution |
+| [MediaDive](https://mediadive.dsmz.de/) | fungi, yeast, bacteria, archaea, viruses | culture-collections, cultivation, strains, phenotypes | mixed | none | `registry-only` | `MediaDive medium ID`, `solution/ingredient ID`, `culture collection number` | CC BY 4.0 with MediaDive citation requested |
+| [MetaCyc / BioCyc](https://metacyc.org/) | fungi, yeast, bacteria, archaea | pathways, enzymes, metabolites | mixed | required | `registry-only` | `BioCyc pathway/reaction/compound ID` | [unverified] BioCyc/MetaCyc access and redistribution terms require review |
+| [MGnify](https://www.ebi.ac.uk/metagenomics) | fungi, yeast, bacteria, archaea | environmental-dna, metagenomics, sequences | api | varies | `registry-only` | `MGnify study`, `sample`, `analysis`, `assembly accession` | [unverified] Check MGnify/ENA terms and study-specific access |
+| [MIBiG](https://mibig.secondarymetabolites.org/) | fungi, yeast, bacteria | metabolites, biosynthetic-gene-clusters, genomics | download | unknown | `download-only` | `MIBiG BGC accession`, `INSDC locus accession` | [unverified] Verify MIBiG release terms and linked sequence-record rights |
+| [Mushroom Observer](https://mushroomobserver.org/) | fungi | occurrences, images, citizen-science, taxonomy | api | varies | `registry-only` | `observation ID`, `name ID`, `image ID` | [unverified] Check observation, image, and API terms separately |
+| [MycoBank](https://www.mycobank.org/) | fungi, yeast | taxonomy, nomenclature | api | required | `registry-only` | `MycoBank number`, `fungal name` | [unverified] Verify current MycoBank terms and permitted bulk access before reuse |
+| [MycoDiversity Database](https://mycodiversity.liacs.nl/) | fungi, yeast | environmental-dna, sequences, occurrences | web | unknown | `registry-only` | `UNITE SH`, `BioProject`, `BioSample`, `SRA accession` | [unverified] No explicit bulk-data license was verified |
+| [MyCoPortal](https://mycoportal.org/portal/) | fungi, yeast | occurrences, specimens, images, sequences | download | varies | `registry-only` | `Symbiota occid`, `occurrenceID`, `catalogNumber` | Central policy restricts redistribution; use only per-dataset explicitly licensed exports |
+| [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/) | fungi, yeast, bacteria, archaea | genomics, sequences, taxonomy | mixed | optional | `registry-only` | `assembly accession`, `BioProject`, `BioSample`, `taxon ID` | [unverified] Review NCBI data-use and submitter-specific terms |
+| [NCBI Gene Expression Omnibus](https://www.ncbi.nlm.nih.gov/geo/) | fungi, yeast, bacteria, archaea | expression, transcriptomics, datasets | mixed | none | `registry-only` | `GSE`, `GSM`, `GPL`, `SRA accession` | [unverified] Review GEO data-use and submitter-specific terms |
+| [NCBI Sequence Read Archive](https://www.ncbi.nlm.nih.gov/sra) | fungi, yeast, bacteria, archaea | sequences, expression, environmental-dna | mixed | varies | `registry-only` | `SRR`, `SRS`, `SRP`, `BioSample`, `BioProject` | [unverified] Public and controlled-access content differ; verify study and sample terms |
+| [NCBI Taxonomy](https://www.ncbi.nlm.nih.gov/taxonomy) | fungi, yeast, bacteria, archaea | taxonomy, genomics | api | optional | `live` | `NCBI Taxonomy ID` | [unverified] Review NCBI disclaimers and submitter-specific rights |
+| [Nomer](https://github.com/globalbioticinteractions/nomer) | fungi, yeast, bacteria, archaea | taxonomy, name-resolution, infrastructure | download | none | `registry-only` | `source taxon ID`, `matched name`, `checklist release` | [unverified] Verify software and each offline taxonomy index license separately |
+| [Open Tree Taxonomy](https://tree.opentreeoflife.org/about/taxonomy-version) | fungi, yeast, bacteria, archaea | taxonomy, phylogeny | mixed | none | `registry-only` | `OTT ID`, `source taxon ID` | [unverified] Taxonomy combines sources; verify release and upstream attribution |
+| [PHI-base](https://www.phi-base.org/) | fungi, yeast, bacteria | interactions, phenotypes, pathogen-host | download | unknown | `download-only` | `PHI-base accession`, `gene ID`, `interaction ID` | [unverified] Verify current PHI-base release license and citation requirements |
+| [PomBase](https://www.pombase.org/) | fungi, yeast | genomics, phenotypes, proteins, expression, literature | mixed | none | `download-only` | `PomBase gene ID`, `FYPO ID`, `monthly release`, `PMID` | PomBase/Canto-curated data CC BY 4.0; external browser tracks, images, and contributing datasets may differ |
+| [PubChem](https://pubchem.ncbi.nlm.nih.gov/) | fungi, yeast, bacteria, archaea | chemistry, compounds, bioactivity | api | none | `lookup` | `CID`, `InChIKey`, `SID`, `AID` | [unverified] Review PubChem data-use notices and depositor-specific content |
+| [PubMed / PubMed Central](https://pubmed.ncbi.nlm.nih.gov/) | fungi, yeast, bacteria, archaea | literature, evidence | api | optional | `registry-only` | `PMID`, `PMCID`, `DOI` | Citations, abstracts, and PMC full text have different reuse rights |
+| [RCSB Protein Data Bank](https://www.rcsb.org/) | fungi, yeast, bacteria, archaea | structures, proteins, experimental-data | api | none | `live` | `PDB ID`, `entity ID`, `chain ID`, `UniProt accession` | PDB archive/API data CC0 1.0, except integrated external-resource content retains provider terms |
+| [Saccharomyces Genome Database](https://www.yeastgenome.org/) | fungi, yeast | genomics, phenotypes, proteins, literature | mixed | unknown | `registry-only` | `SGD ID`, `systematic gene name`, `locus ID` | [unverified] Verify SGD download and attribution terms |
+| [SILVA rRNA Database](https://www.arb-silva.de/) | fungi, yeast, bacteria, archaea | sequences, taxonomy, environmental-dna | download | varies | `download-only` | `SILVA accession`, `sequence ID`, `taxon path` | [unverified] Verify license for the exact SILVA release and subset |
+| [Species Fungorum](https://www.speciesfungorum.org/) | fungi, yeast | taxonomy, nomenclature | mixed | none | `download-only` | `Species Fungorum record`, `fungal name` | CC BY 4.0 for the official Species Fungorum Plus GBIF dataset; verify release |
+| [StrainInfo](https://straininfo.dsmz.de/) | fungi, yeast, bacteria, archaea, viruses | strains, culture-collections, identifiers, taxonomy | mixed | none | `registry-only` | `SI-ID`, `SI-DP`, `versioned strain DOI`, `culture collection number` | API documentation labels the API CC BY 4.0 and requests citation |
+| [STRING](https://string-db.org/) | fungi, yeast, bacteria, archaea | interactions, proteins, predictions, networks | mixed | varies | `download-only` | `STRING protein ID`, `NCBI Taxonomy ID`, `STRING version` | STRING data/downloads/API outputs CC BY 4.0; incorporated third-party material retains provider terms |
+| [Type (Strain) Genome Server (TYGS)](https://tygs.dsmz.de/) | bacteria, archaea | taxonomy, phylogeny, genomics, analysis-services | mixed | varies | `registry-only` | `TYGS job/result GUID`, `GenBank accession`, `type-strain designation` | TYGS query results CC BY-SA 4.0; upstream genomes retain their own terms and DSI obligations may apply |
+| [U.S. National Fungus Collections (BPI)](https://biocollections.ars.usda.gov/collections/misc/collprofiles.php?collid=7) | fungi, yeast | specimens, occurrences, images | download | none | `download-only` | `BPI catalogue number`, `occurrenceID` | CC0 for the official GBIF dataset; verify release and media rights separately |
+| [UniProtKB](https://www.uniprot.org/) | fungi, yeast, bacteria, archaea | proteins, sequences, functional-annotation | api | none | `live` | `UniProt accession`, `entry name`, `NCBI taxon ID` | Creative Commons Attribution 4.0; verify current UniProt copyright notice |
+| [UNITE Community](https://unite.ut.ee/) | fungi, yeast | environmental-dna, sequences, taxonomy | download | varies | `download-only` | `UNITE Species Hypothesis DOI`, `SH code`, `INSDC accession` | Database CC BY-SA 4.0; website text CC BY-SA 3.0; verify exact release attribution |
+| [Virulence Factors of Bacterial Pathogens (VFDB)](https://www.mgc.ac.cn/VFs/main.htm) | bacteria | virulence-factors, pathogen-host, genomics, proteins | mixed | none | `download-only` | `VFG ID`, `VF/category identifier`, `INSDC accession` | CC BY-NC 4.0 for noncommercial academic research; commercial use requires separate permission |
+| [Westerdijk Fungal Biodiversity Institute Collections](https://wi.knaw.nl/Collection) | fungi, yeast | culture-collections, specimens, taxonomy | web | varies | `registry-only` | `CBS strain number`, `collection accession` | [unverified] Catalog, strain data, ordering, and material-transfer terms differ |
+| [Wikidata](https://www.wikidata.org/) | fungi, yeast, bacteria, archaea | knowledge-graph, taxonomy, identifiers | api | none | `registry-only` | `Wikidata QID`, `external-ID property`, `taxon name` | Wikidata structured data is CC0; references and linked media retain their own rights |
+| [YEASTRACT+](https://yeastract-plus.org/) | fungi, yeast | gene-regulation, interactions, genomics, literature | download | none | `download-only` | `gene/locus name`, `transcription factor`, `regulatory association`, `source publication` | Custom terms require attribution and upstream-owner compliance; damaging or competing full/substantial copying is restricted |
 
 ## Full review notes
 
