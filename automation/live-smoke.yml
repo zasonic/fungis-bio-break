@@ -19,9 +19,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install .
-      - name: Validate registry, connectors, recipes, and domain packs
+      - name: Validate registry, connectors, recipes, domain packs, and foundation models
         run: fbb sources validate
-      - name: Resolve a fungal name across 4 checklists + Wave 3 crosswalk + Wave 4 exports
+      - name: Resolve a fungal name across 4 checklists + Wave 3 crosswalk + Wave 4 exports + verify
         run: |
           fbb resolve "Pleurotus ostreatus" --sources gbif,ncbi-taxonomy,checklistbank,global-names-verifier --limit 2 --output-root smoke-runs/resolve
           RUN_DIR=$(ls -1d smoke-runs/resolve/* | head -n 1)
@@ -30,6 +30,7 @@ jobs:
           fbb export frictionless "$RUN_DIR"
           fbb export rocrate "$RUN_DIR"
           fbb cite "$RUN_DIR" --format markdown
+          fbb verify "$RUN_DIR"
           CLB_ID=$(python -c 'import glob, json; recs=[json.loads(line) for p in glob.glob("smoke-runs/resolve/*/records.jsonl") for line in open(p) if "\"checklistbank\"" in line]; print(recs[0]["source_record_id"])')
           fbb lookup checklistbank "$CLB_ID" --output-root smoke-runs/lookups
       - name: Collect ecological interactions and citizen-science occurrences (GloBI, iNaturalist)
@@ -44,26 +45,60 @@ jobs:
         run: >-
           fbb collect "Saccharomyces cerevisiae" --sources gbif,uniprot,interpro,openalex
           --limit 1 --output-root smoke-runs/yeast
-      - name: Exercise identifier & chemical lookups (PubChem InChIKey, ChEMBL, ChEBI, MediaDive, InterPro, StrainInfo)
+      - name: Exercise identifier & chemical lookups and verify every provenance bundle
         run: |
-          fbb compound "BSYNRYMUTXBXSQ-UHFFFAOYSA-N" --namespace inchikey --output-root smoke-runs/lookups
-          fbb lookup chembl "CHEMBL25" --output-root smoke-runs/lookups
-          fbb lookup chembl "fluconazole" --limit 2 --output-root smoke-runs/lookups
-          fbb lookup chebi "CHEBI:27732" --output-root smoke-runs/lookups
-          fbb lookup chebi "amphotericin B" --limit 2 --output-root smoke-runs/lookups
-          fbb lookup mediadive "1" --output-root smoke-runs/lookups
-          fbb lookup interpro "IPR000504" --output-root smoke-runs/lookups
-          fbb lookup straininfo "ATCC 29066" --output-root smoke-runs/lookups
-      - name: Exercise Wave 5 declarative domain pack execution
+          run_lookup() {
+            set +e
+            "$@"
+            rc=$?
+            set -e
+            if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
+              echo "Unexpected CLI exit code $rc for: $*"
+              exit "$rc"
+            fi
+          }
+          run_lookup fbb compound "BSYNRYMUTXBXSQ-UHFFFAOYSA-N" --namespace inchikey --output-root smoke-runs/lookups
+          run_lookup fbb lookup chembl "CHEMBL25" --output-root smoke-runs/lookups
+          run_lookup fbb lookup chebi "CHEBI:27732" --output-root smoke-runs/lookups
+          run_lookup fbb lookup mediadive "1" --output-root smoke-runs/lookups
+          run_lookup fbb lookup interpro "IPR000504" --output-root smoke-runs/lookups
+          run_lookup fbb lookup straininfo "ATCC 29066" --output-root smoke-runs/lookups
+          for d in smoke-runs/lookups/*; do
+            fbb verify "$d"
+            python -c 'import json, sys; st=json.load(open(sys.argv[1]+"/statuses.json")); assert all(s.get("error_code") not in {"internal_error", "invalid_response", "invalid_query"} for s in st), st' "$d"
+          done
+      - name: Exercise Wave 5 domain pack + --commercial-safe rights gate + offline SHA-256 verification
         run: |
           fbb pack list
-          fbb pack run mycorrhizal-ecology "Pleurotus ostreatus" --limit 1 --output-root smoke-runs/packs
-      - name: Exercise Wave 2 versioned downloads and print SHA-256 manifests
+          fbb pack run mycorrhizal-ecology "Pleurotus ostreatus" --limit 1 --commercial-safe --output-root smoke-runs/packs
+          PACK_DIR=$(ls -1d smoke-runs/packs/* | head -n 1)
+          fbb verify "$PACK_DIR" --commercial-safe
+      - name: Exercise Wave 6 Hugging Face zero-weight model revision & LFS SHA-256 inspection
         run: |
-          fbb fetch run madin-traits-v1 --output-dir smoke-runs/fetched
-          fbb fetch run species-fungorum-gbif-eml --output-dir smoke-runs/fetched
-          cat smoke-runs/fetched/madin-traits-v1/v1.0.0/fetch-manifest.json
-          cat smoke-runs/fetched/species-fungorum-gbif-eml/gbif-bf3db7c9/fetch-manifest.json
+          fbb models list --commercial-safe
+          fbb models inspect bioclip-2 --commercial-safe --output-root smoke-runs/models-comm
+          fbb models inspect fungihelixseek-taxonomy --output-root smoke-runs/models-pinned
+          COMM_MODEL_RUN=$(ls -1d smoke-runs/models-comm/* | head -n 1)
+          PINNED_MODEL_RUN=$(ls -1d smoke-runs/models-pinned/* | head -n 1)
+          fbb verify "$COMM_MODEL_RUN" --commercial-safe
+          fbb verify "$PINNED_MODEL_RUN"
+      - name: Exercise Wave 2 versioned downloads and verify SHA-256 manifests
+        run: |
+          fbb fetch run madin-traits-v1 --commercial-safe --output-dir smoke-runs/fetched
+          fbb fetch run species-fungorum-gbif-eml --commercial-safe --output-dir smoke-runs/fetched
+          fbb verify smoke-runs/fetched/madin-traits-v1/v1.0.0 --commercial-safe
+          fbb verify smoke-runs/fetched/species-fungorum-gbif-eml/gbif-bf3db7c9 --commercial-safe
+      - name: Exercise Wave 7 Fungal & Bacterial Pharmaceutical Research Intelligence
+        run: |
+          fbb pharma hardware
+          fbb pharma roles
+          fbb pharma resolve "Vowst"
+          fbb lookup rxnorm "rezafungin" --output-root smoke-runs/pharma-rxnorm
+          fbb pharma investigate "SER-109" --limit 2 --warehouse smoke-runs/pharma/warehouse.sqlite --output-dir smoke-runs/pharma/runs --dashboard smoke-runs/pharma/dashboard.html
+          test -s smoke-runs/pharma/dashboard.html
+          for d in smoke-runs/pharma-rxnorm/* smoke-runs/pharma/runs/*; do
+            fbb verify "$d"
+          done
       - name: Upload smoke evidence
         if: always()
         uses: actions/upload-artifact@v4

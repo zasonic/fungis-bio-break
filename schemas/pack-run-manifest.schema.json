@@ -103,7 +103,7 @@
       "type": "string"
     },
     "tool_version": {
-      "default": "0.4.0",
+      "default": "0.6.0",
       "title": "Tool Version",
       "type": "string"
     },
@@ -139,6 +139,11 @@
     "limit": {
       "title": "Limit",
       "type": "integer"
+    },
+    "commercial_safe": {
+      "default": false,
+      "title": "Commercial Safe",
+      "type": "boolean"
     },
     "started_at": {
       "format": "date-time",
@@ -218,6 +223,13 @@
       "title": "Degraded Sources",
       "type": "array"
     },
+    "skipped_for_rights": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Skipped For Rights",
+      "type": "array"
+    },
     "lookup_sources": {
       "items": {
         "type": "string"
@@ -231,6 +243,14 @@
         "type": "object"
       },
       "title": "Recommended Recipes",
+      "type": "array"
+    },
+    "recommended_models": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Recommended Models",
       "type": "array"
     },
     "reference_sources": {

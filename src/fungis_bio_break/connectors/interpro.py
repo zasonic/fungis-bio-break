@@ -78,7 +78,7 @@ class InterProConnector(BaseConnector):
     def lookup(self, identifier: str, limit: int, ctx: CollectionContext) -> ConnectorResult:
         raw = identifier.strip().upper()
         if raw.startswith("IPR"):
-            url = f"{self.api}/entry/interpro/{quote(raw, safe='')}"
+            url = f"{self.api}/entry/interpro/{quote(raw, safe='')}/"
             payload, prov = self._request_json(ctx, "GET", url, label="entry-lookup", query={"accession": raw})
             rec = self._normalize_entry(payload, prov) if isinstance(payload, dict) else None
             return ConnectorResult(
@@ -90,7 +90,7 @@ class InterProConnector(BaseConnector):
                 ),
             )
         if raw.startswith("PF"):
-            url = f"{self.api}/entry/pfam/{quote(raw, safe='')}"
+            url = f"{self.api}/entry/pfam/{quote(raw, safe='')}/"
             payload, prov = self._request_json(ctx, "GET", url, label="pfam-lookup", query={"accession": raw})
             rec = self._normalize_entry(payload, prov) if isinstance(payload, dict) else None
             return ConnectorResult(
@@ -99,7 +99,7 @@ class InterProConnector(BaseConnector):
                 message="InterPro Pfam member signature metadata",
             )
         params = {"page_size": min(limit, 100)}
-        url = f"{self.api}/entry/interpro/protein/uniprot/{quote(raw, safe='')}"
+        url = f"{self.api}/entry/interpro/protein/uniprot/{quote(raw, safe='')}/"
         payload, prov = self._request_json(
             ctx,
             "GET",

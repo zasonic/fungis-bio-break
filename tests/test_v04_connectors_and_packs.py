@@ -379,13 +379,15 @@ def test_domain_packs_registry_cli_mcp_and_fault_isolation(monkeypatch, tmp_path
         "natural-products",
         "yeast-systems",
         "prokaryote-strains",
+        "fungal-pharma",
+        "bacterial-pharma",
     }
     assert get_pack("prokaryote-strains").default_gbif_kingdom == "Bacteria"
 
     # CLI listing and show
     assert run(["pack", "list", "--organism", "bacteria", "--json"]) == 0
     listed = json.loads(capsys.readouterr().out)
-    assert {p["id"] for p in listed} == {"natural-products", "prokaryote-strains"}
+    assert {p["id"] for p in listed} == {"natural-products", "prokaryote-strains", "bacterial-pharma"}
 
     assert run(["pack", "show", "mycorrhizal-ecology"]) == 0
     shown = json.loads(capsys.readouterr().out)
@@ -485,7 +487,7 @@ def test_domain_packs_registry_cli_mcp_and_fault_isolation(monkeypatch, tmp_path
     )
     assert mcp_list is not None
     mcp_list_payload = json.loads(mcp_list["result"]["content"][0]["text"])
-    assert mcp_list_payload["count"] == 3
+    assert mcp_list_payload["count"] == 4
 
     mcp_run = handle_request(
         {

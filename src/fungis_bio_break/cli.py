@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from fungis_bio_break import __version__
 from fungis_bio_break.citations import write_citations
@@ -13,9 +14,12 @@ from fungis_bio_break.crosswalk import build_crosswalk, validate_sssom_tsv
 from fungis_bio_break.export import export_duckdb, export_frictionless, export_rocrate, export_tabular
 from fungis_bio_break.fetch import fetch_recipe, get_recipe, load_recipes
 from fungis_bio_break.mcp_server import serve_stdio
+from fungis_bio_break.models_hub import get_model, inspect_model, load_models
 from fungis_bio_break.packs import get_pack, load_packs, run_pack
 from fungis_bio_break.registry import get_source, load_sources
+from fungis_bio_break.rights import assess_recipe_commercial_safety, supports_commercial_safe_execution
 from fungis_bio_break.runner import execute
+from fungis_bio_break.verify import verify_artifact_dir
 
 DEFAULT_COLLECT = ["gbif", "uniprot", "europe-pmc", "rcsb-pdb"]
 DEFAULT_RESOLVE = ["gbif", "ncbi-taxonomy"]
@@ -63,6 +67,19 @@ def _print_packs(packs: list, as_json: bool) -> None:
         print(f"{pack.id:<24} {orgs:<28} {pack.default_gbif_kingdom:<10} {pack.title}")
 
 
+def _print_models(models: list, as_json: bool) -> None:
+    if as_json:
+        print(json.dumps([m.model_dump(mode="json") for m in models], indent=2))
+        return
+    if not models:
+        print("No foundation models match the filter.")
+        return
+    print(f"{'ID':<26} {'TYPE':<8} {'COMM-SAFE':<10} {'REVISION':<14} HF REPO")
+    for model in models:
+        cs = "yes" if model.commercial_safe else "no"
+        print(f"{model.id:<26} {model.repo_type:<8} {cs:<10} {model.pinned_revision[:12]:<14} {model.hf_repo_id}")
+
+
 def _print_run(run_dir: Path, manifest) -> None:
     print(f"Run: {manifest.run_id}")
     for status in manifest.statuses:
@@ -75,6 +92,8 @@ def _print_run(run_dir: Path, manifest) -> None:
 def _print_pack_run(pack_dir: Path, manifest) -> None:
     print(f"Pack Run: {manifest.pack_run_id} ({manifest.pack_title})")
     print(f"Taxon: {manifest.taxon_name} (GBIF kingdom: {manifest.gbif_kingdom})")
+    if manifest.skipped_for_rights:
+        print(f"Skipped by --commercial-safe: {', '.join(manifest.skipped_for_rights)}")
     print(f"Resolve ({manifest.resolve_record_count} records):")
     for status in manifest.resolve_statuses:
         detail = f" — {status.message}" if status.message else ""
@@ -106,6 +125,11 @@ def build_parser() -> argparse.ArgumentParser:
     listing.add_argument("--modality", help="filter by modality, e.g. taxonomy or genomics")
     listing.add_argument("--organism", help="filter by organism group, e.g. fungi, yeast, bacteria, or archaea")
     listing.add_argument("--connector", choices=["live", "lookup", "download-only", "registry-only"])
+    listing.add_argument(
+        "--commercial-safe",
+        action="store_true",
+        help="only include sources verified for commercial-safe execution or per-record license filtering",
+    )
     listing.add_argument("--json", action="store_true", help="emit complete source metadata as JSON")
     show = source_sub.add_parser("show", help="show one source registry entry")
     show.add_argument("source_id")
@@ -120,6 +144,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["Fungi", "Bacteria", "Archaea"],
         default="Fungi",
         help="GBIF-only organism scope; does not filter other sources",
+    )
+    resolve.add_argument(
+        "--commercial-safe",
+        action="store_true",
+        help="exclude sources lacking verified commercial-safe licenses",
     )
     resolve.add_argument("--output-root", type=Path, default=Path("runs"))
 
@@ -138,6 +167,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="Fungi",
         help="GBIF-only organism scope; does not filter other sources",
     )
+    collect.add_argument(
+        "--commercial-safe",
+        action="store_true",
+        help="enforce commercial-safe source exclusions and CC0/CC-BY occurrence & media filters",
+    )
     collect.add_argument("--output-root", type=Path, default=Path("runs"))
 
     compound = sub.add_parser("compound", help="look up PubChem compound properties; no organism origin inferred")
@@ -152,28 +186,33 @@ def build_parser() -> argparse.ArgumentParser:
         help="PubChem identifier namespace (default: auto-detect prefix or 27-char InChIKey, else name)",
     )
     compound.add_argument("--limit", type=int, default=10)
+    compound.add_argument("--commercial-safe", action="store_true")
     compound.add_argument("--output-root", type=Path, default=Path("runs"))
 
     alphafold = sub.add_parser("alphafold", help="look up an AlphaFold DB model by UniProt accession")
     alphafold.add_argument("accession")
     alphafold.add_argument("--limit", type=int, default=10)
+    alphafold.add_argument("--commercial-safe", action="store_true")
     alphafold.add_argument("--output-root", type=Path, default=Path("runs"))
 
     lookup = sub.add_parser(
         "lookup",
         help=(
             "look up an identifier on a lookup-capable source "
-            "(mediadive, straininfo, interpro, openalex, pubchem, chembl, chebi, checklistbank, alphafold-db)"
+            "(mediadive, straininfo, interpro, openalex, pubchem, chembl, chebi, "
+            "checklistbank, alphafold-db, huggingface-hub)"
         ),
     )
     lookup.add_argument("source_id")
     lookup.add_argument("identifier")
     lookup.add_argument("--limit", type=int, default=10)
+    lookup.add_argument("--commercial-safe", action="store_true")
     lookup.add_argument("--output-root", type=Path, default=Path("runs"))
 
     fetch = sub.add_parser("fetch", help="Wave 2: declarative, checksum-verified versioned dataset downloads")
     fetch_sub = fetch.add_subparsers(dest="fetch_command", required=True)
     fetch_list = fetch_sub.add_parser("list", help="list curated versioned download recipes")
+    fetch_list.add_argument("--commercial-safe", action="store_true")
     fetch_list.add_argument("--json", action="store_true")
     fetch_show = fetch_sub.add_parser("show", help="show one download recipe")
     fetch_show.add_argument("recipe_id")
@@ -182,6 +221,7 @@ def build_parser() -> argparse.ArgumentParser:
     fetch_run.add_argument("--output-dir", type=Path, default=Path("data/raw"))
     fetch_run.add_argument("--max-bytes", type=int, default=None)
     fetch_run.add_argument("--allow-unverified-license", action="store_true")
+    fetch_run.add_argument("--commercial-safe", action="store_true")
     fetch_run.add_argument("--no-resume", action="store_true")
 
     crosswalk = sub.add_parser("crosswalk", help="Wave 3: explicit SSSOM taxonomy crosswalks and conflict reports")
@@ -229,6 +269,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="override pack default GBIF kingdom (scopes GBIF only)",
     )
+    pack_exec.add_argument("--commercial-safe", action="store_true")
     pack_exec.add_argument("--output-root", type=Path, default=Path("runs"))
     pack_exec.add_argument(
         "--strict",
@@ -236,7 +277,106 @@ def build_parser() -> argparse.ArgumentParser:
         help="exit with code 2 if any optional upstream source errors (default isolates partial outages)",
     )
 
-    sub.add_parser("mcp", help="run Model Context Protocol (MCP) JSON-RPC 2.0 server over stdio")
+    models_cmd = sub.add_parser(
+        "models",
+        help="inspect revision-pinned Hugging Face biological foundation models and datasets (zero weights downloaded)",
+    )
+    models_sub = models_cmd.add_subparsers(dest="models_command", required=True)
+    m_list = models_sub.add_parser("list", help="list curated biological foundation models and datasets")
+    m_list.add_argument("--organism", help="filter by organism group, e.g. fungi, yeast, bacteria, or archaea")
+    m_list.add_argument("--pack", help="filter by domain pack ID, e.g. mycorrhizal-ecology or natural-products")
+    m_list.add_argument("--modality", help="filter by modality, e.g. genomics, barcoding, images, metabolomics")
+    m_list.add_argument("--commercial-safe", action="store_true")
+    m_list.add_argument("--json", action="store_true")
+    m_show = models_sub.add_parser("show", help="show one curated model registry entry")
+    m_show.add_argument("model_id")
+    m_insp = models_sub.add_parser(
+        "inspect",
+        help="query Hugging Face Hub API for exact revision SHA, LFS SHA-256 digests, and license metadata",
+    )
+    m_insp.add_argument("model_or_repo", help="curated model ID (e.g. bioclip-2) or '<owner>/<repo>'")
+    m_insp.add_argument(
+        "--latest",
+        action="store_true",
+        help="query upstream HEAD instead of the registry's pinned_revision SHA",
+    )
+    m_insp.add_argument("--commercial-safe", action="store_true")
+    m_insp.add_argument("--output-root", type=Path, default=Path("runs"))
+
+    verify_cmd = sub.add_parser(
+        "verify",
+        help="offline cryptographic SHA-256, JSON Schema, SSSOM, and rights audit for a run, fetch, or pack bundle",
+    )
+    verify_cmd.add_argument("target_dir", type=Path)
+    verify_cmd.add_argument(
+        "--commercial-safe",
+        action="store_true",
+        help="also verify that every executed source and record meets commercial-safe license criteria",
+    )
+    verify_cmd.add_argument("--json", action="store_true")
+
+    mcp_cmd = sub.add_parser("mcp", help="run Model Context Protocol (MCP) JSON-RPC 2.0 server over stdio")
+    mcp_cmd.add_argument(
+        "--compact",
+        action="store_true",
+        help="expose progressive two-tool discovery (search_tools + call_tool) for low-context agent sessions",
+    )
+
+    pharma_cmd = sub.add_parser(
+        "pharma",
+        help=(
+            "fungal & bacterial pharmaceutical research intelligence "
+            "(bitemporal warehouse, PICOTS, FDA eCTD, 7D Bayes)"
+        ),
+    )
+    pharma_sub = pharma_cmd.add_subparsers(dest="pharma_command", required=True)
+
+    p_res = pharma_sub.add_parser("resolve", help="deterministically resolve a pharmaceutical, code, or brand identity")
+    p_res.add_argument("query", help="drug name, brand (e.g. Vowst, Rezzayo), dev code (SER-109), RxCUI, or ChEMBL ID")
+    p_res.add_argument("--json", action="store_true")
+
+    p_inv = pharma_sub.add_parser(
+        "investigate",
+        help="execute the bounded 22-step research lifecycle with temporal cutoff and 7D Bayesian confidence",
+    )
+    p_inv.add_argument("query", help="pharmaceutical query, code, or canonical drug ID")
+    p_inv.add_argument("--indication", default=None, help="override target clinical indication")
+    p_inv.add_argument("--cutoff", default=None, help="point-in-time historical cutoff date (YYYY-MM-DD)")
+    p_inv.add_argument("--limit", type=int, default=8, help="max records per live clinical/FDA connector")
+    p_inv.add_argument(
+        "--offline", action="store_true", help="skip live HTTP queries and analyze cached warehouse data"
+    )
+    p_inv.add_argument("--commercial-safe", action="store_true")
+    p_inv.add_argument("--warehouse", type=Path, default=Path("runs/pharma/warehouse.sqlite"))
+    p_inv.add_argument("--output-dir", type=Path, default=Path("runs/pharma"))
+    p_inv.add_argument("--dashboard", type=Path, default=None, help="optional output HTML path for 6-view explorer")
+    p_inv.add_argument("--json", action="store_true")
+
+    p_bench = pharma_sub.add_parser(
+        "benchmark",
+        help="run the 13-program Fungal & Bacterial Pharmaceutical Benchmark Suite (Section 20)",
+    )
+    p_bench.add_argument("--programs", default=None, help="comma-separated subset of benchmark drug_ids")
+    p_bench.add_argument("--limit", type=int, default=5)
+    p_bench.add_argument("--cutoff", default=None, help="historical cutoff date (YYYY-MM-DD)")
+    p_bench.add_argument("--offline", action="store_true")
+    p_bench.add_argument("--warehouse", type=Path, default=Path("runs/pharma-benchmark/warehouse.sqlite"))
+    p_bench.add_argument("--output", type=Path, default=Path("runs/pharma-benchmark/benchmark_report.json"))
+    p_bench.add_argument("--dashboard", type=Path, default=None)
+
+    p_roles = pharma_sub.add_parser("roles", help="list all 19 specialist role contracts and escalation conditions")
+    p_roles.add_argument("--json", action="store_true")
+
+    p_hw = pharma_sub.add_parser("hardware", help="probe local CPU/RAM/GPU resources and self-hosted medical AI models")
+    p_hw.add_argument("--allow-gated", action="store_true", help="include optional custom-license gated models")
+    p_hw.add_argument("--json", action="store_true")
+
+    p_dash = pharma_sub.add_parser(
+        "dashboard", help="render self-contained 6-view HTML pharmaceutical evidence explorer"
+    )
+    p_dash.add_argument("warehouse", type=Path)
+    p_dash.add_argument("--output", type=Path, default=Path("runs/pharma/dashboard.html"))
+
     return parser
 
 
@@ -250,6 +390,7 @@ def run(argv: list[str] | None = None) -> int:
                 if (not args.modality or args.modality in source.modalities)
                 and (not args.organism or args.organism in source.organism_groups)
                 and (not args.connector or args.connector == source.connector)
+                and (not args.commercial_safe or supports_commercial_safe_execution(source)[0])
             ]
             _print_sources(selected, args.json)
             return 0
@@ -267,15 +408,19 @@ def run(argv: list[str] | None = None) -> int:
             return 1
         recipes = load_recipes()
         packs = load_packs()
+        models = load_models()
         print(
             f"OK: {len(sources)} sources; {len(CONNECTORS)} executable connectors; "
-            f"{len(recipes)} download recipes; {len(packs)} domain packs"
+            f"{len(recipes)} download recipes; {len(packs)} domain packs; {len(models)} foundation models"
         )
         return 0
 
     if args.command == "fetch":
         if args.fetch_command == "list":
-            _print_recipes(list(load_recipes().values()), args.json)
+            recipes_list = [
+                r for r in load_recipes().values() if not args.commercial_safe or assess_recipe_commercial_safety(r)[0]
+            ]
+            _print_recipes(recipes_list, args.json)
             return 0
         if args.fetch_command == "show":
             print(get_recipe(args.recipe_id).model_dump_json(indent=2))
@@ -285,6 +430,7 @@ def run(argv: list[str] | None = None) -> int:
             output_dir=args.output_dir,
             max_bytes=args.max_bytes,
             allow_unverified_license=args.allow_unverified_license,
+            commercial_safe=args.commercial_safe,
             resume=not args.no_resume,
         )
         print(f"Recipe: {manifest.recipe_id} ({manifest.status})")
@@ -336,9 +482,7 @@ def run(argv: list[str] | None = None) -> int:
     if args.command == "pack":
         if args.pack_command == "list":
             selected_packs = [
-                p
-                for p in load_packs().values()
-                if (not args.organism or args.organism in p.organism_groups)
+                p for p in load_packs().values() if (not args.organism or args.organism in p.organism_groups)
             ]
             _print_packs(selected_packs, args.json)
             return 0
@@ -351,6 +495,7 @@ def run(argv: list[str] | None = None) -> int:
             limit=args.limit,
             output_root=args.output_root,
             gbif_kingdom=args.gbif_kingdom,
+            commercial_safe=args.commercial_safe,
         )
         _print_pack_run(pack_dir, pack_manifest)
         all_statuses = [*pack_manifest.resolve_statuses, *pack_manifest.collect_statuses]
@@ -360,21 +505,71 @@ def run(argv: list[str] | None = None) -> int:
             return 2
         return 0
 
+    if args.command == "models":
+        if args.models_command == "list":
+            selected_models = [
+                m
+                for m in load_models().values()
+                if (not args.organism or args.organism in m.organism_groups)
+                and (not args.pack or args.pack in m.domain_packs)
+                and (not args.modality or args.modality == m.modality)
+                and (not args.commercial_safe or m.commercial_safe)
+            ]
+            _print_models(selected_models, args.json)
+            return 0
+        if args.models_command == "show":
+            print(get_model(args.model_id).model_dump_json(indent=2))
+            return 0
+        run_dir, manifest, spec = inspect_model(
+            args.model_or_repo,
+            use_pinned=not args.latest,
+            commercial_safe=args.commercial_safe,
+            output_root=args.output_root,
+        )
+        if spec is not None:
+            print(f"Curated Model: {spec.id} ({spec.title})")
+        _print_run(run_dir, manifest)
+        if any(status.status == "error" for status in manifest.statuses):
+            return 2
+        return 0
+
+    if args.command == "verify":
+        report = verify_artifact_dir(args.target_dir, require_commercial_safe=args.commercial_safe)
+        if args.json:
+            print(report.model_dump_json(indent=2))
+        else:
+            verdict = "VERIFIED" if report.verified else "FAILED"
+            print(
+                f"{verdict}: {report.artifact_type} bundle at {report.target_path} "
+                f"(SHA-256 files={report.sha256_verified_files}, records={report.record_count}, "
+                f"SSSOM mappings={report.sssom_mappings_checked})"
+            )
+            for err in report.errors:
+                print(f"  ERROR: {err}")
+            for warn in report.warnings:
+                print(f"  WARN: {warn}")
+        return 0 if report.verified else 1
+
     if args.command == "mcp":
-        return serve_stdio()
+        return serve_stdio(compact=args.compact)
+
+    if args.command == "pharma":
+        return _run_pharma_cli(args)
 
     operation = {"collect": "collect_taxon", "resolve": "resolve"}.get(args.command, "lookup")
-    options: dict[str, str] = {}
+    options: dict[str, Any] = {}
+    if args.commercial_safe:
+        options["commercial_safe"] = True
     if args.command == "compound":
         sources, identifier = ["pubchem"], args.identifier
-        options = {"compound_namespace": args.namespace}
+        options["compound_namespace"] = args.namespace
     elif args.command == "alphafold":
         sources, identifier = ["alphafold-db"], args.accession
     elif args.command == "lookup":
         sources, identifier = [args.source_id], args.identifier
     else:
         sources, identifier = _split_sources(args.sources), args.name
-        options = {"gbif_kingdom": args.gbif_kingdom}
+        options["gbif_kingdom"] = args.gbif_kingdom
     run_dir, manifest = execute(
         operation,
         sources,
@@ -386,6 +581,135 @@ def run(argv: list[str] | None = None) -> int:
     _print_run(run_dir, manifest)
     if any(status.status == "error" for status in manifest.statuses):
         return 2
+    return 0
+
+
+def _run_pharma_cli(args: argparse.Namespace) -> int:
+    from datetime import date as _date
+
+    from fungis_bio_break.pharma.ai_runtime import SequentialModelManager, probe_hardware
+    from fungis_bio_break.pharma.dashboard import render_pharma_dashboard
+    from fungis_bio_break.pharma.resolution import PharmaceuticalEntityResolver
+    from fungis_bio_break.pharma.roles import REQUIRED_19_ROLES
+    from fungis_bio_break.pharma.warehouse import PharmaWarehouse
+    from fungis_bio_break.pharma.workflow import run_microbial_benchmark_suite, run_research_lifecycle
+
+    cmd = args.pharma_command
+    if cmd == "resolve":
+        drug, ambiguous = PharmaceuticalEntityResolver().resolve_drug(args.query)
+        if args.json:
+            print(
+                json.dumps(
+                    {
+                        "drug": drug.model_dump(mode="json"),
+                        "ambiguous_candidates": [a.model_dump(mode="json") for a in ambiguous],
+                    },
+                    indent=2,
+                )
+            )
+            return 0
+        print(f"Canonical Drug: {drug.canonical_name} ({drug.drug_id})")
+        print(f"Method: {drug.resolution_method} (confidence={drug.resolution_confidence})")
+        print(f"RxCUI: {drug.rxcui or 'n/a'} | ChEMBL: {drug.chembl_id or 'n/a'} | InChIKey: {drug.inchikey or 'n/a'}")
+        if drug.microbial_origins:
+            orig = drug.microbial_origins[0]
+            print(f"Microbial Origin: {orig.organism_name} ({orig.organism_group}, {orig.modality})")
+        if ambiguous:
+            print(f"Ambiguous candidates queued for review: {len(ambiguous)}")
+        return 0
+
+    if cmd == "roles":
+        if args.json:
+            print(json.dumps([r.model_dump(mode="json") for r in REQUIRED_19_ROLES], indent=2))
+            return 0
+        print(f"{'ROLE ID':<42} {'POD':<32} TITLE")
+        for role in REQUIRED_19_ROLES:
+            print(f"{role.role_id:<42} {role.pod:<32} {role.title}")
+        return 0
+
+    if cmd == "hardware":
+        hw = probe_hardware()
+        mgr = SequentialModelManager(permissive_only=not args.allow_gated, allow_optional_gated=args.allow_gated)
+        eligible = mgr.eligible_medical_models()
+        if args.json:
+            print(
+                json.dumps(
+                    {
+                        "hardware": hw.model_dump(mode="json"),
+                        "eligible_medical_models": [m.model_dump(mode="json") for m in eligible],
+                    },
+                    indent=2,
+                )
+            )
+            return 0
+        print(
+            f"Hardware: {hw.cpu_count} vCPU | {hw.total_ram_mib} MiB RAM "
+            f"(avail {hw.available_ram_mib} MiB) | GPU={hw.gpu_available} | Mode={hw.recommended_execution_mode}"
+        )
+        print(f"Eligible self-hosted medical models ({len(eligible)}):")
+        for m in eligible:
+            print(f"  - {m.id:<30} [{m.runtime_tier}] {m.hf_repo_id}@{m.pinned_revision[:10]} ({m.license})")
+        return 0
+
+    if cmd == "dashboard":
+        with PharmaWarehouse(args.warehouse) as wh:
+            out_path = render_pharma_dashboard(wh, args.output)
+        print(f"Dashboard rendered: {out_path}")
+        return 0
+
+    if cmd == "investigate":
+        cutoff_val = _date.fromisoformat(args.cutoff) if args.cutoff else None
+        with PharmaWarehouse(args.warehouse) as wh:
+            report = run_research_lifecycle(
+                args.query,
+                warehouse=wh,
+                indication=args.indication,
+                prediction_cutoff=cutoff_val,
+                collect_live=not args.offline,
+                limit=args.limit,
+                commercial_safe=args.commercial_safe,
+                output_root=args.output_dir,
+            )
+            if args.dashboard:
+                render_pharma_dashboard(wh, args.dashboard)
+        if args.json:
+            print(report.model_dump_json(indent=2))
+            return 0
+        codes = [c for o in report.outcomes for c in o.codes]
+        ep_mean = report.confidence.clinical_endpoint_success_prob.posterior_mean
+        reg_mean = report.confidence.regulatory_outcome_prob.posterior_mean
+        print(f"Session: {report.session_id} ({report.canonical_drug.canonical_name} / {report.drug_id})")
+        print(
+            f"Cutoff: {report.prediction_cutoff} | Records: {report.evidence_record_count} "
+            f"| Studies: {report.deduplicated_study_count}"
+        )
+        print(f"Outcome Codes: {', '.join(codes)} | Adversarial Challenges: {len(report.challenges)}")
+        print(f"7D Bayes Endpoint Mean: {ep_mean} | Regulatory Mean: {reg_mean}")
+        if args.dashboard:
+            print(f"Dashboard: {args.dashboard}")
+        return 0
+
+    cutoff_val = _date.fromisoformat(args.cutoff) if args.cutoff else None
+    prog_ids = _split_sources(args.programs) if args.programs else None
+    with PharmaWarehouse(args.warehouse) as wh:
+        bench_report = run_microbial_benchmark_suite(
+            wh,
+            program_ids=prog_ids,
+            collect_live=not args.offline,
+            limit_per_source=args.limit,
+            cutoff=cutoff_val,
+            output_root=args.output.parent / "runs",
+        )
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(bench_report, indent=2) + "\n", encoding="utf-8")
+        if args.dashboard:
+            render_pharma_dashboard(wh, args.dashboard)
+    print(
+        f"Benchmark complete: {bench_report['program_count']} programs | "
+        f"zero_missing_as_failure={bench_report['zero_missing_classified_as_failure']} | "
+        f"zero_temporal_leakage={bench_report['zero_temporal_leakage_after_filter']}"
+    )
+    print(f"Report: {args.output}")
     return 0
 
 

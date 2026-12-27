@@ -1,0 +1,420 @@
+benchmark_version: 1
+reviewed_at: '2026-12-27'
+policy: >-
+  Curated canonical identities and fungal/bacterial biological lineages for the 13-program
+  microbial pharmaceutical benchmark suite (Section 20). Clinical trial counts, regulatory
+  filings, and enforcement events are queried dynamically from primary sources rather than
+  hardcoded as static conclusions.
+programs:
+- drug_id: drug:rezafungin
+  canonical_name: Rezafungin
+  rxcui: '2639155'
+  chembl_id: CHEMBL3707227
+  inchikey: VZFRQWQJUGCCAT-XPWFQUROSA-N
+  generic_names:
+  - rezafungin
+  - rezafungin acetate
+  brand_names:
+  - Rezzayo
+  development_codes:
+  - CD101
+  - SP3025
+  fda_application_numbers:
+  - NDA217417
+  distinct_formulations:
+  - Rezafungin acetate IV injection (once-weekly)
+  primary_indication: Candidemia and invasive candidiasis
+  development_stage: Approved (Candidemia) / Phase 3 (Prophylaxis)
+  microbial_origins:
+  - origin_id: orig:rezafungin:aspergillus-nidulans
+    organism_name: Aspergillus nidulans
+    organism_group: fungi
+    relationship_role: semisynthetic_precursor_producer
+    modality: fungal_semisynthetic
+    ncbi_taxon_id: 162425
+    notes: Semisynthetic choline-ether analog derived from fungal echinocandin B fermentation precursor.
+  biosynthetic_lineages:
+  - lineage_id: lin:rezafungin:echinocandin
+    scaffold_class: Cyclic hexapeptide echinocandin lipopeptide
+    mibig_bgc_id: BGC0000341
+    chembl_id: CHEMBL3707227
+    target_gene_or_protein: 1,3-beta-glucan synthase (FKS1 / FKS2)
+    resistance_catalog_ref: FungAMR:FKS1_hotspots
+
+- drug_id: drug:ibrexafungerp
+  canonical_name: Ibrexafungerp
+  rxcui: '2550919'
+  chembl_id: CHEMBL3545368
+  generic_names:
+  - ibrexafungerp
+  - ibrexafungerp citrate
+  brand_names:
+  - Brexafemme
+  development_codes:
+  - SCY-078
+  - MK-3118
+  fda_application_numbers:
+  - NDA214900
+  distinct_formulations:
+  - Ibrexafungerp citrate oral tablet 150 mg
+  - Ibrexafungerp IV liposomal formulation (investigational)
+  primary_indication: Vulvovaginal candidiasis and invasive fungal infections
+  development_stage: Approved (VVC; subject to CMC cross-contamination recall/hold)
+  microbial_origins:
+  - origin_id: orig:ibrexafungerp:hormonema
+    organism_name: Hormonema
+    organism_group: fungi
+    relationship_role: semisynthetic_precursor_producer
+    modality: fungal_semisynthetic
+    notes: Semisynthetic triterpenoid derived from the natural product enfumafungin produced by endophytic Hormonema fungi.
+  biosynthetic_lineages:
+  - lineage_id: lin:ibrexafungerp:enfumafungin
+    scaffold_class: Enfumafungin-derived triterpenoid glycoside
+    chembl_id: CHEMBL3545368
+    target_gene_or_protein: 1,3-beta-glucan synthase (non-overlapping FKS binding site)
+    resistance_catalog_ref: FungAMR:FKS2_enfumafungin
+
+- drug_id: drug:olorofim
+  canonical_name: Olorofim
+  chembl_id: CHEMBL4297528
+  generic_names:
+  - olorofim
+  brand_names: []
+  development_codes:
+  - F901318
+  fda_application_numbers: []
+  distinct_formulations:
+  - Olorofim oral film-coated tablet
+  primary_indication: Invasive aspergillosis and Lomentospora/Scedosporium mold infections
+  development_stage: Phase 3 (post-FDA Complete Response Letter requesting additional safety/efficacy data)
+  microbial_origins:
+  - origin_id: orig:olorofim:aspergillus-target
+    organism_name: Aspergillus fumigatus
+    organism_group: fungi
+    relationship_role: antimicrobial_target_pathogen
+    modality: synthetic_antifungal
+    ncbi_taxon_id: 746128
+    notes: Orotomide class targeting fungal dihydroorotate dehydrogenase (DHODH) in azole-resistant molds.
+  biosynthetic_lineages:
+  - lineage_id: lin:olorofim:orotomide
+    scaffold_class: Orotomide pyrimidine-biosynthesis inhibitor
+    chembl_id: CHEMBL4297528
+    target_gene_or_protein: Fungal dihydroorotate dehydrogenase (pyrE / DHODH)
+
+- drug_id: drug:fosmanogepix
+  canonical_name: Fosmanogepix
+  chembl_id: CHEMBL4297423
+  generic_names:
+  - fosmanogepix
+  - manogepix
+  brand_names: []
+  development_codes:
+  - APX001
+  - E1211
+  - PF-07842805
+  fda_application_numbers: []
+  distinct_formulations:
+  - Fosmanogepix IV infusion
+  - Fosmanogepix oral capsule
+  primary_indication: Candidemia and Candida auris / invasive mold infections
+  development_stage: Phase 3 ongoing
+  microbial_origins:
+  - origin_id: orig:fosmanogepix:candida-auris
+    organism_name: Candidozyma auris
+    organism_group: yeast
+    relationship_role: antimicrobial_target_pathogen
+    modality: synthetic_antifungal
+    ncbi_taxon_id: 498019
+    notes: N-phosphonooxymethyl prodrug of manogepix targeting fungal GPI-anchored wall transfer protein 1 (Gwt1).
+  biosynthetic_lineages:
+  - lineage_id: lin:fosmanogepix:gwt1
+    scaffold_class: Isoxazole-pyridine Gwt1 acyltransferase inhibitor prodrug
+    chembl_id: CHEMBL4297423
+    target_gene_or_protein: Fungal inositol acyltransferase Gwt1
+
+- drug_id: drug:psilocybin
+  canonical_name: Psilocybin
+  rxcui: '8896'
+  chembl_id: CHEMBL65547
+  chebi_id: CHEBI:8614
+  generic_names:
+  - psilocybin
+  brand_names: []
+  development_codes:
+  - COMP360
+  - PSIL201
+  fda_application_numbers: []
+  distinct_formulations:
+  - Crystalline polymorphic synthetic/biosynthetic psilocybin oral capsule (COMP360)
+  primary_indication: Treatment-resistant depression
+  development_stage: Phase 3
+  microbial_origins:
+  - origin_id: orig:psilocybin:psilocybe-cubensis
+    organism_name: Psilocybe cubensis
+    organism_group: fungi
+    relationship_role: biosynthetic_producer
+    modality: fungal_natural_product
+    ncbi_taxon_id: 181762
+    notes: Indole-alkaloid tryptamine biosynthesized via PsiD/PsiH/PsiK/PsiM gene cluster; also expressed in engineered yeast/E. coli hosts.
+  biosynthetic_lineages:
+  - lineage_id: lin:psilocybin:psi-cluster
+    scaffold_class: 4-phosphoryloxy-N,N-dimethyltryptamine indole alkaloid
+    mibig_bgc_id: BGC0001748
+    chebi_id: CHEBI:8614
+    chembl_id: CHEMBL65547
+    target_gene_or_protein: Human 5-HT2A serotonin receptor (HTR2A)
+
+- drug_id: drug:cyclosporine
+  canonical_name: Cyclosporine
+  rxcui: '3008'
+  chembl_id: CHEMBL160
+  chebi_id: CHEBI:4031
+  generic_names:
+  - cyclosporine
+  - ciclosporin
+  brand_names:
+  - Sandimmune
+  - Neoral
+  - Restasis
+  development_codes:
+  - OL-27-400
+  fda_application_numbers:
+  - NDA050573
+  - NDA050715
+  distinct_formulations:
+  - Non-modified cyclosporine oral/IV (Sandimmune)
+  - Modified microemulsion cyclosporine (Neoral — non-interchangeable without monitoring)
+  - Ophthalmic cyclosporine emulsion (Restasis)
+  primary_indication: Organ transplant rejection prophylaxis and autoimmune disease
+  development_stage: Approved
+  microbial_origins:
+  - origin_id: orig:cyclosporine:tolypocladium-inflatum
+    organism_name: Tolypocladium inflatum
+    organism_group: fungi
+    relationship_role: biosynthetic_producer
+    modality: fungal_natural_product
+    ncbi_taxon_id: 29916
+    notes: Cyclic undecapeptide produced by fungal nonribosomal peptide synthetase SimA in Tolypocladium inflatum.
+  biosynthetic_lineages:
+  - lineage_id: lin:cyclosporine:sim-nrps
+    scaffold_class: Cyclic nonribosomal undecapeptide
+    mibig_bgc_id: BGC0000334
+    chebi_id: CHEBI:4031
+    chembl_id: CHEMBL160
+    target_gene_or_protein: Cyclophilin A / Calcineurin complex (PPIA / PPP3CA)
+
+- drug_id: drug:lovastatin
+  canonical_name: Lovastatin
+  rxcui: '6472'
+  chembl_id: CHEMBL503
+  chebi_id: CHEBI:40303
+  generic_names:
+  - lovastatin
+  - mevinolin
+  brand_names:
+  - Mevacor
+  - Altoprev
+  development_codes:
+  - MK-803
+  fda_application_numbers:
+  - NDA019643
+  distinct_formulations:
+  - Lovastatin immediate-release tablet (Mevacor)
+  - Lovastatin extended-release tablet (Altoprev)
+  primary_indication: Hypercholesterolemia and cardiovascular risk reduction
+  development_stage: Approved
+  microbial_origins:
+  - origin_id: orig:lovastatin:aspergillus-terreus
+    organism_name: Aspergillus terreus
+    organism_group: fungi
+    relationship_role: biosynthetic_producer
+    modality: fungal_natural_product
+    ncbi_taxon_id: 33178
+    notes: Polyketide HMG-CoA reductase inhibitor biosynthesized by iterative Type I PKS LovB/LovF in Aspergillus terreus.
+  biosynthetic_lineages:
+  - lineage_id: lin:lovastatin:lov-pks
+    scaffold_class: Hexahydronaphthalene fungal polyketide statin
+    mibig_bgc_id: BGC0000088
+    chebi_id: CHEBI:40303
+    chembl_id: CHEMBL503
+    target_gene_or_protein: Human HMG-CoA reductase (HMGCR)
+
+- drug_id: drug:sirolimus
+  canonical_name: Sirolimus
+  rxcui: '35302'
+  chembl_id: CHEMBL413
+  chebi_id: CHEBI:9168
+  generic_names:
+  - sirolimus
+  - rapamycin
+  brand_names:
+  - Rapamune
+  - Fyarro
+  - Hyftor
+  development_codes:
+  - AY-22989
+  fda_application_numbers:
+  - NDA021083
+  distinct_formulations:
+  - Sirolimus oral tablet/solution (Rapamune)
+  - Albumin-bound sirolimus nanoparticles IV (Fyarro)
+  - Topical sirolimus gel (Hyftor)
+  primary_indication: Renal transplant prophylaxis and lymphangioleiomyomatosis / PEComa
+  development_stage: Approved (multi-indication divergence across oncology trials)
+  microbial_origins:
+  - origin_id: orig:sirolimus:streptomyces-hygroscopicus
+    organism_name: Streptomyces hygroscopicus
+    organism_group: bacteria
+    relationship_role: biosynthetic_producer
+    modality: bacterial_natural_product
+    ncbi_taxon_id: 1912
+    notes: Macrocyclic polyketide-NRP hybrid isolated from Easter Island actinomycete Streptomyces hygroscopicus.
+  biosynthetic_lineages:
+  - lineage_id: lin:sirolimus:rap-pks-nrps
+    scaffold_class: 31-membered macrocyclic polyketide-pipecolate lactone
+    mibig_bgc_id: BGC0001040
+    chebi_id: CHEBI:9168
+    chembl_id: CHEMBL413
+    target_gene_or_protein: FKBP12 / mTORC1 complex (FKBP1A / MTOR)
+
+- drug_id: drug:daptomycin
+  canonical_name: Daptomycin
+  rxcui: '202421'
+  chembl_id: CHEMBL1741
+  chebi_id: CHEBI:101085
+  generic_names:
+  - daptomycin
+  brand_names:
+  - Cubicin
+  - Cubicin RF
+  development_codes:
+  - LY146032
+  fda_application_numbers:
+  - NDA021572
+  distinct_formulations:
+  - Daptomycin lyophilized powder for IV injection
+  primary_indication: Staphylococcus aureus bacteremia/cSSSI (approved) vs Community-acquired pneumonia (failed)
+  development_stage: Approved (bacteremia/cSSSI); Failed in pneumonia due to pulmonary surfactant inhibition
+  microbial_origins:
+  - origin_id: orig:daptomycin:streptomyces-roseosporus
+    organism_name: Streptomyces roseosporus
+    organism_group: bacteria
+    relationship_role: biosynthetic_producer
+    modality: bacterial_natural_product
+    ncbi_taxon_id: 67351
+    notes: Calcium-dependent cyclic lipopeptide biosynthesized by DptA/DptBC/DptD NRPS assembly line in Streptomyces roseosporus.
+  biosynthetic_lineages:
+  - lineage_id: lin:daptomycin:dpt-nrps
+    scaffold_class: Cyclic acidic lipodepsipeptide
+    mibig_bgc_id: BGC0000336
+    chebi_id: CHEBI:101085
+    chembl_id: CHEMBL1741
+    target_gene_or_protein: Gram-positive bacterial cell membrane phosphatidylglycerol / MurG complex
+    resistance_catalog_ref: CARD:mprF_liaFSR
+
+- drug_id: drug:surotomycin
+  canonical_name: Surotomycin
+  chembl_id: CHEMBL2364639
+  generic_names:
+  - surotomycin
+  brand_names: []
+  development_codes:
+  - CB-183,315
+  - CB-183315
+  - MK-4261
+  fda_application_numbers: []
+  distinct_formulations:
+  - Surotomycin oral tablet 250 mg BID
+  primary_indication: Clostridioides difficile-associated diarrhea
+  development_stage: Discontinued after failing Phase 3 non-inferiority vs vancomycin
+  microbial_origins:
+  - origin_id: orig:surotomycin:streptomyces-precursor
+    organism_name: Streptomyces roseosporus
+    organism_group: bacteria
+    relationship_role: semisynthetic_precursor_producer
+    modality: bacterial_semisynthetic
+    ncbi_taxon_id: 67351
+    notes: Semisynthetic cyclic lipopeptide analog structurally related to daptomycin developed for oral gut-restricted C. difficile therapy.
+  biosynthetic_lineages:
+  - lineage_id: lin:surotomycin:lipopeptide
+    scaffold_class: Semisynthetic cyclic lipodepsipeptide
+    chembl_id: CHEMBL2364639
+    target_gene_or_protein: Clostridioides difficile cell membrane depolarization
+
+- drug_id: drug:ser-109
+  canonical_name: Fecal microbiota spores, live-brpk
+  rxcui: '2637835'
+  generic_names:
+  - fecal microbiota spores, live-brpk
+  brand_names:
+  - Vowst
+  development_codes:
+  - SER-109
+  fda_application_numbers:
+  - STN125767
+  distinct_formulations:
+  - Oral capsule of purified Firmicutes bacterial spores (1x10^6 to 3x10^7 spore colony-forming units)
+  primary_indication: Prevention of recurrence of Clostridioides difficile infection
+  development_stage: Approved (FDA CBER BLA; recovered from Phase 2 diagnostic/dose failure)
+  microbial_origins:
+  - origin_id: orig:ser-109:firmicutes-spores
+    organism_name: Bacillota
+    organism_group: bacteria
+    relationship_role: live_biotherapeutic_consortium_member
+    modality: live_biotherapeutic_product
+    ncbi_taxon_id: 1239
+    notes: Ethanol-purified Firmicutes (Bacillota) bacterial spore consortium regulated by FDA CBER as a Live Biotherapeutic Product.
+  biosynthetic_lineages:
+  - lineage_id: lin:ser-109:secondary-bile-acids
+    scaffold_class: Spore-forming Firmicutes consortium mediating primary-to-secondary bile acid conversion
+    target_gene_or_protein: Clostridioides difficile spore germination and vegetative outgrowth niche
+
+- drug_id: drug:ser-287
+  canonical_name: SER-287
+  generic_names:
+  - SER-287
+  brand_names: []
+  development_codes:
+  - SER-287
+  fda_application_numbers: []
+  distinct_formulations:
+  - Oral fractionated Firmicutes bacterial spore capsule
+  primary_indication: Mild-to-moderate ulcerative colitis
+  development_stage: Discontinued after Phase 2b ECO-RESET failed primary clinical remission endpoint
+  microbial_origins:
+  - origin_id: orig:ser-287:firmicutes-spores
+    organism_name: Bacillota
+    organism_group: bacteria
+    relationship_role: live_biotherapeutic_consortium_member
+    modality: live_biotherapeutic_product
+    ncbi_taxon_id: 1239
+    notes: Biologically derived Firmicutes spore consortium that met Phase 1b remission signal but failed to replicate in Phase 2b.
+  biosynthetic_lineages:
+  - lineage_id: lin:ser-287:mucosal-microbiome
+    scaffold_class: Biologically sourced Firmicutes spore LBP
+    target_gene_or_protein: Colonic mucosal barrier and microbial metabolite signaling
+
+- drug_id: drug:ve303
+  canonical_name: VE303
+  generic_names:
+  - VE303
+  brand_names: []
+  development_codes:
+  - VE303
+  fda_application_numbers: []
+  distinct_formulations:
+  - Defined 8-strain clonal human commensal Clostridia oral capsule (cell-bank fermented)
+  primary_indication: Prevention of recurrent Clostridioides difficile infection
+  development_stage: Phase 3 ongoing (RESTORATiVE303; met Phase 2 CONSORTIUM dose-dependent endpoint)
+  microbial_origins:
+  - origin_id: orig:ve303:clostridia-consortium
+    organism_name: Clostridia
+    organism_group: bacteria
+    relationship_role: live_biotherapeutic_consortium_member
+    modality: live_biotherapeutic_product
+    ncbi_taxon_id: 186801
+    notes: Defined 8-strain clonal non-pathogenic Clostridia consortium manufactured from clonal bacterial cell banks without donor stool.
+  biosynthetic_lineages:
+  - lineage_id: lin:ve303:scfa-bile-acid-consortium
+    scaffold_class: Defined 8-strain clonal Clostridia bacterial consortium
+    target_gene_or_protein: Short-chain fatty acid and secondary bile acid colonization resistance

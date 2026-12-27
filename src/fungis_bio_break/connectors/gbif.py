@@ -102,12 +102,15 @@ class GBIFConnector(BaseConnector):
     def collect_taxon(self, name: str, limit: int, ctx: CollectionContext) -> ConnectorResult:
         # Independent name-based occurrence search: chaining a v2 checklist-scoped usage key
         # into the legacy occurrence index has not been assumed to be a valid crosswalk.
-        occurrence_params = {
+        commercial_only = bool(ctx.options.get("commercial_safe"))
+        occurrence_params: dict[str, Any] = {
             "scientific_name": name,
             "kingdom": _requested_kingdom(ctx),
             "limit": min(limit, 300),
             "offset": 0,
         }
+        if commercial_only:
+            occurrence_params["license"] = ["CC0_1_0", "CC_BY_4_0"]
         payload, prov = self._request_json(
             ctx,
             "GET",
@@ -116,8 +119,12 @@ class GBIFConnector(BaseConnector):
             query=occurrence_params,
             params=occurrence_params,
         )
+        from fungis_bio_break.rights import is_gbif_license_commercial_safe
+
         records = []
         for item in payload.get("results", []):
+            if commercial_only and not is_gbif_license_commercial_safe(item.get("license")):
+                continue
             key = str(item["key"])
             media = [
                 {
@@ -126,6 +133,7 @@ class GBIFConnector(BaseConnector):
                     if medium.get(field) is not None
                 }
                 for medium in item.get("media", [])
+                if not commercial_only or is_gbif_license_commercial_safe(medium.get("license"))
             ]
             attributes = {
                 "requestedKingdom": occurrence_params["kingdom"],

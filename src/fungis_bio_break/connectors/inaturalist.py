@@ -44,6 +44,8 @@ class INaturalistConnector(BaseConnector):
         )
 
         raw_photos = item.get("photos") if isinstance(item.get("photos"), list) else []
+        commercial_only = bool(getattr(self, "_active_commercial_only", False))
+        allowed_codes = {"cc0", "cc-by", "cc-by-sa"}
         photos = [
             {
                 "id": photo.get("id"),
@@ -53,6 +55,7 @@ class INaturalistConnector(BaseConnector):
             }
             for photo in raw_photos
             if isinstance(photo, dict)
+            and (not commercial_only or str(photo.get("license_code") or "").strip().lower() in allowed_codes)
         ]
         user = item.get("user") if isinstance(item.get("user"), dict) else {}
         quality = item.get("quality_grade")
@@ -96,6 +99,7 @@ class INaturalistConnector(BaseConnector):
         if not cleaned:
             raise ConnectorError("invalid_query", "iNaturalist taxon name cannot be blank")
 
+        commercial_only = bool(ctx.options.get("commercial_safe"))
         page_limit = min(limit, self.page_cap)
         params: dict[str, Any] = {
             "taxon_name": cleaned,
@@ -103,6 +107,9 @@ class INaturalistConnector(BaseConnector):
             "order_by": "id",
             "order": "desc",
         }
+        if commercial_only:
+            params["license"] = "cc0,cc-by,cc-by-sa"
+            params["photo_license"] = "cc0,cc-by,cc-by-sa"
         quality_grade = ctx.options.get("inat_quality_grade")
         if quality_grade:
             params["quality_grade"] = str(quality_grade)
@@ -117,11 +124,17 @@ class INaturalistConnector(BaseConnector):
         )
         raw_results = payload.get("results") or [] if isinstance(payload, dict) else []
         total = payload.get("total_results") if isinstance(payload, dict) else None
-        records = [
-            self._normalize_observation(item, prov)
-            for item in raw_results[:page_limit]
-            if isinstance(item, dict)
-        ]
+        allowed_codes = {"cc0", "cc-by", "cc-by-sa"}
+        self._active_commercial_only = commercial_only
+        try:
+            records = [
+                self._normalize_observation(item, prov)
+                for item in raw_results[:page_limit]
+                if isinstance(item, dict)
+                and (not commercial_only or str(item.get("license_code") or "").strip().lower() in allowed_codes)
+            ]
+        finally:
+            self._active_commercial_only = False
         total_int = int(total) if isinstance(total, int) else len(raw_results)
         return ConnectorResult(
             records=records,

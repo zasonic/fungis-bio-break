@@ -35,6 +35,8 @@ packs:
   - globalamfungi
   - mycodb
   - spun-underground-atlas
+  - remag
+  - itsxrust
   rights_notes:
   - iNaturalist observation licenses and per-photo media licenses vary independently; null license_code means all rights reserved.
   - GloBI aggregates heterogeneous primary datasets; inspect each interaction study citation and dataset license before redistribution.
@@ -166,6 +168,7 @@ packs:
   - y1000plus
   - yeast-gem
   - biogrid
+  - shorkie
   rights_notes:
   - FYPO ontology releases (`fypo-obo`) are CC BY 4.0; pin the `data-version` / `versionIRI` header in downstream analyses.
   - YEASTRACT+ includes custom substantial-copy restrictions; inspect upstream terms before bulk regulatory network redistribution.
@@ -215,3 +218,98 @@ packs:
   - Pass `--gbif-kingdom Archaea` when querying archaeal taxa; BacDive preserves native `Bacteria` vs `Archaea` domain labels automatically.
   - Strain-level `SI-ID` identities, deposit-level `SI-DP` records, and species-level trait summaries are distinct granularities.
   - MediaDive growth recipes apply to tested strains and conditions and do not guarantee species-wide cultivability.
+
+- id: fungal-pharma
+  title: Fungal Natural Products, Semisynthetics & Antifungal Therapeutics Pack
+  version: '0.6.0'
+  summary: >-
+    Connects fungal and yeast producer/pathogen taxonomy, culture strains, proteomes, and biosynthetic
+    scaffolds directly to ClinicalTrials.gov studies, PubMed/Crossref clinical evidence, RxNorm drug
+    identities, and openFDA/DailyMed regulatory records.
+  organism_groups:
+  - fungi
+  - yeast
+  default_gbif_kingdom: Fungi
+  resolve_sources:
+  - gbif
+  - ncbi-taxonomy
+  - checklistbank
+  collect_sources:
+  - gbif
+  - straininfo
+  - uniprot
+  - clinicaltrials-gov
+  - pubmed
+  - crossref
+  - openalex
+  lookup_sources:
+  - clinicaltrials-gov
+  - openfda
+  - dailymed
+  - rxnorm
+  - chembl
+  - pubchem
+  - chebi
+  recipes:
+  - fungamr-catalog
+  reference_sources:
+  - npatlas
+  - mibig
+  - antismash-db
+  - who-fppl
+  - aact
+  - fda-orange-book
+  - fda-crl-archive
+  rights_notes:
+  - ClinicalTrials.gov, openFDA, and DailyMed are U.S. Federal Government public-domain datasets; PubMed and Crossref abstracts retain publisher rights.
+  - ChEMBL (CC BY-SA 3.0) and ChEBI (CC BY 4.0) require attribution on downstream chemical tables.
+  limitations:
+  - Co-occurrence of a fungal species in ClinicalTrials.gov or PubMed does not imply that the organism biosynthesizes an approved therapeutic.
+  - Apply point-in-time prediction_cutoff filtering via `fbb pharma investigate` before historical outcome backtesting.
+
+- id: bacterial-pharma
+  title: Bacterial Natural Products, Antibiotics & Live Biotherapeutic Products Pack
+  version: '0.6.0'
+  summary: >-
+    Bridges actinomycete and commensal bacterial strains, cultivation media, and bioactive scaffolds
+    with ClinicalTrials.gov trials, PubMed/Crossref clinical publications, RxNorm concepts, and
+    CDER/CBER openFDA and DailyMed SPL regulatory records.
+  organism_groups:
+  - bacteria
+  default_gbif_kingdom: Bacteria
+  resolve_sources:
+  - gbif
+  - ncbi-taxonomy
+  - checklistbank
+  collect_sources:
+  - bacdive
+  - straininfo
+  - gbif
+  - uniprot
+  - clinicaltrials-gov
+  - pubmed
+  - crossref
+  lookup_sources:
+  - clinicaltrials-gov
+  - openfda
+  - dailymed
+  - rxnorm
+  - mediadive
+  - chembl
+  - pubchem
+  recipes:
+  - madin-traits-v1
+  - sdd-zenodo-2026
+  reference_sources:
+  - npatlas
+  - mibig
+  - card
+  - aact
+  - fda-orange-book
+  - fda-crl-archive
+  rights_notes:
+  - BacDive requests DSMZ commercial clearance; `--commercial-safe` automatically skips BacDive while retaining public-domain FDA/NLM clinical registries.
+  - CBER-regulated Live Biotherapeutic Products (such as Vowst / SER-109) are indexed via DailyMed and openFDA SPL labels rather than CDER Drugs@FDA tables.
+  limitations:
+  - Strain-consortium identity (SI-ID / BacDive / clonal cell bank) governs LBP clinical potency and cannot be generalized across species names.
+  - Historical forecasting evaluations must enforce bitemporal `prediction_cutoff` restrictions to exclude post-cutoff results and recalls.

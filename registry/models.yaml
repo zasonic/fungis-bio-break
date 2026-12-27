@@ -1,0 +1,889 @@
+models_version: 1
+reviewed_at: '2026-12-27'
+policy: >-
+  Curated biological, fungal, microbial, vision, protein, and metabolomics foundation models and benchmark
+  datasets on Hugging Face Hub. Pinned to live-verified 40-character Git commit SHAs; core CLI inspects
+  provenance and LFS SHA-256 digests without bundling heavy ML weights or treating predictions as ground truth.
+models:
+- id: fungihelixseek
+  hf_repo_id: zhangtaolab/FungiHelixSeek
+  repo_type: model
+  title: FungiHelixSeek Base Fungal DNA Foundation Model
+  task: masked-language-modeling
+  modality: genomics
+  architecture: HelixSeek Hybrid Linear-Attention + MLA + MoE (8,192 bp, single-nucleotide)
+  parameter_scale: 263M total / 112M active
+  organism_groups:
+  - fungi
+  - yeast
+  domain_packs:
+  - mycorrhizal-ecology
+  - yeast-systems
+  - clinical-famr
+  pinned_revision: 4602d69a9282da67a698dbb28d50d0c5abde26fb
+  license: CC-BY-NC-4.0 (weights on HF; code MIT)
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: true
+  upstream_code_url: https://github.com/zhangtaolab/FungiHelixSeek
+  input_format: Fungal genomic DNA FASTA windows up to 8,192 bp
+  output_format: Single-nucleotide contextual embeddings and masked nucleotide logits
+  limitations: Non-commercial CC-BY-NC-4.0 weight license; requires trust_remote_code=True; embeddings are not experimental annotations.
+
+- id: fungihelixseek-taxonomy
+  hf_repo_id: zhangtaolab/FungiHelixSeek-Taxonomy
+  repo_type: model
+  title: FungiHelixSeek-Taxonomy 6-Rank Fungal ITS Classifier
+  task: its-barcode-classification
+  modality: barcoding
+  architecture: HelixSeek MoE with 6 hierarchical taxonomic classification heads
+  parameter_scale: 263M total / 112M active
+  organism_groups:
+  - fungi
+  - yeast
+  domain_packs:
+  - mycorrhizal-ecology
+  - clinical-famr
+  pinned_revision: 2571c731fdd2f4a2fd95d5bd921d40d6739f6b40
+  license: CC-BY-NC-4.0
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: true
+  upstream_code_url: https://github.com/zhangtaolab/FungiHelixSeek
+  input_format: Fungal ITS amplicon / barcode DNA sequences
+  output_format: Predicted UNITE phylum-to-species probabilities across 14,742 classes
+  limitations: Classifier predictions (~70.8% species accuracy on filamentous test set) never override curated UNITE/ChecklistBank nomenclature or SSSOM review.
+
+- id: fungihelixseek-anno
+  hf_repo_id: zhangtaolab/FungiHelixSeek-Anno
+  repo_type: model
+  title: FungiHelixSeek-Anno Fungal Gene Structure Predictor
+  task: gene-structure-annotation
+  modality: genomics
+  architecture: HelixSeek MoE + 17-label BILOU + phase-aware HMM Viterbi decoder
+  parameter_scale: 263M total / 112M active
+  organism_groups:
+  - fungi
+  - yeast
+  domain_packs:
+  - mycorrhizal-ecology
+  - yeast-systems
+  pinned_revision: 349cbcb627f272a1cc4846505f35bd4c3fe36a86
+  license: CC-BY-NC-4.0
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: true
+  upstream_code_url: https://github.com/zhangtaolab/FungiHelixSeek
+  input_format: Fungal genomic contigs/scaffolds (8,192 bp sliding windows)
+  output_format: GFF3 exon/intron/CDS gene structure predictions
+  limitations: Ab initio nucleotide gene calls lack RNA-seq splice evidence and carry CC-BY-NC-4.0 weight restrictions.
+
+- id: fungi-its-barcodes
+  hf_repo_id: zhangtaolab/fungi-its-barcodes
+  repo_type: dataset
+  title: Fungal ITS 6-Level Taxonomic Barcode Benchmark Dataset
+  task: benchmark-dataset
+  modality: barcoding
+  architecture: Parquet/Arrow sequence-taxonomy splits (~1.5M train + yeast/filamentous test sets)
+  parameter_scale: 1.88M ITS sequences
+  organism_groups:
+  - fungi
+  - yeast
+  domain_packs:
+  - mycorrhizal-ecology
+  pinned_revision: 51b4f6c6522a88416b8b44ca958371655532e7ae
+  license: CC-BY-NC-4.0
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  upstream_code_url: https://github.com/zhangtaolab/FungiHelixSeek
+  input_format: UNITE-convention ITS sequences with 6-rank taxonomic labels
+  output_format: Benchmark train/test splits for yeast and filamentous fungi
+  limitations: Derived from non-commercial CC-BY-NC-4.0 barcode compilations; taxonomic labels reflect snapshot-time UNITE conventions.
+
+- id: specieslm-fungi
+  hf_repo_id: johahi/specieslm-fungi-upstream-k1
+  repo_type: model
+  title: SpeciesLM Fungal Upstream Regulatory DNA Model
+  task: regulatory-genomics
+  modality: genomics
+  architecture: Species-conditioned masked language model (single-nucleotide k=1)
+  parameter_scale: 87.5M
+  organism_groups:
+  - fungi
+  - yeast
+  domain_packs:
+  - yeast-systems
+  pinned_revision: 2476bd8ad06c353f23c689b21ada3a71605cb4cd
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: true
+  upstream_code_url: null
+  input_format: Fungal 5-prime upstream promoter DNA sequences with species token
+  output_format: Regulatory motif likelihoods and promoter embeddings
+  limitations: Trained on upstream flanking regions only; not suitable for whole-genome coding or ITS barcode classification.
+
+- id: dnabert-s
+  hf_repo_id: zhihan1996/DNABERT-S
+  repo_type: model
+  title: DNABERT-S Species-Aware Metagenomic DNA Embedding Model
+  task: metagenomic-binning-embeddings
+  modality: metagenomics
+  architecture: Contrastive curriculum-trained BPE DNA Transformer
+  parameter_scale: 117M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - mycorrhizal-ecology
+  - prokaryote-strains
+  pinned_revision: 00e47f96cdea35e4b6f5df89e5419cbe47d490c6
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: true
+  upstream_code_url: https://github.com/MAGICS-LAB/DNABERT_S
+  input_format: Metagenomic or eDNA nucleotide contigs
+  output_format: Species-discriminative dense sequence embeddings
+  limitations: Embedding proximity reflects sequence composition similarity and does not assign formal taxonomic nomenclature.
+
+- id: bacformer
+  hf_repo_id: macwiatrak/bacformer-masked-complete-genomes
+  repo_type: model
+  title: Bacformer Whole-Genome Contextualized Prokaryotic Protein Model
+  task: genome-contextualized-protein-modeling
+  modality: genomics
+  architecture: Contextualized protein language model over ordered chromosomal/plasmid proteins
+  parameter_scale: 50.9M (base; 0.4B large sibling available)
+  organism_groups:
+  - bacteria
+  - archaea
+  domain_packs:
+  - prokaryote-strains
+  - natural-products
+  pinned_revision: d1c461f1db75902e6502e5ba7588ea1a4ea96b29
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: true
+  upstream_code_url: https://github.com/macwiatrak/Bacformer
+  input_format: Ordered protein sequences along bacterial/archaeal chromosomes and plasmids
+  output_format: Operon- and genome-contextualized protein embeddings
+  limitations: Trained on prokaryotic gene order (~1.3M bacterial genomes); do not apply directly to intron-rich eukaryotic chromosomes.
+
+- id: glm2-650m
+  hf_repo_id: tattabio/gLM2_650M
+  repo_type: model
+  title: gLM2 Mixed-Modality Genomic & Protein Language Model (650M)
+  task: mixed-modality-contig-modeling
+  modality: metagenomics
+  architecture: Mixed-modality Transformer encoding uppercase AA CDS and lowercase nucleotide IGS
+  parameter_scale: 650M
+  organism_groups:
+  - bacteria
+  - archaea
+  - fungi
+  domain_packs:
+  - prokaryote-strains
+  - natural-products
+  pinned_revision: 3c4037ae578193e1c012732e28ef24a54cdb15e5
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: true
+  upstream_code_url: https://github.com/TattaBio/gLM2
+  input_format: Genomic contigs formatted as strand-oriented CDS amino acids + intergenic nucleotides
+  output_format: Joint coding and non-coding genomic representations
+  limitations: Requires pre-called CDS coordinates and strand tokens (<+>, <->) prior to inference.
+
+- id: evo2-7b
+  hf_repo_id: arcinstitute/evo2_7b
+  repo_type: model
+  title: Evo 2 Cross-Domain Long-Context Genome Model (7B)
+  task: variant-effect-and-sequence-modeling
+  modality: genomics
+  architecture: StripedHyena 2 autoregressive single-nucleotide model (up to 1M bp context)
+  parameter_scale: 7B (40B sibling available)
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - clinical-famr
+  - yeast-systems
+  - prokaryote-strains
+  pinned_revision: bda0089f92582d5baabf0f22d9fc85f3588f6b58
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  upstream_code_url: https://github.com/ArcInstitute/evo2
+  input_format: Raw DNA sequences up to 1,000,000 bp
+  output_format: Per-base log-likelihoods, zero-shot variant fitness scores, and generated sequences
+  limitations: Zero-shot delta-likelihood scores do not prove clinical antifungal/antibacterial MIC resistance without assay validation.
+
+- id: bioclip-2
+  hf_repo_id: imageomics/bioclip-2
+  repo_type: model
+  title: BioCLIP 2 Organismal Vision-Taxonomy Model (ViT-L/14)
+  task: zero-shot-image-classification
+  modality: images
+  architecture: OpenCLIP ViT-L/14 trained on TreeOfLife-200M
+  parameter_scale: 428M
+  organism_groups:
+  - fungi
+  - yeast
+  domain_packs:
+  - mycorrhizal-ecology
+  pinned_revision: 2957b322090f9cb17ae72c71981c7218a28d81e0
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  upstream_code_url: https://github.com/Imageomics/bioclip-2
+  input_format: Macrofungi/specimen RGB photographs and taxonomic name prompts
+  output_format: Multimodal image-taxonomy cosine similarity scores and visual embeddings
+  limitations: Visual macrofungi similarity cannot distinguish cryptic species requiring microscopy or ITS sequencing; never use for foraging safety.
+
+- id: bioclip-2.5
+  hf_repo_id: imageomics/bioclip-2.5-vith14
+  repo_type: model
+  title: BioCLIP 2.5 Organismal Vision-Taxonomy Model (ViT-H/14)
+  task: zero-shot-image-classification
+  modality: images
+  architecture: OpenCLIP ViT-H/14 trained on expanded TreeOfLife-200M (+19M images)
+  parameter_scale: 986M
+  organism_groups:
+  - fungi
+  - yeast
+  domain_packs:
+  - mycorrhizal-ecology
+  pinned_revision: 6e3d04e3d6522012c88181085c5ae666e14c45cd
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  upstream_code_url: https://github.com/Imageomics/bioclip-2
+  input_format: Organismal/specimen RGB photographs and hierarchical taxonomic strings
+  output_format: High-capacity multimodal visual-taxonomic embeddings
+  limitations: Respect per-photo license_code values from iNaturalist before embedding or redistributing citizen-science media.
+
+- id: fungitastic-beit
+  hf_repo_id: BVRA/beit_base_patch16_384.in1k_ft_fungitastic_384
+  repo_type: model
+  title: FungiTastic Fine-Grained Fungal Species Classifier (BEiT-Base 384)
+  task: image-classification
+  modality: images
+  architecture: timm BEiT-Base patch16 384x384 fine-tuned on FungiTastic
+  parameter_scale: 88.2M
+  organism_groups:
+  - fungi
+  domain_packs:
+  - mycorrhizal-ecology
+  pinned_revision: a0e8300c77b770a258e375fe58fd2ca6cb612f35
+  license: CC-BY-NC-4.0
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  upstream_code_url: https://github.com/BohemianVRA/FungiTastic
+  input_format: 384x384 macrofungi observation photographs
+  output_format: Closed-set FungiTastic species logits and feature embeddings
+  limitations: Non-commercial CC-BY-NC-4.0 license and closed-set geographic bias toward DanishFungi/European taxa.
+
+- id: esmc-600m
+  hf_repo_id: biohub/ESMC-600M
+  repo_type: model
+  title: ESM Cambrian (ESMC-600M) Protein Representation Model
+  task: protein-representation-learning
+  modality: proteins
+  architecture: ESM Cambrian Transformer protein language model
+  parameter_scale: 600M (300M and 6B siblings available)
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - yeast-systems
+  - prokaryote-strains
+  pinned_revision: 45ba85f9664ac065e37fe130fae1ecf43ba92b01
+  license: MIT + custom Biohub/EvolutionaryScale notice (tagged mit + other on HF)
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: true
+  upstream_code_url: https://github.com/evolutionaryscale/esm
+  input_format: Protein amino-acid sequences (UniProt / predicted ORFs)
+  output_format: Per-residue embeddings and masked amino-acid log-likelihoods
+  limitations: Card carries dual 'mit' and 'other' license tags; review upstream acceptable-use policy before commercial deployment.
+
+- id: prostt5
+  hf_repo_id: Rostlab/ProstT5
+  repo_type: model
+  title: ProstT5 Bilingual Protein Sequence & Foldseek 3Di Structure Translator
+  task: sequence-to-3di-structure-translation
+  modality: structures
+  architecture: T5 encoder-decoder translating between amino acids and Foldseek 3Di tokens
+  parameter_scale: 3B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - natural-products
+  - yeast-systems
+  - clinical-famr
+  pinned_revision: d7d097d5bf9a993ab8f68488b4681d6ca70db9e5
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  upstream_code_url: https://github.com/mheinzinger/ProstT5
+  input_format: Amino-acid sequences (<AA2fold>) or Foldseek 3Di strings (<fold2AA>)
+  output_format: Predicted 3Di structural token strings for fast remote homology search
+  limitations: 3Di token predictions approximate local backbone geometry and do not replace atomic PDB or co-folded coordinates.
+
+- id: saprot-1.3b
+  hf_repo_id: westlake-repl/SaProt_1.3B_AFDB_OMG_NCBI
+  repo_type: model
+  title: SaProt 1.3B Structure-Aware Protein Language Model
+  task: structure-aware-protein-function
+  modality: structures
+  architecture: Structure-aware pLM over combined AA + Foldseek 3Di vocabulary (383M sequences)
+  parameter_scale: 1.3B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - natural-products
+  - clinical-famr
+  - yeast-systems
+  pinned_revision: 3e000715b428e69a8ea166716727c8596bc3ddcf
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  upstream_code_url: https://github.com/westlake-repl/SaProt
+  input_format: Paired amino-acid + 3Di structure-aware tokens (from AlphaFold DB or ProstT5)
+  output_format: Structure-informed protein fitness and function embeddings
+  limitations: Sensitive to low-pLDDT disordered regions when 3Di tokens are derived from unmasked AlphaFold models.
+
+- id: boltz-2
+  hf_repo_id: boltz-community/boltz-2
+  repo_type: model
+  title: Boltz-2 Biomolecular Complex Co-Folding & Affinity Model
+  task: biomolecular-cofolding-and-affinity
+  modality: structures
+  architecture: All-atom biomolecular structure and protein-ligand affinity diffusion model
+  parameter_scale: ~1B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  pinned_revision: 6fdef46d763fee7fbb83ca5501ccceff43b85607
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  upstream_code_url: https://github.com/jwohlwend/boltz
+  input_format: Protein/RNA/DNA chains + small-molecule SMILES/CCD ligands (Boltz YAML)
+  output_format: 3D complex mmCIF coordinates, pLDDT/ipTM confidence, and predicted binding affinity
+  limitations: Co-folded poses and predicted affinities are computational hypotheses, not crystallographic or biochemical IC50/Ki measurements.
+
+- id: iceberg-ms2
+  hf_repo_id: computational-metabolomics/iceberg
+  repo_type: model
+  title: ICEBERG Tandem MS/MS Spectrum Predictor (MassSpecGym v2.1)
+  task: ms2-spectrum-prediction
+  modality: metabolomics
+  architecture: Neural molecular fragmentation + intensity model trained on MassSpecGym
+  parameter_scale: ~15M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - natural-products
+  pinned_revision: d5d7058c65edcce32788491f8fb9b863089cd6c6
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  upstream_code_url: https://github.com/samgoldman97/ms-pred
+  input_format: Candidate small-molecule SMILES and ESI adduct/instrument metadata
+  output_format: Simulated MS2 fragment m/z and relative intensity spectra
+  limitations: In-silico MS2 matching ranks structural candidates and does not establish stereochemistry or organism biosynthesis.
+
+- id: mist-cf
+  hf_repo_id: computational-metabolomics/mist-cf
+  repo_type: model
+  title: MIST-CF Chemical Formula Annotator from MS/MS Spectra
+  task: ms2-formula-prediction
+  modality: metabolomics
+  architecture: Subformula Transformer for de novo MS2 molecular formula ranking
+  parameter_scale: ~10M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - natural-products
+  pinned_revision: d597d32a62578db95528b3c6874d96efada9525d
+  license: CC-BY-4.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  upstream_code_url: https://github.com/samgoldman97/mist-cf
+  input_format: Precursor m/z, adduct, and tandem MS2 peak list
+  output_format: Ranked candidate molecular formulas with energy scores
+  limitations: Formula predictions are bounded by element alphabet and mass accuracy; confirm against reference standards.
+
+- id: fragnnet-ms2
+  hf_repo_id: kmusieli/FraGNNet-MassSpecGym
+  repo_type: model
+  title: FraGNNet-MassSpecGym Graph Fragmentation MS2 Predictor
+  task: ms2-spectrum-prediction
+  modality: metabolomics
+  architecture: Probabilistic molecular fragmentation graph neural network (MassSpecGym 1.5)
+  parameter_scale: 1.6M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - natural-products
+  pinned_revision: f3aef15867b8512c6cecd5e1c5a7edf4109ad8cf
+  license: Unspecified on HF card (upstream FraGNNet code is BSD-2-Clause)
+  license_verified: false
+  commercial_safe: false
+  trust_remote_code: false
+  upstream_code_url: https://github.com/young-group/fragnnet
+  input_format: Stereo-free SMILES and neutral fragmentation DAGs ([M+H]+ mode)
+  output_format: Predicted positive-mode MS2 fragment distributions
+  limitations: Positive-mode [M+H]+ only; Hugging Face checkpoint card omits an explicit license tag so commercial_safe is false until verified.
+
+- id: molformer-xl
+  hf_repo_id: ibm-research/MoLFormer-XL-both-10pct
+  repo_type: model
+  title: MoLFormer-XL Chemical SMILES Language Model
+  task: molecular-representation-learning
+  modality: chemistry
+  architecture: Linear-attention rotary-position SMILES Transformer (PubChem + ZINC)
+  parameter_scale: 47M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  domain_packs:
+  - natural-products
+  - clinical-famr
+  pinned_revision: 361063d0ad524ef77cf39b08469f6be770dc550f
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: true
+  upstream_code_url: https://github.com/IBM/molformer
+  input_format: Canonical SMILES strings (from PubChem, ChEMBL, ChEBI, or NPAtlas)
+  output_format: Dense chemical structure embeddings for clustering and QSAR transfer
+  limitations: Chemical embedding similarity does not imply shared biosynthetic pathway or antifungal mechanism of action.
+
+- id: pico-extractor
+  hf_repo_id: BiomedicalEvidencePlatform/pico-extractor
+  repo_type: model
+  title: BiomedicalEvidencePlatform Clinical PICO Span Extractor
+  task: pico-token-classification
+  modality: clinical-nlp
+  architecture: BertForTokenClassification (Population, Intervention, Comparator, Outcome token spans)
+  parameter_scale: 107.6M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: a5a5a1c56aae8a91c9cc58c2620df791887b7114
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Clinical trial abstract, protocol eligibility, or endpoint description text
+  output_format: Token-level PICO span tags with character offsets and probabilities
+  limitations: Extracts text spans only; numerical denominators and units require deterministic verification.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2026-10'
+
+- id: deberta-clinicaltrials-nli
+  hf_repo_id: OpenMed/DeBERTa-v3-ClinicalTrials-NLI-Large-v1
+  repo_type: model
+  title: OpenMed DeBERTa-v3 ClinicalTrials NLI Claim Verifier
+  task: clinical-claim-verification-nli
+  modality: clinical-nlp
+  architecture: DebertaV2ForSequenceClassification (entailment / contradiction / neutral)
+  parameter_scale: 435.1M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: c7457c8539cf24f55550f4eafb368b6c319c0643
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Premise (verified trial/regulatory passage) and hypothesis (research claim)
+  output_format: Entailment, Contradiction, or Neutral logits for claim support auditing
+  limitations: NLI scores do not verify arithmetic accuracy or publication retraction status; combine with deterministic numerics and Crossref checks.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 1024
+  min_ram_mib: 2560
+  knowledge_cutoff: '2026-10'
+
+- id: medcpt-query-encoder
+  hf_repo_id: ncbi/MedCPT-Query-Encoder
+  repo_type: model
+  title: NCBI MedCPT Biomedical Query Encoder
+  task: biomedical-query-embedding
+  modality: clinical-retrieval
+  architecture: BertModel asymmetric query encoder trained on 255M PubMed user click logs
+  parameter_scale: 109.5M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  pinned_revision: d83a36cc6b8e3a5c5e9d9d6ba156808c1643dcbc
+  license: NCBI/NLM Custom Open Terms (HF tag 'other')
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Biomedical or clinical research query string
+  output_format: 768-d dense query embedding matched to MedCPT-Article-Encoder space
+  limitations: Hugging Face card lists license='other' (NLM terms); strict --commercial-safe mode switches automatically to biomedbert-abstract-fulltext (MIT).
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2023-10'
+
+- id: medcpt-article-encoder
+  hf_repo_id: ncbi/MedCPT-Article-Encoder
+  repo_type: model
+  title: NCBI MedCPT Biomedical Article Encoder
+  task: biomedical-document-embedding
+  modality: clinical-retrieval
+  architecture: BertModel asymmetric document encoder paired with MedCPT-Query-Encoder
+  parameter_scale: 109.5M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  pinned_revision: d05a736da4bb84ee4057b7f7999485be6ed85465
+  license: NCBI/NLM Custom Open Terms (HF tag 'other')
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Title and abstract of PubMed, clinical trial, or regulatory document
+  output_format: 768-d dense article embedding for hybrid vector retrieval
+  limitations: Must only be compared against MedCPT-Query-Encoder embeddings; 512-token window truncates full clinical study reports unless chunked.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2023-10'
+
+- id: medcpt-cross-encoder
+  hf_repo_id: ncbi/MedCPT-Cross-Encoder
+  repo_type: model
+  title: NCBI MedCPT Biomedical Cross-Encoder Reranker
+  task: biomedical-reranking
+  modality: clinical-retrieval
+  architecture: BertForSequenceClassification cross-attention query-article reranker
+  parameter_scale: 109.5M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  pinned_revision: 71caf65d4927987813984f54c284405a13fcca49
+  license: NCBI/NLM Custom Open Terms (HF tag 'other')
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: (query, candidate_article) text pair from top-K hybrid RRF candidates
+  output_format: Relevance logit for second-stage precision reranking
+  limitations: Relevance score reflects topical alignment, not methodological study quality or statistical exchangeability.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2023-11'
+
+- id: biomedbert-abstract-fulltext
+  hf_repo_id: microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext
+  repo_type: model
+  title: BiomedBERT Base Uncased (Permissive MIT Biomedical Encoder)
+  task: biomedical-embedding-fallback
+  modality: clinical-retrieval
+  architecture: BertForMaskedLM / BertModel pretrained from scratch on PubMed + PMC full text
+  parameter_scale: 110M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: e1354b7a3a09615f6aba48dfad4b7a613eef7062
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Biomedical query or clinical passage up to 512 tokens
+  output_format: 768-d contextual representation for OSI-permissive semantic retrieval
+  limitations: Unsupervised masked-LM representations benefit from RRF fusion with lexical BM25 when used without contrastively tuned heads.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2022-03'
+
+- id: biogravity-inst
+  hf_repo_id: aigensciences/BioGravity-Inst
+  repo_type: model
+  title: Aigen Sciences BioGravity-Inst 29.6B Biomedical MoE
+  task: primary-biomedical-research
+  modality: clinical-reasoning
+  architecture: GravityMoEForCausalLM instruction-tuned biomedical Mixture-of-Experts
+  parameter_scale: 29.6B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: d78dd27b7534cfc217db1d19570b735f67ecd5e9
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: true
+  input_format: Structured biomedical research question and time-bounded Bronze/Silver evidence context
+  output_format: Question decomposition, evidence organization, and source-cited comparisons
+  limitations: Requires GPU vLLM or quantized sequential GGUF execution; pretrained weights up to 2026-09 trigger memorization warnings on pre-2026 historical backtests.
+  runtime_tier: local_quantized_or_gpu
+  quantization_options:
+  - bf16
+  - fp8
+  - awq-int4
+  - gguf-q4_k_m
+  context_length: 32768
+  min_ram_mib: 20480
+  knowledge_cutoff: '2026-09'
+
+- id: medresearcher-r1-32b
+  hf_repo_id: AQ-MedAI/MedResearcher-R1-32B
+  repo_type: model
+  title: AQ-MedAI MedResearcher-R1-32B Independent Medical Reasoner
+  task: independent-medical-research
+  modality: clinical-reasoning
+  architecture: Qwen2ForCausalLM 32B medical multi-hop synthesis and contradiction discovery model
+  parameter_scale: 32.8B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: 5477e47d58787a29d3c80207a2eccb055cc795b4
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Retrieved clinical trial protocols, regulatory deficiencies, and published outcomes
+  output_format: Independent evidence synthesis and contradictory historical findings
+  limitations: 32.8B dense parameters exceed 15 GiB CPU RAM unquantized; run via self-hosted vLLM GPU worker or sequential Q4_K_M llama.cpp server.
+  runtime_tier: local_quantized_or_gpu
+  quantization_options:
+  - bf16
+  - awq-int4
+  - gguf-q4_k_m
+  context_length: 32768
+  min_ram_mib: 22528
+  knowledge_cutoff: '2025-08'
+
+- id: clinseek-35b-a3b
+  hf_repo_id: UCSC-VLAA/ClinSeek-35B-A3B
+  repo_type: model
+  title: UCSC-VLAA ClinSeek-35B-A3B Clinical Evidence Retrieval MoE
+  task: clinical-evidence-retrieval
+  modality: clinical-reasoning
+  architecture: Qwen3_5MoeForConditionalGeneration (35.1B total / 3B active sparse MoE)
+  parameter_scale: 35.1B total / 3B active
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: 5361c48158ea9d609a41be423d46c9bd0d9b7109
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Time-restricted multi-step clinical document investigation prompts
+  output_format: Structured document queries and cited clinical evidence chains
+  limitations: Sparse 3B active parameters give fast token generation, but total 35B weights still require >=22 GiB RAM in Q4 quantization or GPU offload.
+  runtime_tier: local_quantized_or_gpu
+  quantization_options:
+  - bf16
+  - fp8
+  - gguf-q4_k_m
+  context_length: 32768
+  min_ram_mib: 22528
+  knowledge_cutoff: '2026-05'
+
+- id: medgemma-2-26b-a4b-it
+  hf_repo_id: google/medgemma-2-26B-A4B-it
+  repo_type: model
+  title: Google MedGemma-2 26B-A4B Multimodal Medical MoE (Optional)
+  task: optional-multimodal-medical
+  modality: clinical-multimodal
+  architecture: Gemma4ForConditionalGeneration (25.8B total / 4B active multimodal MoE)
+  parameter_scale: 25.8B total / 4B active
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  pinned_revision: 7b3cfd24a9016d61812993108993b225c840f38e
+  license: Health AI Developer Foundations Terms (gated custom license)
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Clinical figures, tables, scanned regulatory PDFs, and medical text
+  output_format: Multimodal table/figure interpretations
+  limitations: Gated custom-license model; optional component only and disabled in permissive default and --commercial-safe configurations.
+  runtime_tier: optional_gated_custom
+  quantization_options:
+  - bf16
+  - int4
+  context_length: 32768
+  min_ram_mib: 18432
+  knowledge_cutoff: '2026-12'
+
+- id: medgemma-2-e4b-it
+  hf_repo_id: google/medgemma-2-E4B-it
+  repo_type: model
+  title: Google MedGemma-2 E4B Compact Multimodal Medical Model (Optional)
+  task: optional-multimodal-medical
+  modality: clinical-multimodal
+  architecture: Gemma4ForConditionalGeneration compact multimodal instruction model
+  parameter_scale: 8.0B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  pinned_revision: 394ee9f08c07a240872abc64a7b63e0bb8cbc13b
+  license: Health AI Developer Foundations Terms (gated custom license)
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Clinical document images and structured prompts
+  output_format: Compact local multimodal medical extraction
+  limitations: Gated custom-license model; never required by core permissive configuration.
+  runtime_tier: optional_gated_custom
+  quantization_options:
+  - bf16
+  - gguf-q4_k_m
+  context_length: 32768
+  min_ram_mib: 6144
+  knowledge_cutoff: '2026-12'
+
+- id: embeddinggemma-biomed
+  hf_repo_id: google/embeddinggemma-biomed
+  repo_type: model
+  title: Google EmbeddingGemma-Biomed Dense Encoder (Optional)
+  task: optional-biomedical-embedding
+  modality: clinical-retrieval
+  architecture: EmbeddingGemma2Model 744M biomedical dense text encoder
+  parameter_scale: 744.4M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  pinned_revision: a25d1dc4e8aa30d1c18f0dec5562e8fdeb08ef56
+  license: Health AI Developer Foundations Terms (gated custom license)
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Biomedical passages and clinical queries
+  output_format: Dense biomedical embeddings
+  limitations: Gated custom license; optional alternative to permissive BiomedBERT and open MedCPT encoders.
+  runtime_tier: optional_gated_custom
+  quantization_options:
+  - fp32
+  - fp16
+  context_length: 2048
+  min_ram_mib: 3072
+  knowledge_cutoff: '2026-11'

@@ -1,9 +1,10 @@
 """Wave 5: Declarative, fault-isolated domain packs composing live runs, crosswalks, and recipes.
 
 Domain packs coordinate multi-source name resolution, taxon collection, candidate SSSOM
-crosswalk generation, citation/rights reports, and pointers to versioned download recipes
-and specialist registry sources. Optional upstream failures remain visible in statuses and
-`degraded_sources` without fabricating records or blocking pack completion.
+crosswalk generation, citation/rights reports, and pointers to versioned download recipes,
+Hugging Face foundation models, and specialist registry sources. Optional upstream failures
+remain visible in statuses and `degraded_sources` without fabricating records or blocking
+pack completion.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from fungis_bio_break.crosswalk import build_crosswalk
 from fungis_bio_break.fetch import load_recipes
 from fungis_bio_break.models import SourceStatus, StrictModel, utc_now
 from fungis_bio_break.registry import load_sources
+from fungis_bio_break.rights import assess_recipe_commercial_safety, supports_commercial_safe_execution
 from fungis_bio_break.runner import execute, new_run_id
 
 GBIFKingdom = Literal["Fungi", "Bacteria", "Archaea"]
@@ -57,6 +59,7 @@ class PackRunManifest(StrictModel):
     taxon_name: str
     gbif_kingdom: GBIFKingdom
     limit: int
+    commercial_safe: bool = False
     started_at: datetime
     completed_at: datetime
     resolve_run_id: str
@@ -73,8 +76,10 @@ class PackRunManifest(StrictModel):
     crosswalk_conflict_count: int
     citation_files: list[str]
     degraded_sources: list[str]
+    skipped_for_rights: list[str] = Field(default_factory=list)
     lookup_sources: list[str]
     recommended_recipes: list[dict[str, Any]]
+    recommended_models: list[dict[str, Any]] = Field(default_factory=list)
     reference_sources: list[dict[str, Any]]
     rights_notes: list[str]
     limitations: list[str]
@@ -143,6 +148,7 @@ def run_pack(
     limit: int = 10,
     output_root: Path = Path("runs"),
     gbif_kingdom: GBIFKingdom | None = None,
+    commercial_safe: bool = False,
     extra_options: dict[str, Any] | None = None,
 ) -> tuple[Path, PackRunManifest]:
     """Execute a domain pack's resolution, collection, SSSOM crosswalk, and citation workflow."""
@@ -150,6 +156,31 @@ def run_pack(
     pack = get_pack(pack_id)
     kingdom: GBIFKingdom = gbif_kingdom or pack.default_gbif_kingdom
     options: dict[str, Any] = {"gbif_kingdom": kingdom, **(extra_options or {})}
+    if commercial_safe:
+        options["commercial_safe"] = True
+
+    sources_catalog = load_sources()
+    skipped_rights: set[str] = set()
+    if commercial_safe:
+        resolve_sources = []
+        for sid in pack.resolve_sources:
+            if supports_commercial_safe_execution(sources_catalog[sid])[0]:
+                resolve_sources.append(sid)
+            else:
+                skipped_rights.add(sid)
+        collect_sources = []
+        for sid in pack.collect_sources:
+            if supports_commercial_safe_execution(sources_catalog[sid])[0]:
+                collect_sources.append(sid)
+            else:
+                skipped_rights.add(sid)
+        lookup_sources = [
+            sid for sid in pack.lookup_sources if supports_commercial_safe_execution(sources_catalog[sid])[0]
+        ]
+    else:
+        resolve_sources = list(pack.resolve_sources)
+        collect_sources = list(pack.collect_sources)
+        lookup_sources = list(pack.lookup_sources)
 
     started_at = utc_now()
     pack_run_id = f"pack-{pack.id}-{new_run_id()}"
@@ -158,7 +189,7 @@ def run_pack(
 
     resolve_dir, resolve_manifest = execute(
         "resolve",
-        pack.resolve_sources,
+        resolve_sources,
         taxon_name,
         limit=limit,
         output_root=pack_dir / "resolve",
@@ -166,7 +197,7 @@ def run_pack(
     )
     collect_dir, collect_manifest = execute(
         "collect_taxon",
-        pack.collect_sources,
+        collect_sources,
         taxon_name,
         limit=limit,
         output_root=pack_dir / "collect",
@@ -185,7 +216,6 @@ def run_pack(
         }
     )
 
-    sources_catalog = load_sources()
     recipes_catalog = load_recipes()
     recommended_recipes = [
         {
@@ -194,9 +224,28 @@ def run_pack(
             "version": recipes_catalog[rid].version,
             "license": recipes_catalog[rid].license,
             "license_verified": recipes_catalog[rid].license_verified,
+            "commercial_safe": assess_recipe_commercial_safety(recipes_catalog[rid])[0],
         }
         for rid in pack.recipes
+        if not commercial_safe or assess_recipe_commercial_safety(recipes_catalog[rid])[0]
     ]
+
+    from fungis_bio_break.models_hub import models_for_pack
+
+    recommended_models = [
+        {
+            "id": m.id,
+            "hf_repo_id": m.hf_repo_id,
+            "repo_type": m.repo_type,
+            "title": m.title,
+            "task": m.task,
+            "pinned_revision": m.pinned_revision,
+            "license": m.license,
+            "commercial_safe": m.commercial_safe,
+        }
+        for m in models_for_pack(pack.id, commercial_safe_only=commercial_safe)
+    ]
+
     reference_entries = [
         {
             "id": sid,
@@ -216,6 +265,7 @@ def run_pack(
         taxon_name=taxon_name,
         gbif_kingdom=kingdom,
         limit=limit,
+        commercial_safe=commercial_safe,
         started_at=started_at,
         completed_at=utc_now(),
         resolve_run_id=resolve_manifest.run_id,
@@ -235,8 +285,10 @@ def run_pack(
             str(collect_cite.relative_to(pack_dir)),
         ],
         degraded_sources=degraded,
-        lookup_sources=pack.lookup_sources,
+        skipped_for_rights=sorted(skipped_rights),
+        lookup_sources=lookup_sources,
         recommended_recipes=recommended_recipes,
+        recommended_models=recommended_models,
         reference_sources=reference_entries,
         rights_notes=pack.rights_notes,
         limitations=pack.limitations,

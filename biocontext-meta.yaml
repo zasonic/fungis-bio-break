@@ -1,0 +1,52 @@
+"@context": "https://schema.org"
+"@type": "SoftwareApplication"
+"@id": "https://github.com/zasonic/fungis-bio-break"
+additionalType:
+  - "https://schema.org/SoftwareSourceCode"
+identifier: "zasonic/fungis-bio-break"
+name: "Fungi's Bio Break MCP Server"
+description: >-
+  Provenance-first Model Context Protocol (MCP) server and CLI routing across 121 reviewed
+  fungal, yeast, bacterial, archaeal, and pharmaceutical databases, 25 zero-auth connectors
+  (GBIF, NCBI Taxonomy, ChecklistBank, BacDive, StrainInfo, MediaDive, GloBI, iNaturalist,
+  UniProt, InterPro, RCSB PDB, AlphaFold DB, PubChem, ChEMBL, ChEBI, Europe PMC, PubMed,
+  Crossref, OpenAlex, Hugging Face Hub, ClinicalTrials.gov v2, openFDA, DailyMed, RxNorm),
+  7 fault-isolated domain packs, 38-table bitemporal pharmaceutical evidence warehouse,
+  7-dimension Bayesian confidence estimation, SSSOM crosswalks, and SHA-256 verification.
+codeRepository: "https://github.com/zasonic/fungis-bio-break"
+softwareHelp:
+  "@type": "CreativeWork"
+  name: "Fungi's Bio Break Documentation and Source Atlas"
+  url: "https://github.com/zasonic/fungis-bio-break#readme"
+maintainer:
+  - "@type": "Person"
+    name: "zasonic"
+    identifier: "zasonic"
+    url: "https://github.com/zasonic"
+license: "https://spdx.org/licenses/MIT.html"
+datePublished: "2026-12-27"
+applicationCategory: "ReferenceApplication"
+operatingSystem:
+  - "Cross-platform"
+programmingLanguage:
+  - "Python"
+keywords:
+  - "mycology"
+  - "fungi"
+  - "yeast"
+  - "microbiome"
+  - "bacteriology"
+  - "pharmaceuticals"
+  - "clinical-trials"
+  - "cheminformatics"
+  - "provenance"
+  - "FAIR-data"
+featureList:
+  - "sources_list and sources_show across 121 reviewed fungal, yeast, bacterial, archaeal, and pharmaceutical resources"
+  - "packs_list and run_pack across 7 declarative domain packs including fungal-pharma and bacterial-pharma"
+  - "resolve_taxon and build_crosswalk producing candidate SSSOM TSVs and explicit taxonomic conflict reports"
+  - "collect_taxon and lookup_identifier across 25 zero-auth connectors with raw SHA-256 provenance"
+  - "models_list and inspect_model pinning 32 Hugging Face biological and medical models by 40-char commit SHA"
+  - "pharma_resolve_drug and pharma_investigate running the 22-step bitemporal clinical/FDA and 7D Bayesian loop"
+  - "verify_artifact and cite_run auditing raw SHA-256 digests, schema invariants, and upstream dataset DOIs"
+  - "search_tools and call_tool compact progressive-discovery mode for low-context agent sessions"

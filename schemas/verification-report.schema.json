@@ -1,0 +1,96 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool": {
+      "default": "Fungi's Bio Break",
+      "title": "Tool",
+      "type": "string"
+    },
+    "tool_version": {
+      "default": "0.6.0",
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "target_path": {
+      "title": "Target Path",
+      "type": "string"
+    },
+    "artifact_type": {
+      "enum": [
+        "run",
+        "fetch",
+        "pack"
+      ],
+      "title": "Artifact Type",
+      "type": "string"
+    },
+    "verified": {
+      "title": "Verified",
+      "type": "boolean"
+    },
+    "commercial_safe_checked": {
+      "default": false,
+      "title": "Commercial Safe Checked",
+      "type": "boolean"
+    },
+    "commercial_safe": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Commercial Safe"
+    },
+    "checked_at": {
+      "format": "date-time",
+      "title": "Checked At",
+      "type": "string"
+    },
+    "sha256_verified_files": {
+      "default": 0,
+      "title": "Sha256 Verified Files",
+      "type": "integer"
+    },
+    "record_count": {
+      "default": 0,
+      "title": "Record Count",
+      "type": "integer"
+    },
+    "sssom_mappings_checked": {
+      "default": 0,
+      "title": "Sssom Mappings Checked",
+      "type": "integer"
+    },
+    "errors": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "target_path",
+    "artifact_type",
+    "verified"
+  ],
+  "title": "VerificationReport",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/verification-report.schema.json"
+}

@@ -1,0 +1,121 @@
+framework_version: 1
+reviewed_at: '2026-12-27'
+policy: >-
+  FDA eCTD Modules 1-5, administrative forms, and ICH/FDA guidance reference library
+  (Section 12). Documentation completeness is tracked strictly independently of
+  therapeutic effectiveness probabilities.
+ectd_modules:
+- module_number: 1
+  title: Regional Administrative Information and Prescribing Information
+  required_for_stages: [PRE_IND, IND, EOP2, PRE_NDA, NDA_BLA, POST_APPROVAL]
+- module_number: 2
+  title: Common Technical Document Summaries (Quality, Nonclinical, Clinical Overviews)
+  required_for_stages: [IND, PRE_NDA, NDA_BLA]
+- module_number: 3
+  title: Quality (Chemistry, Manufacturing, and Controls — including Microbial Strain/Cell Banks & Fermentation)
+  required_for_stages: [IND, EOP2, PRE_NDA, NDA_BLA, POST_APPROVAL]
+- module_number: 4
+  title: Nonclinical Study Reports (Pharmacology, PK, Toxicology)
+  required_for_stages: [PRE_IND, IND, NDA_BLA]
+- module_number: 5
+  title: Clinical Study Reports, Protocols, Statistical Analysis Plans, and Patient Tabulations
+  required_for_stages: [IND, EOP2, PRE_NDA, NDA_BLA, POST_APPROVAL]
+
+fda_forms:
+- form_id: FDA-1571
+  title: Investigational New Drug Application (IND) Cover Form
+  ectd_module: 1
+  authority_level: binding_requirement
+  applicable_stages: [IND, EOP2]
+- form_id: FDA-1572
+  title: Statement of Investigator
+  ectd_module: 1
+  authority_level: binding_requirement
+  applicable_stages: [IND, EOP2]
+- form_id: FDA-3674
+  title: Certification of Compliance with ClinicalTrials.gov Requirements (42 U.S.C. 282(j))
+  ectd_module: 1
+  authority_level: binding_requirement
+  applicable_stages: [IND, NDA_BLA]
+- form_id: FDA-356h
+  title: Application to Market a New or Abbreviated New Drug or Biologic for Human Use (NDA/BLA)
+  ectd_module: 1
+  authority_level: binding_requirement
+  applicable_stages: [NDA_BLA, POST_APPROVAL]
+- form_id: FDA-3454
+  title: 'Certification: Financial Interests and Arrangements of Clinical Investigators (Absence of Disclosable Interest)'
+  ectd_module: 1
+  authority_level: binding_requirement
+  applicable_stages: [NDA_BLA]
+- form_id: FDA-3455
+  title: 'Disclosure: Financial Interests and Arrangements of Clinical Investigators'
+  ectd_module: 1
+  authority_level: binding_requirement
+  applicable_stages: [NDA_BLA]
+
+guidance_references:
+- ref_id: ICH-E3
+  title: ICH E3 Structure and Content of Clinical Study Reports
+  edition_status: Step 4 Final (1995; FDA adopted 1996, Q&A R1 2012)
+  authority_level: final_guidance
+  ectd_module: 5
+- ref_id: ICH-E6-R3
+  title: ICH E6(R3) Good Clinical Practice (Principles and Annex 1)
+  edition_status: Step 4 Final (Adopted 2025)
+  authority_level: final_guidance
+  ectd_module: 5
+- ref_id: ICH-E9-R1
+  title: ICH E9(R1) Addendum on Estimands and Sensitivity Analysis in Clinical Trials
+  edition_status: Step 4 Final (FDA adopted May 2021)
+  authority_level: final_guidance
+  ectd_module: 5
+- ref_id: ICH-M3-R2
+  title: ICH M3(R2) Nonclinical Safety Studies for the Conduct of Human Clinical Trials and Marketing Authorization
+  edition_status: Step 4 Final (FDA adopted January 2010)
+  authority_level: final_guidance
+  ectd_module: 4
+- ref_id: ICH-M15
+  title: ICH M15 General Principles for Model-Informed Drug Development (MIDD)
+  edition_status: Draft / Step 2b-4 Harmony Reference (2024-2026)
+  authority_level: draft_guidance
+  ectd_module: 2
+- ref_id: FDA-AI-CREDIBILITY
+  title: Considerations for the Use of Artificial Intelligence to Support Regulatory Decision-Making for Drug and Biological Products
+  edition_status: FDA Draft Guidance (January 2025)
+  authority_level: draft_guidance
+  ectd_module: 2
+- ref_id: FDA-BAYESIAN
+  title: Interacting with the FDA on Complex Innovative Trial Designs / Bayesian Statistical Methodology in Clinical Trials
+  edition_status: FDA Final CID Guidance (2020) & Bayesian Drug/Biologic Statistical Framework
+  authority_level: final_guidance
+  ectd_module: 5
+- ref_id: FDA-MULTIPLE-ENDPOINTS
+  title: Multiple Endpoints in Clinical Trials — Guidance for Industry
+  edition_status: FDA Final Guidance (October 2022)
+  authority_level: final_guidance
+  ectd_module: 5
+- ref_id: FDA-ECTD-STANDARDS
+  title: Providing Regulatory Submissions in Electronic Format — Certain Human Pharmaceutical Product Applications (eCTD v3.2.2 / v4.0)
+  edition_status: Binding Electronic Submission Standard under FD&C Act Section 745A(a) (Updated 2024)
+  authority_level: binding_requirement
+  ectd_module: 1
+
+milestones:
+- milestone_id: PRE_IND
+  title: Pre-IND Meeting Package
+  required_evidence: [target_and_microbial_lineage, nonclinical_plan]
+- milestone_id: IND
+  title: Investigational New Drug Application & Clinical Protocol
+  required_evidence: [target_and_microbial_lineage, clinical_trial_registration, module3_cmc_strain_or_synthesis]
+- milestone_id: EOP2
+  title: End-of-Phase II Meeting & Dose/Endpoint Justification
+  required_evidence: [clinical_trial_registration, phase2_endpoint_evidence, module3_cmc_strain_or_synthesis]
+- milestone_id: PRE_NDA
+  title: Pre-NDA / Pre-BLA Meeting & Clinical Study Report Readiness
+  required_evidence: [clinical_trial_registration, phase3_pivotal_evidence, module3_cmc_strain_or_synthesis]
+- milestone_id: NDA_BLA
+  title: New Drug Application (CDER) or Biologics License Application (CBER/CDER)
+  required_evidence: [clinical_trial_registration, phase3_pivotal_evidence, fda_application_or_spl, module3_cmc_clear]
+- milestone_id: POST_APPROVAL
+  title: Post-Approval Labeling, Pharmacovigilance, and Complete Response / Enforcement Resolution
+  required_evidence: [fda_application_or_spl, post_marketing_surveillance, module3_cmc_clear]

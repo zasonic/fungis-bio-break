@@ -1,0 +1,412 @@
+{
+  "$defs": {
+    "BiosyntheticLineage": {
+      "additionalProperties": false,
+      "description": "Links a pharmaceutical to BGCs, natural-product scaffolds, targets, and AMR genes.",
+      "properties": {
+        "lineage_id": {
+          "title": "Lineage Id",
+          "type": "string"
+        },
+        "scaffold_class": {
+          "title": "Scaffold Class",
+          "type": "string"
+        },
+        "mibig_bgc_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mibig Bgc Id"
+        },
+        "chebi_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chebi Id"
+        },
+        "chembl_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chembl Id"
+        },
+        "pubchem_cid": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pubchem Cid"
+        },
+        "inchikey": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inchikey"
+        },
+        "target_gene_or_protein": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Gene Or Protein"
+        },
+        "target_uniprot_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Uniprot Id"
+        },
+        "target_pdb_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Pdb Id"
+        },
+        "resistance_catalog_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resistance Catalog Ref"
+        }
+      },
+      "required": [
+        "lineage_id",
+        "scaffold_class"
+      ],
+      "title": "BiosyntheticLineage",
+      "type": "object"
+    },
+    "MicrobialOrigin": {
+      "additionalProperties": false,
+      "description": "Links a pharmaceutical to its fungal, yeast, or bacterial producer/target/consortium.",
+      "properties": {
+        "origin_id": {
+          "title": "Origin Id",
+          "type": "string"
+        },
+        "organism_name": {
+          "title": "Organism Name",
+          "type": "string"
+        },
+        "organism_group": {
+          "enum": [
+            "fungi",
+            "yeast",
+            "bacteria",
+            "archaea"
+          ],
+          "title": "Organism Group",
+          "type": "string"
+        },
+        "relationship_role": {
+          "enum": [
+            "biosynthetic_producer",
+            "semisynthetic_precursor_producer",
+            "recombinant_expression_host",
+            "live_biotherapeutic_consortium_member",
+            "antimicrobial_target_pathogen"
+          ],
+          "title": "Relationship Role",
+          "type": "string"
+        },
+        "modality": {
+          "enum": [
+            "fungal_natural_product",
+            "fungal_semisynthetic",
+            "bacterial_natural_product",
+            "bacterial_semisynthetic",
+            "synthetic_antifungal",
+            "synthetic_antibacterial",
+            "microbial_recombinant_biologic",
+            "live_biotherapeutic_product"
+          ],
+          "title": "Modality",
+          "type": "string"
+        },
+        "ncbi_taxon_id": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ncbi Taxon Id"
+        },
+        "gbif_usage_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gbif Usage Key"
+        },
+        "strain_identifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Strain Identifier"
+        },
+        "bacdive_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bacdive Id"
+        },
+        "mediadive_medium_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mediadive Medium Id"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "origin_id",
+        "organism_name",
+        "organism_group",
+        "relationship_role",
+        "modality"
+      ],
+      "title": "MicrobialOrigin",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Resolved pharmaceutical entity across codes, generics, brands, salts, and strains.",
+  "properties": {
+    "drug_id": {
+      "title": "Drug Id",
+      "type": "string"
+    },
+    "canonical_name": {
+      "title": "Canonical Name",
+      "type": "string"
+    },
+    "rxcui": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rxcui"
+    },
+    "chembl_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Chembl Id"
+    },
+    "pubchem_cid": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pubchem Cid"
+    },
+    "chebi_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Chebi Id"
+    },
+    "inchikey": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Inchikey"
+    },
+    "unii": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Unii"
+    },
+    "generic_names": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Generic Names",
+      "type": "array"
+    },
+    "brand_names": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Brand Names",
+      "type": "array"
+    },
+    "development_codes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Development Codes",
+      "type": "array"
+    },
+    "fda_application_numbers": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Fda Application Numbers",
+      "type": "array"
+    },
+    "distinct_formulations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Distinct Formulations",
+      "type": "array"
+    },
+    "microbial_origins": {
+      "items": {
+        "$ref": "#/$defs/MicrobialOrigin"
+      },
+      "title": "Microbial Origins",
+      "type": "array"
+    },
+    "biosynthetic_lineages": {
+      "items": {
+        "$ref": "#/$defs/BiosyntheticLineage"
+      },
+      "title": "Biosynthetic Lineages",
+      "type": "array"
+    },
+    "resolution_method": {
+      "default": "deterministic_id",
+      "enum": [
+        "deterministic_id",
+        "curated_alias",
+        "fuzzy_reviewed"
+      ],
+      "title": "Resolution Method",
+      "type": "string"
+    },
+    "resolution_confidence": {
+      "default": 1.0,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Resolution Confidence",
+      "type": "number"
+    }
+  },
+  "required": [
+    "drug_id",
+    "canonical_name"
+  ],
+  "title": "CanonicalDrug",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/canonical-drug.schema.json"
+}

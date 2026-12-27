@@ -54,8 +54,25 @@ def execute(
             )
         },
     ) as client:
+        commercial_only = bool(options.get("commercial_safe"))
         for source_id in sources:
             spec = get_source(source_id)
+            if commercial_only:
+                from fungis_bio_break.rights import supports_commercial_safe_execution
+
+                exec_ok, reason = supports_commercial_safe_execution(spec)
+                if not exec_ok:
+                    statuses.append(
+                        SourceStatus(
+                            source=source_id,
+                            status="error",
+                            query=query,
+                            error_code="rights_restricted",
+                            message=f"Excluded by --commercial-safe: {reason}",
+                            elapsed_ms=0,
+                        )
+                    )
+                    continue
             connector = connector_for(source_id)
             ctx = CollectionContext(client=client, store=store, source=spec, options=options)
             started = time.perf_counter()
