@@ -45,14 +45,28 @@ jobs:
         run: >-
           fbb collect "Saccharomyces cerevisiae" --sources gbif,uniprot,interpro,openalex
           --limit 1 --output-root smoke-runs/yeast
-      - name: Exercise identifier & chemical lookups (PubChem InChIKey, ChEMBL, ChEBI, MediaDive, InterPro, StrainInfo)
+      - name: Exercise identifier & chemical lookups and verify every provenance bundle
         run: |
-          fbb compound "BSYNRYMUTXBXSQ-UHFFFAOYSA-N" --namespace inchikey --output-root smoke-runs/lookups
-          fbb lookup chembl "CHEMBL25" --output-root smoke-runs/lookups
-          fbb lookup chebi "CHEBI:27732" --output-root smoke-runs/lookups
-          fbb lookup mediadive "1" --output-root smoke-runs/lookups
-          fbb lookup interpro "IPR000504" --output-root smoke-runs/lookups
-          fbb lookup straininfo "ATCC 29066" --output-root smoke-runs/lookups
+          run_lookup() {
+            set +e
+            "$@"
+            rc=$?
+            set -e
+            if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
+              echo "Unexpected CLI exit code $rc for: $*"
+              exit "$rc"
+            fi
+          }
+          run_lookup fbb compound "BSYNRYMUTXBXSQ-UHFFFAOYSA-N" --namespace inchikey --output-root smoke-runs/lookups
+          run_lookup fbb lookup chembl "CHEMBL25" --output-root smoke-runs/lookups
+          run_lookup fbb lookup chebi "CHEBI:27732" --output-root smoke-runs/lookups
+          run_lookup fbb lookup mediadive "1" --output-root smoke-runs/lookups
+          run_lookup fbb lookup interpro "IPR000504" --output-root smoke-runs/lookups
+          run_lookup fbb lookup straininfo "ATCC 29066" --output-root smoke-runs/lookups
+          for d in smoke-runs/lookups/*; do
+            fbb verify "$d"
+            python -c 'import json, sys; st=json.load(open(sys.argv[1]+"/statuses.json")); assert all(s.get("error_code") not in {"internal_error", "invalid_response", "invalid_query"} for s in st), st' "$d"
+          done
       - name: Exercise Wave 5 domain pack + --commercial-safe rights gate + offline SHA-256 verification
         run: |
           fbb pack list
@@ -62,10 +76,12 @@ jobs:
       - name: Exercise Wave 6 Hugging Face zero-weight model revision & LFS SHA-256 inspection
         run: |
           fbb models list --commercial-safe
-          fbb models inspect bioclip-2 --commercial-safe --output-root smoke-runs/models
-          fbb models inspect fungihelixseek-taxonomy --output-root smoke-runs/models
-          MODEL_RUN=$(ls -1d smoke-runs/models/* | head -n 1)
-          fbb verify "$MODEL_RUN" --commercial-safe
+          fbb models inspect bioclip-2 --commercial-safe --output-root smoke-runs/models-comm
+          fbb models inspect fungihelixseek-taxonomy --output-root smoke-runs/models-pinned
+          COMM_MODEL_RUN=$(ls -1d smoke-runs/models-comm/* | head -n 1)
+          PINNED_MODEL_RUN=$(ls -1d smoke-runs/models-pinned/* | head -n 1)
+          fbb verify "$COMM_MODEL_RUN" --commercial-safe
+          fbb verify "$PINNED_MODEL_RUN"
       - name: Exercise Wave 2 versioned downloads and verify SHA-256 manifests
         run: |
           fbb fetch run madin-traits-v1 --commercial-safe --output-dir smoke-runs/fetched
