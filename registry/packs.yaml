@@ -1,0 +1,217 @@
+packs_version: 1
+reviewed_at: '2026-12-27'
+policy: >-
+  Domain packs compose bounded live resolution/collection with SSSOM crosswalks, citation reports,
+  versioned download recipes, and specialist atlas pointers; optional upstream outages never fabricate
+  records or block core execution.
+packs:
+- id: mycorrhizal-ecology
+  title: Mycorrhizal & Fungal Ecology Pack
+  version: '0.4.0'
+  summary: >-
+    Coordinates multi-checklist fungal name resolution with occurrence records, GloBI biotic interaction
+    observations, citizen-science observations, open literature, and mycorrhizal download recipes.
+  organism_groups:
+  - fungi
+  default_gbif_kingdom: Fungi
+  resolve_sources:
+  - gbif
+  - ncbi-taxonomy
+  - checklistbank
+  - global-names-verifier
+  collect_sources:
+  - gbif
+  - globi
+  - inaturalist
+  - openalex
+  lookup_sources:
+  - checklistbank
+  recipes:
+  - fungalroot-gbif-eml
+  - species-fungorum-gbif-eml
+  reference_sources:
+  - unite
+  - globalfungi
+  - globalamfungi
+  - mycodb
+  - spun-underground-atlas
+  rights_notes:
+  - iNaturalist observation licenses and per-photo media licenses vary independently; null license_code means all rights reserved.
+  - GloBI aggregates heterogeneous primary datasets; inspect each interaction study citation and dataset license before redistribution.
+  - Check UNITE, GlobalFungi, and SPUN release terms separately before downloading bulk eDNA archives.
+  limitations:
+  - iNaturalist research-grade status is community consensus, not an herbarium voucher or microscopic/ITS determination.
+  - GloBI interaction statements reflect reported observations and literature extractions, not exhaustive host ranges.
+  - Mycorrhizal guild status depends on host context and life stage and is never collapsed into taxon identity.
+
+- id: clinical-famr
+  title: Clinical Mycology & Fungal Antimicrobial Resistance (fAMR) Pack
+  version: '0.4.0'
+  summary: >-
+    Routes pathogenic fungi and yeasts across taxonomy checklists, culture-collection strain deposits,
+    curated proteins/domains, biomedical literature, and antifungal bioactivity/resistance catalogs.
+  organism_groups:
+  - fungi
+  - yeast
+  default_gbif_kingdom: Fungi
+  resolve_sources:
+  - gbif
+  - ncbi-taxonomy
+  - checklistbank
+  collect_sources:
+  - gbif
+  - straininfo
+  - uniprot
+  - interpro
+  - europe-pmc
+  - openalex
+  lookup_sources:
+  - chembl
+  - pubchem
+  - straininfo
+  recipes:
+  - fungamr-catalog
+  reference_sources:
+  - who-fppl
+  - fungamr
+  - card
+  - afrbase
+  - pathogenwatch
+  rights_notes:
+  - FungAMR (`fungamr-catalog`) has unverified bulk redistribution terms and requires `--allow-unverified-license` on `fbb fetch run`.
+  - CARD carries academic/non-commercial restrictions; verify commercial licensing separately.
+  - ChEMBL bioactivity data are licensed under CC BY-SA 3.0; retain attribution and Share-Alike notices on derived tables.
+  limitations:
+  - Resistance mutations and MIC bioactivity values are strain-, assay-, and breakpoint-specific, never species-wide constants.
+  - Fungal nomenclature transitions (for example Candida/Nakaseomyces/Candidozyma) require explicit SSSOM review before clinical joins.
+  - Literature hits from Europe PMC and OpenAlex do not establish clinical susceptibility or pathogenicity on their own.
+
+- id: natural-products
+  title: Microbial & Fungal Natural Products & Cheminformatics Pack
+  version: '0.4.0'
+  summary: >-
+    Connects producer-taxon protein, domain, structure, and literature evidence with explicit compound,
+    bioactivity, and chemical ontology lookups across PubChem, ChEMBL, and ChEBI.
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  default_gbif_kingdom: Fungi
+  resolve_sources:
+  - gbif
+  - ncbi-taxonomy
+  - checklistbank
+  collect_sources:
+  - gbif
+  - uniprot
+  - interpro
+  - rcsb-pdb
+  - europe-pmc
+  - openalex
+  lookup_sources:
+  - pubchem
+  - chembl
+  - chebi
+  - alphafold-db
+  recipes: []
+  reference_sources:
+  - npatlas
+  - coconut
+  - mibig
+  - antismash-db
+  - gnps-massive
+  - mimedb
+  rights_notes:
+  - ChEBI (CC BY 4.0) and ChEMBL (CC BY-SA 3.0) require upstream attribution; PubChem depositor records retain source-specific notices.
+  - NPAtlas and MIBiG carry CC BY 4.0 terms on official releases; verify versioned snapshot DOIs when combining bulk tables.
+  limitations:
+  - Compound lookups (`pubchem`, `chembl`, `chebi`) never assert that the queried organism biosynthesizes the molecule.
+  - Biosynthetic gene cluster (BGC) homology or InterPro domain presence does not prove expression or metabolite production.
+  - Switch `--gbif-kingdom Bacteria` or `Archaea` when running this pack on prokaryotic natural-product producers.
+
+- id: yeast-systems
+  title: Yeast Systems & Functional Genomics Pack
+  version: '0.4.0'
+  summary: >-
+    Aggregates budding and fission yeast taxonomy, reference strain deposits, proteomes, protein families,
+    experimental structures, scholarly literature, and phenotype ontology recipes.
+  organism_groups:
+  - fungi
+  - yeast
+  default_gbif_kingdom: Fungi
+  resolve_sources:
+  - gbif
+  - ncbi-taxonomy
+  - checklistbank
+  collect_sources:
+  - gbif
+  - straininfo
+  - uniprot
+  - interpro
+  - rcsb-pdb
+  - europe-pmc
+  - openalex
+  lookup_sources:
+  - alphafold-db
+  - interpro
+  - chebi
+  recipes:
+  - fypo-obo
+  reference_sources:
+  - sgd
+  - pombase
+  - cgd
+  - yeastract-plus
+  - y1000plus
+  - yeast-gem
+  - biogrid
+  rights_notes:
+  - FYPO ontology releases (`fypo-obo`) are CC BY 4.0; pin the `data-version` / `versionIRI` header in downstream analyses.
+  - YEASTRACT+ includes custom substantial-copy restrictions; inspect upstream terms before bulk regulatory network redistribution.
+  limitations:
+  - Yeasts remain fungi (`--gbif-kingdom Fungi` is the correct GBIF scope); polyphyletic yeast lineages span Ascomycota and Basidiomycota.
+  - Reference laboratory strain genotypes (such as S288C or 972h-) must not be generalized to wild or clinical isolates.
+  - RCSB PDB structure hits require chain-level entity inspection before assigning multi-subunit complexes to a single yeast taxon.
+
+- id: prokaryote-strains
+  title: Prokaryote Strains, Cultivation & Phenotypic Traits Pack
+  version: '0.4.0'
+  summary: >-
+    Integrates bacterial and archaeal taxonomy resolution with BacDive and StrainInfo strain profiles,
+    UniProt proteomes, MediaDive cultivation lookups, and pinned trait/strain archive recipes.
+  organism_groups:
+  - bacteria
+  - archaea
+  default_gbif_kingdom: Bacteria
+  resolve_sources:
+  - gbif
+  - ncbi-taxonomy
+  - checklistbank
+  collect_sources:
+  - bacdive
+  - straininfo
+  - gbif
+  - uniprot
+  - europe-pmc
+  - openalex
+  lookup_sources:
+  - mediadive
+  - straininfo
+  recipes:
+  - madin-traits-v1
+  - sdd-zenodo-2026
+  reference_sources:
+  - gtdb
+  - lpsn
+  - tygs
+  - bv-brc
+  - progenomes
+  - bugphyzz
+  rights_notes:
+  - Cite versioned StrainInfo (`10.60712/SI-ID...`) and BacDive strain DOIs alongside DSMZ service terms.
+  - Madin et al. (`madin-traits-v1`) and StrainDiscoveryDatabase (`sdd-zenodo-2026`) are CC BY 4.0; retain per-record source provenance.
+  limitations:
+  - Pass `--gbif-kingdom Archaea` when querying archaeal taxa; BacDive preserves native `Bacteria` vs `Archaea` domain labels automatically.
+  - Strain-level `SI-ID` identities, deposit-level `SI-DP` records, and species-level trait summaries are distinct granularities.
+  - MediaDive growth recipes apply to tested strains and conditions and do not guarantee species-wide cultivability.
