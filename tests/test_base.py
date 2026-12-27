@@ -43,3 +43,33 @@ def test_204_is_an_empty_json_result_not_a_parse_error(make_context):
     payload, _ = ctx.capture_json(response, label="empty", query={})
     assert payload == {}
     assert ctx.store.raw_files[0]["bytes"] == 0
+
+
+def test_remote_protocol_error_is_retried_and_recovers(make_context, monkeypatch):
+    from fungis_bio_break.connectors.base import BaseConnector
+
+    class DummyConnector(BaseConnector):
+        source_id = "test-source"
+
+    monkeypatch.setattr("fungis_bio_break.connectors.base.time.sleep", lambda _: None)
+    attempts = 0
+
+    def flaky_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise httpx.RemoteProtocolError("Server disconnected without sending a response.", request=request)
+        return httpx.Response(200, json={"recovered": True}, request=request)
+
+    ctx = make_context(flaky_handler)
+    payload, prov = DummyConnector()._request_json(
+        ctx,
+        "GET",
+        "https://example.org/flaky",
+        label="retry-test",
+        query={"q": "test"},
+    )
+    assert attempts == 2
+    assert payload == {"recovered": True}
+    assert prov.raw_sha256 is not None
+

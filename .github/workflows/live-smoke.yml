@@ -49,7 +49,7 @@ jobs:
         run: |
           fbb compound "BSYNRYMUTXBXSQ-UHFFFAOYSA-N" --namespace inchikey --output-root smoke-runs/lookups
           fbb lookup chembl "CHEMBL25" --output-root smoke-runs/lookups
-          fbb lookup chembl "fluconazole" --limit 2 --output-root smoke-runs/lookups
+          fbb lookup chembl "target:CHEMBL5463" --output-root smoke-runs/lookups
           fbb lookup chebi "CHEBI:27732" --output-root smoke-runs/lookups
           fbb lookup chebi "amphotericin B" --limit 2 --output-root smoke-runs/lookups
           fbb lookup mediadive "1" --output-root smoke-runs/lookups

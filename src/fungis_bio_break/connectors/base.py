@@ -156,7 +156,8 @@ class BaseConnector:
                     f"{self.source_id} returned HTTP {status}; no biological absence is implied",
                     request_urls=request_urls,
                 ) from exc
-            except (httpx.TimeoutException, httpx.NetworkError) as exc:
+            except httpx.TransportError as exc:
+                # Covers TimeoutException, NetworkError, and ProtocolError (e.g. RemoteProtocolError).
                 # Do not persist exception strings: they may contain credentialed request URLs.
                 last_message = f"{self.source_id} {type(exc).__name__}"
                 if attempt + 1 < self.max_retries:
