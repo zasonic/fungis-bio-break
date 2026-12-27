@@ -78,3 +78,22 @@ def test_fetch_cli_list_and_show(capsys):
     assert '"fypo-obo"' in out
     assert run(["fetch", "show", "fypo-obo"]) == 0
     assert "fypo.obo" in capsys.readouterr().out
+
+
+def test_fetch_retries_transient_503_and_recovers(tmp_path, monkeypatch):
+    monkeypatch.setattr("fungis_bio_break.fetch.time.sleep", lambda _: None)
+    attempts = 0
+
+    def handler(request):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            return httpx.Response(503, content=b"Backend.max_conn reached", request=request)
+        return httpx.Response(200, content=b"format-version: 1.2\n", request=request)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        _, manifest = fetch_recipe("fypo-obo", output_dir=tmp_path, client=client)
+    assert attempts == 2
+    assert manifest.status == "downloaded"
+    assert manifest.bytes == len(b"format-version: 1.2\n")
+

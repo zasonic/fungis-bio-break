@@ -7,6 +7,7 @@ release DOI/version capture, and immutable local manifests.
 from __future__ import annotations
 
 import hashlib
+import time
 from datetime import datetime
 from functools import lru_cache
 from importlib.resources import files
@@ -189,15 +190,6 @@ def fetch_recipe(
         manifest_path.write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
         return target_dir, manifest
 
-    resumed_from = part_path.stat().st_size if (resume and part_path.exists()) else 0
-    if resumed_from > ceiling:
-        part_path.unlink(missing_ok=True)
-        resumed_from = 0
-
-    headers: dict[str, str] = {}
-    if resumed_from > 0:
-        headers["Range"] = f"bytes={resumed_from}-"
-
     owns_client = client is None
     http = client or httpx.Client(
         timeout=httpx.Timeout(60.0, connect=15.0),
@@ -208,39 +200,71 @@ def fetch_recipe(
             )
         },
     )
+    max_retries = 3
+    resumed_from = 0
+    written = 0
+    http_status: int | None = None
+    etag: str | None = None
+    last_modified: str | None = None
     try:
-        with http.stream("GET", recipe.download_url, headers=headers) as response:
-            response.raise_for_status()
-            if resumed_from > 0 and response.status_code == 206:
-                mode = "ab"
-                written = resumed_from
-            else:
-                mode = "wb"
+        for attempt in range(max_retries):
+            resumed_from = part_path.stat().st_size if (resume and part_path.exists()) else 0
+            if resumed_from > ceiling:
+                part_path.unlink(missing_ok=True)
                 resumed_from = 0
-                written = 0
-
-            content_length = response.headers.get("Content-Length")
-            if content_length and content_length.isdigit():
-                projected = written + int(content_length)
-                if projected > ceiling:
-                    raise ValueError(
-                        f"Upstream Content-Length ({projected} bytes) exceeds max_bytes ceiling ({ceiling} bytes)"
-                    )
-
-            with part_path.open(mode) as handle:
-                for chunk in response.iter_bytes(chunk_size=65536):
-                    written += len(chunk)
-                    if written > ceiling:
-                        handle.close()
-                        part_path.unlink(missing_ok=True)
-                        raise ValueError(
-                            f"Download aborted: streamed bytes ({written}) exceeded max_bytes ceiling ({ceiling})"
+            headers: dict[str, str] = {}
+            if resumed_from > 0:
+                headers["Range"] = f"bytes={resumed_from}-"
+            try:
+                with http.stream("GET", recipe.download_url, headers=headers) as response:
+                    if response.status_code in {429, 500, 502, 503, 504} and attempt + 1 < max_retries:
+                        retry_after = response.headers.get("Retry-After")
+                        delay = (
+                            min(float(retry_after), 10.0)
+                            if retry_after and retry_after.isdigit()
+                            else 0.5 * (2**attempt)
                         )
-                    handle.write(chunk)
+                        time.sleep(delay)
+                        continue
+                    response.raise_for_status()
+                    if resumed_from > 0 and response.status_code == 206:
+                        mode = "ab"
+                        written = resumed_from
+                    else:
+                        mode = "wb"
+                        resumed_from = 0
+                        written = 0
 
-            http_status = response.status_code
-            etag = response.headers.get("ETag")
-            last_modified = response.headers.get("Last-Modified")
+                    content_length = response.headers.get("Content-Length")
+                    if content_length and content_length.isdigit():
+                        projected = written + int(content_length)
+                        if projected > ceiling:
+                            raise ValueError(
+                                f"Upstream Content-Length ({projected} bytes) exceeds max_bytes ceiling "
+                                f"({ceiling} bytes)"
+                            )
+
+                    with part_path.open(mode) as handle:
+                        for chunk in response.iter_bytes(chunk_size=65536):
+                            written += len(chunk)
+                            if written > ceiling:
+                                handle.close()
+                                part_path.unlink(missing_ok=True)
+                                raise ValueError(
+                                    f"Download aborted: streamed bytes ({written}) exceeded max_bytes ceiling "
+                                    f"({ceiling})"
+                                )
+                            handle.write(chunk)
+
+                    http_status = response.status_code
+                    etag = response.headers.get("ETag")
+                    last_modified = response.headers.get("Last-Modified")
+                    break
+            except httpx.TransportError:
+                if attempt + 1 < max_retries:
+                    time.sleep(0.5 * (2**attempt))
+                    continue
+                raise
     finally:
         if owns_client:
             http.close()
