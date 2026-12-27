@@ -1,5 +1,5 @@
 registry_version: 2
-reviewed_at: '2026-12-25'
+reviewed_at: '2026-12-26'
 review_policy: Official endpoints preferred; license_verified is true only when upstream terms were inspected.
 sources:
 - id: mycobank
@@ -183,7 +183,7 @@ sources:
   - data-source ID
   access: api
   auth: none
-  connector: registry-only
+  connector: live
   license: Verify service output, underlying checklist, and software licenses separately
   license_verified: false
   organism_scope: Name-string verification across fungal, prokaryotic, and other biodiversity data sources
@@ -677,7 +677,7 @@ sources:
   - member-database signature
   access: api
   auth: none
-  connector: registry-only
+  connector: live
   license: Verify EBI/InterPro terms and member-database attribution
   license_verified: false
   organism_scope: Protein family, domain, and site annotations across fungi, yeasts, bacteria, archaea, and other organisms
@@ -1539,7 +1539,7 @@ sources:
   - culture collection number
   access: mixed
   auth: none
-  connector: registry-only
+  connector: lookup
   license: CC BY 4.0 with MediaDive citation requested
   license_verified: true
   organism_scope: Cultivation media and strain growth information for prokaryotes, fungi, yeasts, and other microbial groups
@@ -1568,7 +1568,7 @@ sources:
   - culture collection number
   access: mixed
   auth: none
-  connector: registry-only
+  connector: live
   license: API documentation labels the API CC BY 4.0 and requests citation
   license_verified: true
   organism_scope: Microbial strain identities and collection deposits across prokaryotes, microbial fungi, algae, and viruses
@@ -1799,3 +1799,800 @@ sources:
   organism_scope: Predicted orthologous groups and transferred functional annotations across cellular organism domains
   notes: Provisional download routing with unresolved data terms. No supported current public API was verified. Pin the exact e7
     files and taxonomic level; orthology and functional transfer are predictions, not experimental interactions or regulation.
+- id: openalex
+  name: OpenAlex
+  homepage: https://openalex.org/
+  documentation: https://help.openalex.org/api/
+  modalities:
+  - literature
+  - citations
+  - datasets
+  - identifiers
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - OpenAlex Work ID
+  - DOI
+  - PMID
+  - ORCID
+  access: api
+  auth: optional
+  connector: live
+  license: OpenAlex metadata is CC0 1.0; linked full texts and abstracts retain publisher/author rights
+  license_verified: true
+  organism_scope: Open scholarly graph covering research articles, preprints, and datasets mentioning fungi, yeasts, bacteria, and archaea
+  notes: Bounded literature search hits do not establish biological associations. Optional OPENALEX_EMAIL or OPENALEX_API_KEY is
+    redacted in persisted query metadata.
+- id: npatlas
+  name: Natural Products Atlas (NPAtlas)
+  homepage: https://www.npatlas.org/
+  documentation: https://www.npatlas.org/download
+  modalities:
+  - metabolites
+  - chemistry
+  - literature
+  organism_groups:
+  - fungi
+  - bacteria
+  identifiers:
+  - NPA ID
+  - InChIKey
+  - DOI
+  - MycoBank number
+  - NCBI Taxonomy ID
+  access: mixed
+  auth: none
+  connector: download-only
+  license: CC BY 4.0 for NPAtlas dataset releases; verify exact release attribution and primary literature DOIs
+  license_verified: true
+  organism_scope: Curated microbial natural products isolated from fungi and bacteria with primary-literature provenance
+  notes: Retain original isolation-source taxon assertions and primary DOIs separately from downstream taxonomic synonyms.
+- id: coconut
+  name: COCONUT (Collection of Open Natural Products)
+  homepage: https://coconut.naturalproducts.net/
+  documentation: https://steinbeck-lab.github.io/coconut/
+  modalities:
+  - metabolites
+  - chemistry
+  - compounds
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - COCONUT ID
+  - InChIKey
+  - SMILES
+  access: mixed
+  auth: optional
+  connector: download-only
+  license: Verify current COCONUT 2.0 release and contributing collection licenses before redistribution
+  license_verified: false
+  organism_scope: Aggregated open natural products across 63+ collections including fungal and prokaryotic metabolites
+  notes: Aggregates multiple source collections; retain source-collection provenance and never infer organism origin without an
+    explicit curated organism assertion.
+- id: mimedb
+  name: Human Microbial Metabolome Database (MiMeDB)
+  homepage: https://mimedb.org/
+  documentation: https://mimedb.org/downloads
+  modalities:
+  - metabolites
+  - spectra
+  - pathways
+  - genomics
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - MiMeDB ID
+  - HMDB ID
+  - InChIKey
+  - NCBI Taxonomy ID
+  access: mixed
+  auth: none
+  connector: registry-only
+  license: Verify current MiMeDB 2.0 academic and commercial reuse terms before redistribution
+  license_verified: false
+  organism_scope: Human-associated microbial species, metabolites, metabolic reactions, and experimental/predicted MS and NMR spectra
+  notes: Keep experimental spectra distinct from computationally predicted spectra and preserve metabolite origin tags.
+- id: antismash-db
+  name: antiSMASH Database
+  homepage: https://antismash-db.secondarymetabolites.org/
+  documentation: https://antismash-db.secondarymetabolites.org/
+  modalities:
+  - biosynthetic-gene-clusters
+  - genomics
+  - metabolites
+  - predictions
+  organism_groups:
+  - fungi
+  - bacteria
+  - archaea
+  identifiers:
+  - antiSMASH BGC region ID
+  - INSDC accession
+  - NCBI Taxonomy ID
+  access: mixed
+  auth: none
+  connector: download-only
+  license: Verify current antiSMASH Database v5 release terms and upstream genome rights
+  license_verified: false
+  organism_scope: Precomputed predicted secondary-metabolite biosynthetic gene clusters across bacterial, archaeal, and fungal genomes
+  notes: Predicted BGCs are computational annotations, not experimentally validated metabolite producers like MIBiG entries.
+- id: big-fam
+  name: BiG-FAM
+  homepage: https://bigfam.bioinformatics.nl/
+  documentation: https://bigfam.bioinformatics.nl/
+  modalities:
+  - biosynthetic-gene-clusters
+  - comparative-genomics
+  - predictions
+  organism_groups:
+  - fungi
+  - bacteria
+  - archaea
+  identifiers:
+  - GCF ID
+  - BGC accession
+  access: mixed
+  auth: none
+  connector: registry-only
+  license: Verify BiG-FAM release terms and contributing genome/MAG source rights
+  license_verified: false
+  organism_scope: Biosynthetic Gene Cluster Families clustering over 1.2M predicted microbial BGCs from isolate genomes and MAGs
+  notes: Retain BiG-SLiCE clustering threshold and MAG versus isolate genome provenance.
+- id: gnps-massive
+  name: GNPS / MassIVE
+  homepage: https://gnps.ucsd.edu/
+  documentation: https://ccms-ucsd.github.io/GNPSDocumentation/
+  modalities:
+  - metabolites
+  - spectra
+  - mass-spectrometry
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - MassIVE ID
+  - GNPS Spectrum ID (CCMSLIB)
+  - InChIKey
+  access: mixed
+  auth: none
+  connector: registry-only
+  license: Public GNPS/MassIVE datasets are typically CC0 1.0 or submitter-specified; verify per-dataset and spectral library terms
+  license_verified: false
+  organism_scope: Public tandem mass spectrometry (MS/MS) reference spectra and microbial metabolomics datasets
+  notes: Spectral library matches are putative annotations whose confidence depends on score, mass error, and adduct evidence.
+- id: yeast-gem
+  name: Yeast-GEM / Yeast-Species-GEMs
+  homepage: https://github.com/SysBioChalmers/yeast-GEM
+  documentation: https://github.com/SysBioChalmers/yeast-GEM
+  modalities:
+  - metabolic-models
+  - pathways
+  - genomics
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - Yeast-GEM release tag
+  - SBML reaction ID
+  - SGD systematic gene name
+  access: download
+  auth: none
+  connector: download-only
+  license: Verify exact repository license (MIT/CC BY) on the pinned Yeast-GEM release tag
+  license_verified: false
+  organism_scope: Consensus genome-scale metabolic models for Saccharomyces cerevisiae and pan-yeast species
+  notes: Pin Git release tags and distinguish curated consensus reactions from automatically gap-filled reactions.
+- id: rhea
+  name: Rhea Biochemical Reactions
+  homepage: https://www.rhea-db.org/
+  documentation: https://www.rhea-db.org/help/rest-api
+  modalities:
+  - reactions
+  - enzymes
+  - chemistry
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - Rhea ID
+  - ChEBI ID
+  - EC number
+  access: api
+  auth: none
+  connector: registry-only
+  license: CC BY 4.0
+  license_verified: true
+  organism_scope: Expert-curated, mass- and charge-balanced biochemical reactions anchored to ChEBI and linked from UniProtKB
+  notes: Reaction definitions are organism-agnostic; organism capability requires separate enzyme or experimental evidence.
+- id: bigg-models
+  name: BiGG Models
+  homepage: https://bigg.ucsd.edu/
+  documentation: https://bigg.ucsd.edu/data_access
+  modalities:
+  - metabolic-models
+  - reactions
+  - pathways
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - BiGG model ID
+  - BiGG reaction ID
+  - BiGG metabolite ID
+  access: api
+  auth: none
+  connector: registry-only
+  license: Verify BiGG Models license for academic versus commercial redistribution
+  license_verified: false
+  organism_scope: Curated genome-scale metabolic reconstructions including Escherichia coli, Saccharomyces cerevisiae, and other microbes
+  notes: Retain model ID and strain version; reactions in one strain model do not generalize to all strains of a species.
+- id: mefsat
+  name: MeFSAT (Medicinal Fungi Secondary Metabolites and Therapeutics)
+  homepage: https://cb.imsc.res.in/mefsat/
+  documentation: https://cb.imsc.res.in/mefsat/
+  modalities:
+  - metabolites
+  - chemistry
+  - literature
+  organism_groups:
+  - fungi
+  identifiers:
+  - MeFSAT ID
+  - PubChem CID
+  - PMID
+  access: web
+  auth: none
+  connector: registry-only
+  license: Verify current MeFSAT academic/commercial reuse terms before redistribution
+  license_verified: false
+  organism_scope: Curated secondary metabolites reported from medicinal fungi with primary literature citations
+  notes: Therapeutic claims in literature compilations require independent experimental and clinical verification.
+- id: fungamr
+  name: FungAMR
+  homepage: https://github.com/Landrylab/FungAMR
+  documentation: https://card.mcmaster.ca/fungamrhome
+  modalities:
+  - antimicrobial-resistance
+  - mutations
+  - phenotypes
+  - literature
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - FungAMR entry
+  - gene/mutation identifier
+  - drug name
+  - PMID
+  access: download
+  auth: none
+  connector: download-only
+  license: Verify current FungAMR GitHub/CARD release license before commercial redistribution
+  license_verified: false
+  organism_scope: Manually curated fungal antimicrobial resistance mutations across 92 fungal species, 202 genes, and 184 drugs
+  notes: Always retain FungAMR evidence-confidence grades; literature-reported mutations vary widely in causal validation strength.
+- id: afrbase
+  name: AFRbase (Antifungal Resistance Database)
+  homepage: https://webs.iiitd.edu.in/raghava/afrbase/
+  documentation: https://webs.iiitd.edu.in/raghava/afrbase/
+  modalities:
+  - antimicrobial-resistance
+  - genomics
+  - mutations
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - AFRbase ID
+  - gene name
+  - PMID
+  access: web
+  auth: none
+  connector: registry-only
+  license: Verify AFRbase data reuse terms before redistribution
+  license_verified: false
+  organism_scope: Curated antifungal resistance genes, mutations, and drug susceptibility reports across fungal pathogens
+  notes: Cross-check entries against FungAMR and primary literature before clinical or surveillance interpretation.
+- id: who-fppl
+  name: WHO Fungal Priority Pathogens List (FPPL)
+  homepage: https://www.who.int/publications/i/item/9789240060241
+  documentation: https://www.who.int/publications/i/item/9789240060241
+  modalities:
+  - pathogens
+  - public-health
+  - routing-list
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - WHO FPPL priority group
+  - taxon name
+  access: download
+  auth: none
+  connector: registry-only
+  license: CC BY-NC-SA 3.0 IGO for WHO publication content; verify exact document notice
+  license_verified: true
+  organism_scope: Global public-health priority tiering (Critical, High, Medium) of 19 fungal pathogen groups
+  notes: Policy prioritization list, not a nomenclatural authority; retain taxonomic updates such as Candidozyma (Candida) auris.
+- id: ncbi-microbigge
+  name: NCBI MicroBIGG-E & Reference Gene Catalog
+  homepage: https://www.ncbi.nlm.nih.gov/pathogens/microbigge/
+  documentation: https://www.ncbi.nlm.nih.gov/pathogens/pathogens_help/
+  modalities:
+  - antimicrobial-resistance
+  - virulence-factors
+  - genomics
+  organism_groups:
+  - bacteria
+  - fungi
+  - yeast
+  identifiers:
+  - BioSample
+  - INSDC assembly accession
+  - RefSeq protein accession
+  access: mixed
+  auth: none
+  connector: download-only
+  license: Review NCBI public-domain/data-use notices and submitter-specific rights
+  license_verified: false
+  organism_scope: Isolate-level antimicrobial resistance, stress-response, and virulence genes identified by AMRFinderPlus across NCBI Pathogen Detection
+  notes: Genotypic detection of an AMR determinant is not identical to phenotypic antimicrobial susceptibility testing.
+- id: pathogenwatch
+  name: Pathogenwatch
+  homepage: https://pathogen.watch/
+  documentation: https://cgps.gitbook.io/pathogenwatch/
+  modalities:
+  - genomics
+  - surveillance
+  - antimicrobial-resistance
+  organism_groups:
+  - bacteria
+  - fungi
+  - yeast
+  identifiers:
+  - Pathogenwatch genome ID
+  - INSDC accession
+  - MLST sequence type
+  access: mixed
+  auth: varies
+  connector: registry-only
+  license: Verify Pathogenwatch terms and per-study genome contributor rights
+  license_verified: false
+  organism_scope: Genomic epidemiology and AMR surveillance for priority bacterial pathogens and Candidozyma (Candida) auris
+  notes: Preserve public-collection versus private-upload boundaries and exact AMR-caller library versions.
+- id: globalamfungi
+  name: GlobalAMFungi
+  homepage: https://globalamfungi.com/
+  documentation: https://globalamfungi.com/
+  modalities:
+  - environmental-dna
+  - occurrences
+  - ecology
+  organism_groups:
+  - fungi
+  identifiers:
+  - GlobalAMFungi sample ID
+  - study ID
+  - MaarjAM virtual taxon
+  access: mixed
+  auth: none
+  connector: download-only
+  license: Verify current GlobalAMFungi release license and cite primary studies
+  license_verified: false
+  organism_scope: Global arbuscular mycorrhizal fungal (Glomeromycotina) amplicon observations across SSU, ITS2, and LSU markers
+  notes: Separate marker regions (SSU vs ITS2 vs LSU) are not directly comparable operational taxonomic units.
+- id: fungalroot
+  name: FungalRoot
+  homepage: https://www.gbif.org/dataset/744edc21-8dd2-474e-8a0b-b8c3d56a3c2d
+  documentation: https://pubmed.ncbi.nlm.nih.gov/32239516/
+  modalities:
+  - traits
+  - interactions
+  - ecology
+  - occurrences
+  organism_groups:
+  - fungi
+  identifiers:
+  - GBIF dataset key
+  - plant taxon name
+  - mycorrhizal type
+  access: download
+  auth: none
+  connector: download-only
+  license: CC BY 4.0 on the official GBIF/PlutoF dataset; verify exact release version
+  license_verified: true
+  organism_scope: Global database of plant mycorrhizal status and root colonization intensity across 14,870+ vascular plant species
+  notes: Preserves the crucial distinction between plants checked for all mycorrhizal types versus single-type presence reports.
+- id: mycodb
+  name: MycoDB
+  homepage: https://datadryad.org/dataset/doi:10.5061/dryad.723m1
+  documentation: https://github.com/globalbioticinteractions/mycodb
+  modalities:
+  - interactions
+  - ecology
+  - meta-analysis
+  organism_groups:
+  - fungi
+  identifiers:
+  - Dryad DOI
+  - study ID
+  - fungal/plant taxon name
+  access: download
+  auth: none
+  connector: download-only
+  license: CC0 1.0 on Dryad release; retain primary study citations
+  license_verified: true
+  organism_scope: Ecological meta-analysis dataset of 4,010 studies measuring plant biomass response to mycorrhizal fungal inoculation
+  notes: Context-dependent biomass responses must retain biotic and abiotic experimental covariates.
+- id: spun-underground-atlas
+  name: SPUN Underground Atlas
+  homepage: https://www.spun.earth/underground-atlas/mycorrhizal-biodiversity
+  documentation: https://www.spun.earth/data-request
+  modalities:
+  - environmental-dna
+  - biogeography
+  - conservation
+  - predictions
+  organism_groups:
+  - fungi
+  identifiers:
+  - spatial grid layer
+  - mycorrhizal guild
+  access: mixed
+  auth: varies
+  connector: registry-only
+  license: Verify SPUN data-access and reuse terms via official data request
+  license_verified: false
+  organism_scope: Global modeled biodiversity and endemism maps for arbuscular and ectomycorrhizal fungi synthesized from 2.8B eDNA sequences
+  notes: Modeled global richness predictions are distinct from raw site-level observations.
+- id: plutof
+  name: PlutoF Biodiversity Platform
+  homepage: https://plutof.ut.ee/
+  documentation: https://plutof.ut.ee/
+  modalities:
+  - specimens
+  - environmental-dna
+  - traits
+  - taxonomy
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - PlutoF taxon ID
+  - UNITE SH DOI
+  - specimen ID
+  access: mixed
+  auth: varies
+  connector: registry-only
+  license: Per-dataset licenses vary; inspect each hosted dataset and UNITE/FungalRoot export separately
+  license_verified: false
+  organism_scope: Biodiversity workbench managing fungal specimens, eDNA lifecycles, traits, and Species Hypotheses
+  notes: Underlying infrastructure for UNITE, FungalTraits, and FungalRoot; cite specific datasets rather than the platform alone.
+- id: iucn-fungi
+  name: IUCN Red List / Global Fungal Red List Initiative
+  homepage: https://www.iucnredlist.org/
+  documentation: https://api.iucnredlist.org/
+  modalities:
+  - conservation
+  - taxonomy
+  - occurrences
+  organism_groups:
+  - fungi
+  identifiers:
+  - IUCN assessment ID
+  - IUCN taxon ID
+  - Red List category
+  access: mixed
+  auth: required
+  connector: registry-only
+  license: IUCN Red List terms restrict commercial use and bulk redistribution without permission; verify current terms
+  license_verified: true
+  organism_scope: Global conservation threat assessments covering 1,300+ fungal species
+  notes: API access requires a personal token; conservation status is time-bound and assessment-versioned.
+- id: fungitastic
+  name: FungiTastic / FungiCLEF
+  homepage: https://bohemianvra.github.io/FungiTastic/
+  documentation: https://github.com/BohemianVRA/FungiTastic
+  modalities:
+  - images
+  - occurrences
+  - multimodal-ml
+  - specimens
+  organism_groups:
+  - fungi
+  identifiers:
+  - FungiTastic observation ID
+  - Danish Fungi taxon ID
+  access: download
+  auth: none
+  connector: download-only
+  license: Verify dataset and image-level licenses on the official FungiTastic/Kaggle release
+  license_verified: false
+  organism_scope: Multimodal benchmark of ~350k expert-curated wild fungal observations, 650k+ photos, masks, climate/satellite data, and DNA-sequenced test split
+  notes: Keep DNA-sequenced ground-truth splits distinct from purely visual determinations.
+- id: openfungi
+  name: OpenFungi Image Dataset
+  homepage: https://www.mdpi.com/2075-1729/15/7/1132
+  documentation: https://www.mdpi.com/2075-1729/15/7/1132
+  modalities:
+  - images
+  - microscopy
+  - morphology
+  organism_groups:
+  - fungi
+  identifiers:
+  - image filename
+  - genus/section label
+  access: download
+  auth: none
+  connector: download-only
+  license: Verify dataset archive license alongside the CC BY 4.0 MDPI article
+  license_verified: false
+  organism_scope: Macroscopic and microscopic culture images of filamentous food-isolated fungi (Aspergillus, Penicillium, Rhizopus, Alternaria, Fusarium)
+  notes: Genus/section-level culture-plate images; do not extrapolate to clinical species-level diagnostics.
+- id: y1000plus
+  name: Y1000+ Project (Budding Yeast Genomes & Traits)
+  homepage: https://y1000plus.wei.wisc.edu/
+  documentation: https://plus.figshare.com/articles/dataset/Genomes_and_Annotations_of_1_154_budding_yeasts/22802147
+  modalities:
+  - genomics
+  - phenotypes
+  - traits
+  - phylogeny
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - Figshare DOI
+  - strain ID
+  - INSDC assembly accession
+  access: download
+  auth: none
+  connector: download-only
+  license: Verify exact Figshare release license (typically CC BY 4.0) on each Y1000+ archive
+  license_verified: false
+  organism_scope: Genomes, annotations, phylogeny, and carbon/nitrogen metabolic niche breadth across 1,154 Saccharomycotina budding yeast strains
+  notes: Keep strain-level genomic assemblies and growth-profile tables pinned to the exact Figshare DOI.
+- id: mycomobilome
+  name: MycoMobilome
+  homepage: https://github.com/TobyBaril/MycoMobilome
+  documentation: https://github.com/TobyBaril/MycoMobilome
+  modalities:
+  - genomics
+  - repeats
+  - transposons
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - Zenodo DOI
+  - repeat family ID
+  access: download
+  auth: none
+  connector: download-only
+  license: Verify Zenodo/GitHub release license before redistribution
+  license_verified: false
+  organism_scope: Community-versioned database of fungal transposable element and repeat sequences
+  notes: Distinguish automatically generated de novo repeat consensus families from manually curated families.
+- id: progenomes
+  name: proGenomes v4
+  homepage: https://progenomes.embl.de/
+  documentation: https://progenomes.embl.de/other.cgi
+  modalities:
+  - genomics
+  - comparative-genomics
+  - taxonomy
+  organism_groups:
+  - bacteria
+  - archaea
+  identifiers:
+  - specI cluster ID
+  - BioSample
+  - INSDC assembly accession
+  access: download
+  auth: none
+  connector: download-only
+  license: Verify current proGenomes v4 download terms and upstream INSDC sequence rights
+  license_verified: false
+  organism_scope: Over 1.9M consistently annotated bacterial and archaeal genomes with specI species clusters and precomputed pangenomes
+  notes: specI clusters are genome-based operational species clusters distinct from NCBI Taxonomy and GTDB.
+- id: spire
+  name: SPIRE (Searchable Planetary-scale Microbiome Resource)
+  homepage: https://spire.embl.de/
+  documentation: https://github.com/grp-bork/spire
+  modalities:
+  - metagenomics
+  - environmental-dna
+  - habitats
+  organism_groups:
+  - bacteria
+  - archaea
+  - viruses
+  identifiers:
+  - SPIRE sample ID
+  - mOTU ID
+  - ENA/SRA run accession
+  access: mixed
+  auth: none
+  connector: download-only
+  license: Verify SPIRE derived-dataset license and original study metadata terms
+  license_verified: false
+  organism_scope: Over 100,000 uniformly processed planetary-scale metagenomes across 40 microbial habitat types
+  notes: Retain SPIRE pipeline version and mOTUs reference database version alongside sample habitat annotations.
+- id: microbeatlas
+  name: MicrobeAtlas (MAP)
+  homepage: https://microbeatlas.org/
+  documentation: https://microbeatlas.org/help
+  modalities:
+  - metagenomics
+  - environmental-dna
+  - biogeography
+  organism_groups:
+  - bacteria
+  - archaea
+  identifiers:
+  - MAP OTU ID
+  - INSDC run accession
+  access: mixed
+  auth: none
+  connector: download-only
+  license: Verify MicrobeAtlas release terms before bulk redistribution
+  license_verified: false
+  organism_scope: Over 2 million standardized microbiome samples mapping cultured and uncultured bacteria and archaea across Earth's biomes
+  notes: Sequence-similarity OTU clusters represent environmental DNA signatures and do not imply cultured isolates.
+- id: madin-traits
+  name: Madin et al. Bacterial and Archaeal Phenotypic Traits
+  homepage: https://github.com/bacteria-archaea-traits/bacteria-archaea-traits
+  documentation: https://pmc.ncbi.nlm.nih.gov/articles/PMC7275036/
+  modalities:
+  - traits
+  - phenotypes
+  - ecology
+  organism_groups:
+  - bacteria
+  - archaea
+  identifiers:
+  - NCBI Taxonomy ID
+  - Figshare DOI
+  access: download
+  auth: none
+  connector: download-only
+  license: CC BY 4.0 on Figshare data release; retain original source-table provenance columns
+  license_verified: true
+  organism_scope: Synthesized bacterial and archaeal phenotypic traits across ~14,800+ prokaryotic species mapped to NCBI Taxonomy
+  notes: Species-level condensed tables aggregate multiple primary sources; inspect per-trait source columns for strain heterogeneity.
+- id: bugphyzz
+  name: BugPhyzz
+  homepage: https://github.com/waldronlab/bugphyzz
+  documentation: https://waldronlab.io/bugphyzz/
+  modalities:
+  - traits
+  - phenotypes
+  - ontology
+  organism_groups:
+  - bacteria
+  - archaea
+  identifiers:
+  - NCBI Taxonomy ID
+  - OBO ontology term
+  access: download
+  auth: none
+  connector: download-only
+  license: Artistic-2.0 / Bioconductor package terms; verify per-source trait license attributions
+  license_verified: false
+  organism_scope: Harmonized, ontology-annotated bacterial and archaeal physiological traits with explicit observed versus imputed flags
+  notes: Always keep experimentally observed traits strictly separate from ancestral-state-reconstructed (ASR) imputed annotations.
+- id: wdcm-gcm
+  name: WFCC Global Catalogue of Microorganisms (GCM) & gcType
+  homepage: https://gcm.wdcm.org/
+  documentation: https://pmc.ncbi.nlm.nih.gov/articles/PMC11701616/
+  modalities:
+  - culture-collections
+  - strains
+  - genomics
+  - taxonomy
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - WDCM collection acronym
+  - culture collection number
+  - gcType genome ID
+  access: mixed
+  auth: none
+  connector: registry-only
+  license: Verify WDCM/GCM terms and member-collection material transfer agreements separately
+  license_verified: false
+  organism_scope: Federated global catalogue of microbial culture collections and the GCM 10K type-strain genome initiative
+  notes: Deposit-level catalogue records complement StrainInfo's cross-collection strain equivalence graph.
+- id: strain-discovery-database
+  name: StrainDiscoveryDatabase (SDD)
+  homepage: https://leibnizdsmz.github.io/strain-discovery-database/
+  documentation: https://doi.org/10.5281/zenodo.21379409
+  modalities:
+  - strains
+  - phenotypes
+  - culture-collections
+  - taxonomy
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - Zenodo DOI
+  - SI-ID
+  - culture collection number
+  access: download
+  auth: none
+  connector: download-only
+  license: CC BY 4.0 on official Zenodo snapshots; preserve per-datapoint source attributions (BacDive, MIRRI-IS, DSMZ)
+  license_verified: true
+  organism_scope: Standardized FAIR JSON snapshots covering 256,889+ bacterial, fungal, yeast, and archaeal strains harmonized under the Microbial Strain Data Standard
+  notes: Retains conflicting source observations as separate entries with source provenance rather than overwriting them.
+- id: kg-microbe
+  name: KG-Microbe
+  homepage: https://github.com/Knowledge-Graph-Hub/kg-microbe
+  documentation: https://github.com/Knowledge-Graph-Hub/kg-microbe
+  modalities:
+  - knowledge-graph
+  - traits
+  - pathways
+  - ontology
+  organism_groups:
+  - bacteria
+  - archaea
+  identifiers:
+  - Biolink CURIE
+  - NCBI Taxonomy ID
+  - ChEBI ID
+  - MediaDive ID
+  access: download
+  auth: none
+  connector: download-only
+  license: Verify KG-Microbe release license and upstream source attributions before redistribution
+  license_verified: false
+  organism_scope: Modular Biolink-modeled knowledge graphs integrating microbial traits, growth media, reactions, and host-microbiome associations
+  notes: Distinguish direct experimental edges from correlative disease associations or transferred functional annotations.
+- id: ebi-ols4
+  name: EMBL-EBI Ontology Lookup Service (OLS4)
+  homepage: https://www.ebi.ac.uk/ols4
+  documentation: https://www.ebi.ac.uk/ols4/swagger-ui/index.html
+  modalities:
+  - ontology
+  - identifiers
+  - infrastructure
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - OBO CURIE
+  - IRI
+  - ontology ID
+  access: api
+  auth: none
+  connector: registry-only
+  license: OLS4 service is open; individual ontologies (FYPO, ARO, ENVO, ChEBI, GO, OMP) carry their own licenses
+  license_verified: true
+  organism_scope: Unified REST API serving 250+ biomedical and microbial ontologies for vocabulary validation and crosswalks
+  notes: Vocabulary service only; ontology term existence is not biological assertion evidence.
+

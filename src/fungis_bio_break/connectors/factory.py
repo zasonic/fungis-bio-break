@@ -5,9 +5,14 @@ from fungis_bio_break.connectors.bacdive import BacDiveConnector
 from fungis_bio_break.connectors.base import BaseConnector
 from fungis_bio_break.connectors.europe_pmc import EuropePMCConnector
 from fungis_bio_break.connectors.gbif import GBIFConnector
+from fungis_bio_break.connectors.gnverifier import GlobalNamesVerifierConnector
+from fungis_bio_break.connectors.interpro import InterProConnector
+from fungis_bio_break.connectors.mediadive import MediaDiveConnector
 from fungis_bio_break.connectors.ncbi_taxonomy import NCBITaxonomyConnector
+from fungis_bio_break.connectors.openalex import OpenAlexConnector
 from fungis_bio_break.connectors.pubchem import PubChemConnector
 from fungis_bio_break.connectors.rcsb_pdb import RCSBPDBConnector
+from fungis_bio_break.connectors.straininfo import StrainInfoConnector
 from fungis_bio_break.connectors.uniprot import UniProtConnector
 
 CONNECTORS: dict[str, type[BaseConnector]] = {
@@ -15,9 +20,14 @@ CONNECTORS: dict[str, type[BaseConnector]] = {
     "bacdive": BacDiveConnector,
     "europe-pmc": EuropePMCConnector,
     "gbif": GBIFConnector,
+    "global-names-verifier": GlobalNamesVerifierConnector,
+    "interpro": InterProConnector,
+    "mediadive": MediaDiveConnector,
     "ncbi-taxonomy": NCBITaxonomyConnector,
+    "openalex": OpenAlexConnector,
     "pubchem": PubChemConnector,
     "rcsb-pdb": RCSBPDBConnector,
+    "straininfo": StrainInfoConnector,
     "uniprot": UniProtConnector,
 }
 
