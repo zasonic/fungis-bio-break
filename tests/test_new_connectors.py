@@ -195,7 +195,7 @@ def test_interpro_search_and_accession_lookups(make_context, source_spec):
                 },
                 request=request,
             )
-        if path.endswith("/entry/interpro/IPR000504"):
+        if path.rstrip("/").endswith("/entry/interpro/IPR000504"):
             return httpx.Response(
                 200,
                 json={
