@@ -21,11 +21,13 @@ class StrainInfoConnector(BaseConnector):
 
     def _normalize_strain(self, item: dict[str, Any], prov: Provenance) -> AssertionRecord:
         strain = item.get("strain", item) if isinstance(item, dict) else {}
-        si_id = strain.get("id") or strain.get("si_id")
+        si_id = strain.get("siID")
+        if si_id is None:
+            si_id = strain.get("id") if strain.get("id") is not None else strain.get("si_id")
         if si_id is None:
             raise ConnectorError(
                 "invalid_response",
-                "StrainInfo record lacks required strain id; no record was fabricated",
+                "StrainInfo record lacks required strain siID; no record was fabricated",
                 request_urls=[prov.request_url],
             )
         si_id_str = str(si_id)
@@ -52,6 +54,7 @@ class StrainInfoConnector(BaseConnector):
         )
         relation = strain.get("relation") or {}
         deposits = relation.get("deposit") or strain.get("deposits") or []
+        designations = relation.get("designation") or []
         return AssertionRecord(
             record_id=f"straininfo:SI-ID:{si_id_str}",
             source=self.source_id,
@@ -63,10 +66,14 @@ class StrainInfoConnector(BaseConnector):
             attributes={
                 "si_id": si_id,
                 "doi": doi,
+                "bacdive_id": strain.get("bdID"),
+                "status": strain.get("status"),
                 "type_strain": strain.get("typeStrain"),
                 "taxon": taxon,
                 "deposit_count": len(deposits) if isinstance(deposits, list) else None,
                 "deposits": deposits,
+                "designations": designations,
+                "archive": strain.get("archive") or [],
                 "sequences": strain.get("sequence") or strain.get("sequences") or [],
                 "literature": strain.get("literature") or [],
                 "category": strain.get("category"),
