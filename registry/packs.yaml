@@ -35,6 +35,8 @@ packs:
   - globalamfungi
   - mycodb
   - spun-underground-atlas
+  - remag
+  - itsxrust
   rights_notes:
   - iNaturalist observation licenses and per-photo media licenses vary independently; null license_code means all rights reserved.
   - GloBI aggregates heterogeneous primary datasets; inspect each interaction study citation and dataset license before redistribution.
@@ -166,6 +168,7 @@ packs:
   - y1000plus
   - yeast-gem
   - biogrid
+  - shorkie
   rights_notes:
   - FYPO ontology releases (`fypo-obo`) are CC BY 4.0; pin the `data-version` / `versionIRI` header in downstream analyses.
   - YEASTRACT+ includes custom substantial-copy restrictions; inspect upstream terms before bulk regulatory network redistribution.

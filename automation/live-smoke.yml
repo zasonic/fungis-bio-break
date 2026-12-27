@@ -19,9 +19,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install .
-      - name: Validate registry, connectors, recipes, and domain packs
+      - name: Validate registry, connectors, recipes, domain packs, and foundation models
         run: fbb sources validate
-      - name: Resolve a fungal name across 4 checklists + Wave 3 crosswalk + Wave 4 exports
+      - name: Resolve a fungal name across 4 checklists + Wave 3 crosswalk + Wave 4 exports + verify
         run: |
           fbb resolve "Pleurotus ostreatus" --sources gbif,ncbi-taxonomy,checklistbank,global-names-verifier --limit 2 --output-root smoke-runs/resolve
           RUN_DIR=$(ls -1d smoke-runs/resolve/* | head -n 1)
@@ -30,6 +30,7 @@ jobs:
           fbb export frictionless "$RUN_DIR"
           fbb export rocrate "$RUN_DIR"
           fbb cite "$RUN_DIR" --format markdown
+          fbb verify "$RUN_DIR"
           CLB_ID=$(python -c 'import glob, json; recs=[json.loads(line) for p in glob.glob("smoke-runs/resolve/*/records.jsonl") for line in open(p) if "\"checklistbank\"" in line]; print(recs[0]["source_record_id"])')
           fbb lookup checklistbank "$CLB_ID" --output-root smoke-runs/lookups
       - name: Collect ecological interactions and citizen-science occurrences (GloBI, iNaturalist)
@@ -54,16 +55,25 @@ jobs:
           fbb lookup mediadive "1" --output-root smoke-runs/lookups
           fbb lookup interpro "IPR000504" --output-root smoke-runs/lookups
           fbb lookup straininfo "ATCC 29066" --output-root smoke-runs/lookups
-      - name: Exercise Wave 5 declarative domain pack execution
+      - name: Exercise Wave 5 domain pack + --commercial-safe rights gate + offline SHA-256 verification
         run: |
           fbb pack list
-          fbb pack run mycorrhizal-ecology "Pleurotus ostreatus" --limit 1 --output-root smoke-runs/packs
-      - name: Exercise Wave 2 versioned downloads and print SHA-256 manifests
+          fbb pack run mycorrhizal-ecology "Pleurotus ostreatus" --limit 1 --commercial-safe --output-root smoke-runs/packs
+          PACK_DIR=$(ls -1d smoke-runs/packs/* | head -n 1)
+          fbb verify "$PACK_DIR" --commercial-safe
+      - name: Exercise Wave 6 Hugging Face zero-weight model revision & LFS SHA-256 inspection
         run: |
-          fbb fetch run madin-traits-v1 --output-dir smoke-runs/fetched
-          fbb fetch run species-fungorum-gbif-eml --output-dir smoke-runs/fetched
-          cat smoke-runs/fetched/madin-traits-v1/v1.0.0/fetch-manifest.json
-          cat smoke-runs/fetched/species-fungorum-gbif-eml/gbif-bf3db7c9/fetch-manifest.json
+          fbb models list --commercial-safe
+          fbb models inspect bioclip-2 --commercial-safe --output-root smoke-runs/models
+          fbb models inspect fungihelixseek-taxonomy --output-root smoke-runs/models
+          MODEL_RUN=$(ls -1d smoke-runs/models/* | head -n 1)
+          fbb verify "$MODEL_RUN" --commercial-safe
+      - name: Exercise Wave 2 versioned downloads and verify SHA-256 manifests
+        run: |
+          fbb fetch run madin-traits-v1 --commercial-safe --output-dir smoke-runs/fetched
+          fbb fetch run species-fungorum-gbif-eml --commercial-safe --output-dir smoke-runs/fetched
+          fbb verify smoke-runs/fetched/madin-traits-v1/v1.0.0 --commercial-safe
+          fbb verify smoke-runs/fetched/species-fungorum-gbif-eml/gbif-bf3db7c9 --commercial-safe
       - name: Upload smoke evidence
         if: always()
         uses: actions/upload-artifact@v4

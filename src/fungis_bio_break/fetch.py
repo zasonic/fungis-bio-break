@@ -116,12 +116,19 @@ def fetch_recipe(
     output_dir: Path,
     max_bytes: int | None = None,
     allow_unverified_license: bool = False,
+    commercial_safe: bool = False,
     resume: bool = True,
     client: httpx.Client | None = None,
 ) -> tuple[Path, FetchManifest]:
     """Download a versioned release artifact with byte ceiling, resume, and SHA-256 verification."""
 
     recipe = get_recipe(recipe_id)
+    if commercial_safe:
+        from fungis_bio_break.rights import assess_recipe_commercial_safety
+
+        ok, reason = assess_recipe_commercial_safety(recipe)
+        if not ok:
+            raise ValueError(f"Recipe '{recipe.id}' blocked by --commercial-safe: {reason}")
     if not recipe.license_verified and not allow_unverified_license:
         raise ValueError(
             f"Recipe '{recipe.id}' has an unverified license ('{recipe.license}'). "

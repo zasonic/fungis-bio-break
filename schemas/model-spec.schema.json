@@ -1,0 +1,122 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "hf_repo_id": {
+      "title": "Hf Repo Id",
+      "type": "string"
+    },
+    "repo_type": {
+      "default": "model",
+      "enum": [
+        "model",
+        "dataset"
+      ],
+      "title": "Repo Type",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "task": {
+      "title": "Task",
+      "type": "string"
+    },
+    "modality": {
+      "title": "Modality",
+      "type": "string"
+    },
+    "architecture": {
+      "title": "Architecture",
+      "type": "string"
+    },
+    "parameter_scale": {
+      "title": "Parameter Scale",
+      "type": "string"
+    },
+    "organism_groups": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Organism Groups",
+      "type": "array"
+    },
+    "domain_packs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Domain Packs",
+      "type": "array"
+    },
+    "pinned_revision": {
+      "title": "Pinned Revision",
+      "type": "string"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "license_verified": {
+      "default": false,
+      "title": "License Verified",
+      "type": "boolean"
+    },
+    "commercial_safe": {
+      "default": false,
+      "title": "Commercial Safe",
+      "type": "boolean"
+    },
+    "trust_remote_code": {
+      "default": false,
+      "title": "Trust Remote Code",
+      "type": "boolean"
+    },
+    "upstream_code_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Upstream Code Url"
+    },
+    "input_format": {
+      "title": "Input Format",
+      "type": "string"
+    },
+    "output_format": {
+      "title": "Output Format",
+      "type": "string"
+    },
+    "limitations": {
+      "title": "Limitations",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "hf_repo_id",
+    "title",
+    "task",
+    "modality",
+    "architecture",
+    "parameter_scale",
+    "organism_groups",
+    "pinned_revision",
+    "license",
+    "input_format",
+    "output_format",
+    "limitations"
+  ],
+  "title": "ModelSpec",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/model-spec.schema.json"
+}

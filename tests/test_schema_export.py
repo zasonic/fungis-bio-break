@@ -30,15 +30,17 @@ def test_exported_record_schema_validates_a_real_model_instance():
 
 def test_all_exported_schemas_are_draft_2020_12_valid():
     paths = sorted((ROOT / "schemas").glob("*.schema.json"))
-    assert len(paths) == 9
+    assert len(paths) == 11
     for path in paths:
         Draft202012Validator.check_schema(json.loads(path.read_text()))
 
 
-def test_v03_and_v04_exported_schemas_validate_real_instances():
+def test_v03_v04_v05_exported_schemas_validate_real_instances():
     from fungis_bio_break.crosswalk import CrosswalkReport
     from fungis_bio_break.fetch import FetchManifest, load_recipes
+    from fungis_bio_break.models_hub import load_models
     from fungis_bio_break.packs import PackRunManifest, load_packs
+    from fungis_bio_break.verify import VerificationReport
 
     recipe = next(iter(load_recipes().values()))
     recipe_schema = json.loads((ROOT / "schemas/download-recipe.schema.json").read_text())
@@ -113,3 +115,17 @@ def test_v03_and_v04_exported_schemas_validate_real_instances():
     )
     pack_run_schema = json.loads((ROOT / "schemas/pack-run-manifest.schema.json").read_text())
     Draft202012Validator(pack_run_schema).validate(pack_manifest.model_dump(mode="json"))
+
+    model_spec = next(iter(load_models().values()))
+    model_schema = json.loads((ROOT / "schemas/model-spec.schema.json").read_text())
+    Draft202012Validator(model_schema).validate(model_spec.model_dump(mode="json"))
+
+    ver_report = VerificationReport(
+        target_path="runs/example",
+        artifact_type="run",
+        verified=True,
+        sha256_verified_files=1,
+        record_count=2,
+    )
+    ver_schema = json.loads((ROOT / "schemas/verification-report.schema.json").read_text())
+    Draft202012Validator(ver_schema).validate(ver_report.model_dump(mode="json"))

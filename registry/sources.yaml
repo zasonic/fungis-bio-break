@@ -2600,4 +2600,90 @@ sources:
   license_verified: true
   organism_scope: Unified REST API serving 250+ biomedical and microbial ontologies for vocabulary validation and crosswalks
   notes: Vocabulary service only; ontology term existence is not biological assertion evidence.
-
+- id: huggingface-hub
+  name: Hugging Face Hub (Biological Foundation Models & Datasets)
+  homepage: https://huggingface.co/
+  documentation: https://huggingface.co/docs/hub/api
+  modalities:
+  - models
+  - embeddings
+  - infrastructure
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  - archaea
+  identifiers:
+  - repo ID
+  - Git commit SHA
+  - LFS SHA-256
+  access: api
+  auth: optional
+  connector: lookup
+  license: Repository-specific model and dataset licenses; inspect cardData.license and gated status per checkpoint
+  license_verified: true
+  organism_scope: Public biological, fungal, yeast, bacterial, archaeal, protein, vision, and MS2 metabolomics checkpoints and benchmark datasets
+  notes: Zero-weight provenance connector capturing 40-char Git revision SHAs, LFS weight SHA-256 digests, license tags, and
+    custom-code flags. Model predictions are never biological ground truth (`taxa=[]`).
+- id: remag
+  name: REMAG (Eukaryotic Metagenomic Genome Recovery)
+  homepage: https://github.com/danielzmbp/remag
+  documentation: https://github.com/danielzmbp/remag#readme
+  modalities:
+  - metagenomics
+  - genomics
+  - software
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - contig ID
+  - bin ID
+  access: download
+  auth: none
+  connector: registry-only
+  license: MIT
+  license_verified: true
+  organism_scope: Non-contrastive self-supervised metagenomic binning for recovering eukaryotic and fungal genomes from mixed prokaryotic-eukaryotic samples
+  notes: Recovered metagenome-assembled genomes (MAGs) require completeness/contamination QC before taxonomic assignment.
+- id: itsxrust
+  name: ITSxRust
+  homepage: https://github.com/ayobi/ITSxRust
+  documentation: https://github.com/ayobi/ITSxRust#readme
+  modalities:
+  - barcoding
+  - taxonomy
+  - software
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - sequence ID
+  access: download
+  auth: none
+  connector: registry-only
+  license: MIT
+  license_verified: true
+  organism_scope: Rust extractor for fungal ITS1, 5.8S, and ITS2 barcode subregions from long-read amplicon sequencing
+  notes: Preprocessing utility prior to UNITE or FungiHelixSeek-Taxonomy barcode classification.
+- id: shorkie
+  name: Shorkie (Fungal Regulatory & Expression DNA Language Model)
+  homepage: https://github.com/Kuanhao-Chao/shorkie
+  documentation: https://github.com/Kuanhao-Chao/shorkie#readme
+  modalities:
+  - genomics
+  - expression
+  - models
+  organism_groups:
+  - fungi
+  - yeast
+  identifiers:
+  - gene ID
+  - genomic interval
+  access: download
+  auth: none
+  connector: registry-only
+  license: Apache-2.0
+  license_verified: true
+  organism_scope: Fungal DNA language model predicting dynamic gene expression and regulatory architecture in budding yeast
+  notes: In-silico expression predictions are hypotheses and do not replace experimental RNA-seq or Expression Atlas measurements.

@@ -13,7 +13,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from fungis_bio_break.crosswalk import CrosswalkReport  # noqa: E402
 from fungis_bio_break.fetch import DownloadRecipe, FetchManifest  # noqa: E402
 from fungis_bio_break.models import AssertionRecord, RunManifest, SourceSpec, SourceStatus  # noqa: E402
+from fungis_bio_break.models_hub import ModelSpec  # noqa: E402
 from fungis_bio_break.packs import DomainPack, PackRunManifest  # noqa: E402
+from fungis_bio_break.verify import VerificationReport  # noqa: E402
 
 MODELS = {
     "assertion-record.schema.json": AssertionRecord,
@@ -21,10 +23,12 @@ MODELS = {
     "domain-pack.schema.json": DomainPack,
     "download-recipe.schema.json": DownloadRecipe,
     "fetch-manifest.schema.json": FetchManifest,
+    "model-spec.schema.json": ModelSpec,
     "pack-run-manifest.schema.json": PackRunManifest,
     "run-manifest.schema.json": RunManifest,
     "source-spec.schema.json": SourceSpec,
     "source-status.schema.json": SourceStatus,
+    "verification-report.schema.json": VerificationReport,
 }
 
 

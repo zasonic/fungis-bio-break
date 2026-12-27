@@ -1,0 +1,34 @@
+{
+  "name": "fungis-bio-break",
+  "version": "0.5.0",
+  "description": "Provenance-first fungal, yeast, bacterial, and archaeal data aggregation CLI, 114-source atlas, SSSOM crosswalk builder, Hugging Face bio-model registry, and MCP server.",
+  "license": "MIT",
+  "homepage": "https://github.com/zasonic/fungis-bio-break",
+  "repository": "https://github.com/zasonic/fungis-bio-break",
+  "authors": [
+    {
+      "name": "Fungi's Bio Break contributors"
+    }
+  ],
+  "keywords": [
+    "fungi",
+    "yeast",
+    "bacteria",
+    "archaea",
+    "mycology",
+    "bioinformatics",
+    "provenance",
+    "FAIR",
+    "SSSOM",
+    "mcp"
+  ],
+  "skills": [
+    "skills/fungis-bio-break"
+  ],
+  "mcpServers": {
+    "fungis-bio-break": {
+      "command": "fbb",
+      "args": ["mcp"]
+    }
+  }
+}

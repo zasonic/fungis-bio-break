@@ -10,6 +10,7 @@ from fungis_bio_break.connectors.europe_pmc import EuropePMCConnector
 from fungis_bio_break.connectors.gbif import GBIFConnector
 from fungis_bio_break.connectors.globi import GloBIConnector
 from fungis_bio_break.connectors.gnverifier import GlobalNamesVerifierConnector
+from fungis_bio_break.connectors.huggingface_hub import HuggingFaceHubConnector
 from fungis_bio_break.connectors.inaturalist import INaturalistConnector
 from fungis_bio_break.connectors.interpro import InterProConnector
 from fungis_bio_break.connectors.mediadive import MediaDiveConnector
@@ -30,6 +31,7 @@ CONNECTORS: dict[str, type[BaseConnector]] = {
     "gbif": GBIFConnector,
     "global-names-verifier": GlobalNamesVerifierConnector,
     "globi": GloBIConnector,
+    "huggingface-hub": HuggingFaceHubConnector,
     "inaturalist": INaturalistConnector,
     "interpro": InterProConnector,
     "mediadive": MediaDiveConnector,
