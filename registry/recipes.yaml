@@ -1,0 +1,82 @@
+recipes_version: 1
+reviewed_at: '2026-12-26'
+policy: Official stable download locations only; license_verified must be true for default automated retrieval.
+recipes:
+- id: fypo-obo
+  source_id: fypo
+  title: Fission Yeast Phenotype Ontology (FYPO OBO release)
+  version: latest-obo
+  release_doi: null
+  download_url: https://purl.obolibrary.org/obo/fypo.obo
+  filename: fypo.obo
+  media_type: text/plain
+  expected_sha256: null
+  max_bytes: 52428800
+  license: CC BY 4.0
+  license_verified: true
+  notes: Vocabulary ontology release from OBO Foundry; pin the versionIRI inside the downloaded header in downstream analyses.
+- id: species-fungorum-gbif-eml
+  source_id: species-fungorum
+  title: Species Fungorum Plus GBIF Dataset EML Metadata
+  version: gbif-bf3db7c9
+  release_doi: 10.15468/5razpw
+  download_url: https://api.gbif.org/v1/dataset/bf3db7c9-5e5d-4fd0-bd5b-94539eaf9598/document
+  filename: species-fungorum-plus.eml.xml
+  media_type: application/xml
+  expected_sha256: null
+  max_bytes: 5242880
+  license: CC BY 4.0 for the official Species Fungorum Plus GBIF dataset
+  license_verified: true
+  notes: Captures Ecological Metadata Language (EML) citation and release metadata for the official GBIF dataset DOI.
+- id: fungalroot-gbif-eml
+  source_id: fungalroot
+  title: FungalRoot GBIF Dataset EML Metadata
+  version: gbif-744edc21
+  release_doi: 10.15468/858525
+  download_url: https://api.gbif.org/v1/dataset/744edc21-8dd2-474e-8a0b-b8c3d56a3c2d/document
+  filename: fungalroot.eml.xml
+  media_type: application/xml
+  expected_sha256: null
+  max_bytes: 5242880
+  license: CC BY 4.0 on the official GBIF/PlutoF dataset
+  license_verified: true
+  notes: Official GBIF EML descriptor for FungalRoot plant mycorrhizal colonization records.
+- id: madin-traits-v1
+  source_id: madin-traits
+  title: Madin et al. Condensed Bacterial and Archaeal Phenotypic Traits (NCBI species table)
+  version: v1.0.0
+  release_doi: 10.6084/m9.figshare.c.4843290.v1
+  download_url: https://raw.githubusercontent.com/bacteria-archaea-traits/bacteria-archaea-traits/v1.0.0/output/condensed_species_NCBI.csv
+  filename: madin_condensed_species_NCBI_v1.0.0.csv
+  media_type: text/csv
+  expected_sha256: null
+  max_bytes: 52428800
+  license: CC BY 4.0 on Figshare data release; retain original source-table provenance columns
+  license_verified: true
+  notes: Species-level prokaryotic phenotypic trait synthesis pinned to GitHub release tag v1.0.0.
+- id: sdd-zenodo-2026
+  source_id: strain-discovery-database
+  title: StrainDiscoveryDatabase (SDD) FAIR JSON Archive (2026-07-14)
+  version: '2026-07-14'
+  release_doi: 10.5281/zenodo.21379409
+  download_url: https://zenodo.org/records/21379409/files/strain_discovery_database.14_07_2026.json.xz?download=1
+  filename: strain_discovery_database.14_07_2026.json.xz
+  media_type: application/x-xz
+  expected_sha256: null
+  max_bytes: 104857600
+  license: CC BY 4.0 on official Zenodo snapshots; preserve per-datapoint source attributions
+  license_verified: true
+  notes: Compressed archive (~52 MB) harmonizing BacDive, MIRRI-IS, and DSMZ strain records under the Microbial Strain Data Standard.
+- id: fungamr-catalog
+  source_id: fungamr
+  title: FungAMR Curated Antifungal Resistance Mutation Dataset
+  version: main
+  release_doi: 10.1038/s41564-025-02084-7
+  download_url: https://raw.githubusercontent.com/Landrylab/FungAMR/main/FungAMR_070425.tsv
+  filename: fungamr_mutations.tsv
+  media_type: text/tab-separated-values
+  expected_sha256: null
+  max_bytes: 52428800
+  license: Verify current FungAMR GitHub/CARD release license before commercial redistribution
+  license_verified: false
+  notes: Requires --allow-unverified-license until an explicit machine-readable reuse license is verified on the upstream release.
