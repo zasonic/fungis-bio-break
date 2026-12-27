@@ -4,7 +4,7 @@
 
 Fungi’s Bio Break connects established biodiversity and bioinformatics resources instead of trying to replace them. It helps researchers discover records across taxonomy, strains, occurrences, genomes, proteins, structures, chemistry, traits, interactions, culture collections, and literature while retaining native identifiers, exact response snapshots, and per-source limitations.
 
-[![Validation: 44 tests](https://img.shields.io/badge/tests-44_passed-brightgreen.svg)](docs/VALIDATION.md)
+[![Validation: 60 tests](https://img.shields.io/badge/tests-60_passed-brightgreen.svg)](docs/VALIDATION.md)
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.11%2B-green.svg)](pyproject.toml)
 
@@ -12,7 +12,7 @@ Fungi’s Bio Break connects established biodiversity and bioinformatics resourc
 
 The hard problem is not a lack of databases. It is finding the right resource, preserving its provenance, and avoiding false joins between incompatible taxonomies, strains, and evidence types. This repository is therefore a **federated assertion collector**, not a new nomenclatural authority or a monolithic copied data lake.
 
-- **Reuse before rebuild:** routes to GBIF, MycoBank, UNITE, FungiDB, SGD, PomBase, BacDive, GTDB, LPSN, BV-BRC, StrainInfo, BioGRID, IntAct, and other established resources.
+- **Reuse before rebuild:** routes to GBIF, MycoBank, UNITE, FungiDB, SGD, PomBase, BacDive, GTDB, LPSN, BV-BRC, StrainInfo, MediaDive, NPAtlas, FungAMR, BioGRID, IntAct, and other established resources.
 - **Explicit organism routing:** filter the atlas for `fungi`, `yeast`, `bacteria`, or `archaea`; yeasts remain fungi, and archaea are never silently treated as bacteria.
 - **Evidence over false certainty:** source disagreement, sparse records, empty responses, incomplete pagination, and failures remain visible.
 - **No invented biological links:** a literature keyword hit is not an organism association; a compound lookup is not evidence of organism origin; a predicted interaction is not an experimental result.
@@ -33,16 +33,37 @@ fbb sources list --organism bacteria
 fbb sources list --organism yeast
 
 # Existing fungal behavior remains the default
-fbb resolve "Pleurotus ostreatus" --limit 3
-fbb collect "Saccharomyces cerevisiae" --limit 5
+fbb resolve "Pleurotus ostreatus" --sources gbif,ncbi-taxonomy,global-names-verifier --limit 3
+fbb collect "Saccharomyces cerevisiae" --sources gbif,uniprot,europe-pmc,openalex,rcsb-pdb --limit 5
 
-# Bacterial lookup: GBIF scope is explicit; BacDive uses its own exact taxonomy route
+# Bacterial lookup: GBIF scope is explicit; BacDive & StrainInfo use their own exact routes
 fbb resolve "Escherichia coli" --gbif-kingdom Bacteria --limit 3
-fbb collect "Escherichia coli" --sources bacdive,gbif,uniprot --gbif-kingdom Bacteria --limit 5
+fbb collect "Escherichia coli" --sources bacdive,straininfo,gbif,uniprot --gbif-kingdom Bacteria --limit 5
 
-# Other implemented lookups
+# Identifier & compound lookups
 fbb compound "psilocybin"
 fbb alphafold "<UNIPROT_ACCESSION>"
+fbb lookup mediadive "1"
+fbb lookup straininfo "ATCC 29066"
+fbb lookup interpro "IPR000504"
+fbb lookup openalex "10.1038/s41564-025-02084-7"
+
+# Wave 2: declarative, checksum-verified versioned dataset downloads
+fbb fetch list
+fbb fetch run fypo-obo
+
+# Wave 3: explicit SSSOM taxonomy crosswalks & conflict reports
+fbb crosswalk build runs/<run_id>
+fbb crosswalk validate runs/<run_id>/crosswalk.sssom.tsv
+
+# Wave 4: analysis-ready FAIR exports & citation/rights reports
+fbb export frictionless runs/<run_id>
+fbb export rocrate runs/<run_id>
+fbb export duckdb runs/<run_id> --parquet   # requires pip install '.[analytics]'
+fbb cite runs/<run_id> --format markdown
+
+# Model Context Protocol (MCP) server over stdio for AI research agents
+fbb mcp
 ```
 
 `--gbif-kingdom` affects **GBIF only**; it does not pretend to filter other sources. BacDive covers bacterial and archaeal strains and preserves the source’s native `domain`. Yeasts need no separate GBIF kingdom: use the default `Fungi` scope and the atlas’s `--organism yeast` filter for specialist routing.
@@ -66,35 +87,42 @@ Open **[the generated source atlas](docs/SOURCES.md)** directly, or regenerate i
 |---|---|---|---|
 | GBIF | `resolve`, `collect` | Kingdom-scoped name match and bounded occurrence records | Fungi is the default; Bacteria/Archaea require `--gbif-kingdom`; matches are candidates, not universal decisions |
 | NCBI Taxonomy | `resolve` | Exact scientific-name lookup and native taxon IDs | NCBI and GBIF matches are not silently merged |
+| Global Names Verifier | `resolve` | Multi-checklist scientific name verification candidates | `bestResult` and scores never establish taxonomic equivalence |
 | BacDive | `collect --sources bacdive` | Exact taxonomy-to-ID lookup and full nested bacterial/archaeal strain records | Partial pages or missing IDs set `complete=false`; empty sections are not negative findings |
+| StrainInfo | `collect`, `lookup` | Cross-collection strain (`SI-ID`) and deposit (`SI-DP`) resolution with versioned DOIs | `SI-ID` and deposit `SI-DP` remain separate; cite versioned strain DOIs |
+| MediaDive | `lookup` | Standardized cultivation media recipes and strain-medium links (`<id>`, `ccno:<CCNO>`, `bacdive:<ID>`) | Recipes preserve nested solutions/ingredients and do not assert universal growth across a species |
 | UniProtKB | `collect` | Protein records associated by UniProt with the source organism | Entry coverage and annotation quality vary |
+| InterPro | `collect`, `lookup` | Protein family/domain entry search and IPR/Pfam/UniProt signature lookups | Predicted domain signatures are not direct experimental evidence or organism assertions |
 | Europe PMC | `collect` | Literature metadata from a bounded phrase search | A search hit does not establish a biological relationship |
+| OpenAlex | `collect`, `lookup` | Open scholarly graph works search and DOI/Work-ID lookup | A search hit does not establish a biological relationship; optional `OPENALEX_EMAIL`/`OPENALEX_API_KEY` are redacted |
 | RCSB PDB | `collect` | Experimental structure entries matching source-organism criteria | Inspect entity metadata before assigning every chain to the taxon |
-| PubChem | `compound` | Name/synonym-based compound identity and selected properties | Organism origin or bioactivity is not inferred |
-| AlphaFold DB | `alphafold` | Predicted-model metadata by UniProt accession | Predictions require confidence inspection; they are not experimental structures |
+| PubChem | `compound`, `lookup` | Name/synonym-based compound identity and selected properties | Organism origin or bioactivity is not inferred |
+| AlphaFold DB | `alphafold`, `lookup` | Predicted-model metadata by UniProt accession | Predictions require confidence inspection; they are not experimental structures |
 
-Set an upper bound on runtime and scope with `--limit` (1–300). Several APIs have a lower per-request cap of 100, which is disclosed in the run status. BacDive follows enough 100-ID taxonomy pages and 100-record fetch batches to satisfy the requested bound. Other adapters remain bounded first-page queries. No connector retrieves a complete database export; use upstream versioned downloads for research-scale data.
+Set an upper bound on runtime and scope with `--limit` (1–300). Several APIs have a lower per-request cap of 100, which is disclosed in the run status. BacDive follows enough 100-ID taxonomy pages and 100-record fetch batches to satisfy the requested bound. Other adapters remain bounded first-page queries. No connector retrieves a complete database export; use `fbb fetch` recipes or upstream versioned downloads for research-scale data.
 
-`complete=true` means the requested bounded operation finished, not that the upstream database was exhaustively crawled. BacDive sets `complete=false` when it detects an unfinished lookup, contradictory counts, or missing requested records, even if partial records were normalized. PubChem lookup accepts compound names or synonyms, not CID/InChIKey namespaces.
+`complete=true` means the requested bounded operation finished, not that the upstream database was exhaustively crawled. BacDive and StrainInfo set `complete=false` when they detect unfinished lookups, contradictory counts, or missing requested records, even if partial records were normalized. PubChem lookup accepts compound names or synonyms, not CID/InChIKey namespaces.
 
-### Optional NCBI configuration
+### Optional NCBI & OpenAlex configuration
 
-NCBI requests work without credentials, but an email and API key can be supplied through the environment when appropriate:
+NCBI and OpenAlex requests work without credentials, but contact emails and API keys can be supplied through the environment when appropriate (and are automatically redacted from persisted manifests):
 
 ```bash
 export NCBI_EMAIL="you@example.org"
-export NCBI_API_KEY="<your-key>"   # optional; never commit this value
+export NCBI_API_KEY="<your-key>"        # optional; never commit this value
+export OPENALEX_EMAIL="you@example.org"
+export OPENALEX_API_KEY="<your-key>"    # optional; never commit this value
 ```
 
 ## Source atlas
 
-`registry/sources.yaml` is the canonical registry, with **75 reviewed resources** in this release. It covers established resources across:
+`registry/sources.yaml` is the canonical registry, with **110 reviewed resources** in this release. It covers established resources across:
 
 - fungal, yeast, bacterial, archaeal, and cross-organism taxonomy and nomenclature;
-- strains, deposits, cultivation media, occurrences, specimens, citizen science, and images;
-- ITS and rRNA references, environmental DNA, metagenomics, traits, and ecological interactions;
-- genomes, annotations, expression, orthology, proteins, structures, and molecular interactions;
-- enzymes, metabolites, compounds, AMR, virulence factors, and pathogen–host interactions;
+- strains, deposits, cultivation media, occurrences, specimens, citizen science, and multimodal images;
+- ITS and rRNA references, environmental DNA, mycorrhiza, metagenomics, traits, conservation, and ecological interactions;
+- genomes, annotations, expression, orthology, proteins, structures, metabolic models, and molecular interactions;
+- enzymes, natural products, metabolites, spectra, compounds, fungal/bacterial AMR, virulence factors, and pathogen–host interactions;
 - culture collections, literature, ontologies, and cross-resource identifier services.
 
 Entries marked `download-only` or `registry-only` are not represented as working connectors. Rights marked for verification must be checked against the exact upstream release before reuse or redistribution. In particular, public API access is not a bulk-reuse license; CARD and VFDB have noncommercial terms, YEASTRACT+ has custom substantial-copy language, and unresolved JaponicusDB/eggNOG data terms remain explicit.
