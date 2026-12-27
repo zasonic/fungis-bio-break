@@ -137,6 +137,9 @@ def export_tabular(run_dir: Path, *, output_dir: Path | None = None) -> tuple[Pa
             f"Export reconciliation failed: wrote {written_rows} CSV rows for {len(records)} JSONL records"
         )
 
+    from fungis_bio_break.schema_manifest import write_export_variables_manifest
+
+    write_export_variables_manifest(dest, run_dir=run_dir)
     return records_csv, taxa_csv, {"records": len(records), "taxa": taxa_rows}
 
 
@@ -195,6 +198,7 @@ def export_frictionless(run_dir: Path, *, output_dir: Path | None = None) -> Pat
         for fname, media in (
             ("records.jsonl", "application/x-ndjson"),
             ("statuses.json", "application/json"),
+            ("variables_schema.txt", "text/plain"),
             ("manifest.json", "application/json"),
         ):
             fpath = run_dir / fname
@@ -235,6 +239,9 @@ def export_frictionless(run_dir: Path, *, output_dir: Path | None = None) -> Pat
     }
     descriptor_path = dest / "datapackage.json"
     descriptor_path.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
+    from fungis_bio_break.schema_manifest import write_export_variables_manifest
+
+    write_export_variables_manifest(dest, run_dir=run_dir)
     return descriptor_path
 
 
@@ -244,6 +251,9 @@ def export_rocrate(run_dir: Path, *, output_dir: Path | None = None) -> Path:
     manifest, records = _load_run(run_dir)
     dest = output_dir or run_dir
     dest.mkdir(parents=True, exist_ok=True)
+    from fungis_bio_break.schema_manifest import write_export_variables_manifest
+
+    var_txt = write_export_variables_manifest(dest, run_dir=run_dir)
 
     has_part: list[dict[str, str]] = []
     file_entities: list[dict[str, Any]] = []
@@ -252,8 +262,9 @@ def export_rocrate(run_dir: Path, *, output_dir: Path | None = None) -> Path:
         ("manifest.json", "application/json", "Run manifest with statuses, checksums, and limitations"),
         ("records.jsonl", "application/x-ndjson", f"Normalized assertion records ({len(records)} rows)"),
         ("statuses.json", "application/json", "Per-source execution status and completeness flags"),
+        (var_txt.name, "text/plain", "Database variable, column, and schema consolidation manifest"),
     ):
-        fpath = run_dir / fname
+        fpath = (dest / fname) if fname == var_txt.name else (run_dir / fname)
         if fpath.exists():
             has_part.append({"@id": fname})
             file_entities.append(
@@ -271,13 +282,14 @@ def export_rocrate(run_dir: Path, *, output_dir: Path | None = None) -> Path:
     for raw in manifest.raw_files:
         raw_rel = raw["path"]
         has_part.append({"@id": raw_rel})
+        raw_media = "application/xml" if raw_rel.lower().endswith(".xml") else "application/json"
         file_entities.append(
             {
                 "@id": raw_rel,
                 "@type": "File",
                 "name": raw_rel,
                 "description": f"Raw upstream HTTP response bytes from {raw['source']}",
-                "encodingFormat": "application/json",
+                "encodingFormat": raw_media,
                 "contentSize": str(raw["bytes"]),
                 "sha256": raw["sha256"],
                 "url": raw["request_url"],
@@ -379,4 +391,8 @@ def export_duckdb(
             outputs["taxa_parquet"] = str(tax_pq)
     finally:
         con.close()
+    from fungis_bio_break.schema_manifest import write_export_variables_manifest
+
+    var_txt = write_export_variables_manifest(dest, run_dir=run_dir)
+    outputs["variables_manifest"] = str(var_txt)
     return outputs

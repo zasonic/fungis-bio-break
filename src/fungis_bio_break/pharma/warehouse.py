@@ -716,7 +716,16 @@ class PharmaWarehouse:
                     (version, name, digest, utc_now().isoformat()),
                 )
             newly_applied.append(name)
+        if newly_applied:
+            self.write_variables_manifest()
         return newly_applied
+
+    def write_variables_manifest(self, output_path: Path | None = None) -> Path | None:
+        """Emit `<warehouse_stem>_variables.txt` cataloging all 38+ SQLite tables, columns, FKs, and JSON keys."""
+
+        from fungis_bio_break.schema_manifest import write_sqlite_variables_manifest
+
+        return write_sqlite_variables_manifest(self.db_path, conn=self.conn, output_path=output_path)
 
     def list_tables(self) -> set[str]:
         rows = self.conn.execute(
@@ -925,7 +934,7 @@ class PharmaWarehouse:
                 )
                 counts["evidence_sources"] += 1
 
-                if rec.source == "clinicaltrials-gov":
+                if rec.source in {"clinicaltrials-gov", "aact"}:
                     nct_id = str(attrs.get("nct_id") or rec.source_record_id)
                     first_post = parse_flexible_date(attrs.get("first_post_date"), fallback=pub_date)
                     last_post = parse_flexible_date(attrs.get("last_update_post_date"), fallback=pub_date)
@@ -1069,6 +1078,111 @@ class PharmaWarehouse:
                                         str(ep.get("description") or ""),
                                     ),
                                 )
+                    obs_pub_date = results_post or last_post.isoformat()
+                    for om_idx, om in enumerate(attrs.get("outcome_measures") or []):
+                        if not isinstance(om, dict):
+                            continue
+                        om_tier = str(om.get("type") or "PRIMARY").upper()
+                        om_title = str(om.get("title") or f"outcome_{om_idx}")
+                        res_ep_id = f"{trial_id}:result_ep:{om_idx}"
+                        self.conn.execute(
+                            """
+                            INSERT OR REPLACE INTO trial_endpoints(
+                                endpoint_id, clinical_trial_id, endpoint_tier, measure, time_frame, description
+                            ) VALUES (?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                res_ep_id,
+                                trial_id,
+                                om_tier,
+                                om_title,
+                                str(om.get("time_frame") or ""),
+                                str(om.get("description") or ""),
+                            ),
+                        )
+                        uom = str(om.get("unit_of_measure") or "unit")
+                        for grp in om.get("groups") or []:
+                            if not isinstance(grp, dict):
+                                continue
+                            gid = str(grp.get("group_id") or "arm")
+                            arm_lbl = str(grp.get("title") or gid)
+                            denom = grp.get("denominator") if isinstance(grp.get("denominator"), int) else None
+                            for m_idx, gm in enumerate(grp.get("measurements") or []):
+                                if not isinstance(gm, dict) or gm.get("numeric_value") is None:
+                                    continue
+                                val_f = float(gm["numeric_value"])
+                                self.conn.execute(
+                                    """
+                                    INSERT OR REPLACE INTO clinical_observations(
+                                        observation_id, drug_id, indication_id, clinical_trial_id, endpoint_id,
+                                        arm_label, metric_name, original_value, original_unit, normalized_value,
+                                        normalized_unit, events, denominator, ci_lower, ci_upper, p_value,
+                                        observation_date, public_date, origin_kind, source_location, evidence_source_id
+                                    ) VALUES (
+                                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, NULL, ?, ?, 'reported', ?, ?
+                                    )
+                                    """,
+                                    (
+                                        f"{trial_id}:obs:om{om_idx}:{gid}:{m_idx}",
+                                        drug_id,
+                                        indication_id,
+                                        trial_id,
+                                        res_ep_id,
+                                        arm_lbl,
+                                        str(gm.get("label") or om_title)[:120],
+                                        val_f,
+                                        uom,
+                                        val_f,
+                                        uom,
+                                        denom,
+                                        gm.get("lower_limit"),
+                                        gm.get("upper_limit"),
+                                        obs_pub_date,
+                                        obs_pub_date,
+                                        f"resultsSection.outcomeMeasuresModule[{om_idx}].groups[{gid}]",
+                                        ev_source_id,
+                                    ),
+                                )
+                        for a_idx, ana in enumerate(om.get("analyses") or []):
+                            if not isinstance(ana, dict):
+                                continue
+                            p_num = ana.get("p_value_numeric")
+                            param_val = ana.get("param_value")
+                            if p_num is None and param_val is None:
+                                continue
+                            val_f = float(param_val) if param_val is not None else float(p_num)
+                            unit_lbl = str(ana.get("param_type") or "p_value")
+                            comp_arm = ",".join(str(g) for g in (ana.get("group_ids") or [])) or "comparison"
+                            self.conn.execute(
+                                """
+                                INSERT OR REPLACE INTO clinical_observations(
+                                    observation_id, drug_id, indication_id, clinical_trial_id, endpoint_id,
+                                    arm_label, metric_name, original_value, original_unit, normalized_value,
+                                    normalized_unit, events, denominator, ci_lower, ci_upper, p_value,
+                                    observation_date, public_date, origin_kind, source_location, evidence_source_id
+                                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, 'reported', ?, ?)
+                                """,
+                                (
+                                    f"{trial_id}:obs:om{om_idx}:ana:{a_idx}",
+                                    drug_id,
+                                    indication_id,
+                                    trial_id,
+                                    res_ep_id,
+                                    comp_arm,
+                                    str(ana.get("statistical_method") or unit_lbl)[:120],
+                                    val_f,
+                                    unit_lbl,
+                                    val_f,
+                                    unit_lbl,
+                                    ana.get("ci_lower"),
+                                    ana.get("ci_upper"),
+                                    p_num,
+                                    obs_pub_date,
+                                    obs_pub_date,
+                                    f"resultsSection.outcomeMeasuresModule[{om_idx}].analyses[{a_idx}]",
+                                    ev_source_id,
+                                ),
+                            )
                     elig = attrs.get("eligibility") or {}
                     if isinstance(elig, dict):
                         self.conn.execute(
@@ -1251,6 +1365,7 @@ class PharmaWarehouse:
                     counts["regulatory_documents"] += 1
                     counts["relationships"] += 1
 
+        self.write_variables_manifest()
         return counts
 
     def _add_relationship(
@@ -1376,7 +1491,7 @@ class PharmaWarehouse:
         for rec in records:
             attrs = rec.attributes
             fallback_day = rec.provenance.retrieved_at.date()
-            if rec.source == "clinicaltrials-gov":
+            if rec.source in {"clinicaltrials-gov", "aact"}:
                 first_post = parse_flexible_date(attrs.get("first_post_date"), fallback=fallback_day)
                 if first_post > cutoff:
                     findings.append(
@@ -1435,6 +1550,8 @@ class PharmaWarehouse:
                     )
                     redacted_attrs["has_results"] = False
                     redacted_attrs["results_summary"] = None
+                    redacted_attrs["outcome_measures"] = []
+                    redacted_attrs["adverse_event_summary"] = []
 
                 eligible.append(rec.model_copy(update={"attributes": redacted_attrs}))
                 continue
@@ -1745,9 +1862,13 @@ class PharmaWarehouse:
             dest.write_text("\n".join(json.dumps(r, sort_keys=True) for r in rows) + ("\n" if rows else ""), "utf-8")
             exported[tbl] = str(dest)
 
+        from fungis_bio_break.schema_manifest import write_gold_export_variables_manifest
+
         try:
             import duckdb  # type: ignore[import-not-found]
         except ImportError:
+            var_txt = write_gold_export_variables_manifest(output_dir, db_path=self.db_path)
+            exported["variables_manifest"] = str(var_txt)
             return exported
 
         duck_path = output_dir / "pharma_gold.duckdb"
@@ -1762,4 +1883,6 @@ class PharmaWarehouse:
         finally:
             dconn.close()
         exported["duckdb"] = str(duck_path)
+        var_txt = write_gold_export_variables_manifest(output_dir, db_path=self.db_path)
+        exported["variables_manifest"] = str(var_txt)
         return exported

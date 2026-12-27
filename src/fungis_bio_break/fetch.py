@@ -188,6 +188,9 @@ def fetch_recipe(
             limitations=limitations,
         )
         manifest_path.write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
+        from fungis_bio_break.schema_manifest import write_fetch_variables_manifest
+
+        write_fetch_variables_manifest(target_dir, manifest=manifest)
         return target_dir, manifest
 
     owns_client = client is None
@@ -302,4 +305,7 @@ def fetch_recipe(
         limitations=limitations,
     )
     manifest_path.write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    from fungis_bio_break.schema_manifest import write_fetch_variables_manifest
+
+    write_fetch_variables_manifest(target_dir, manifest=manifest)
     return target_dir, manifest

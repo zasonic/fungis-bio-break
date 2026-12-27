@@ -96,9 +96,13 @@ jobs:
           fbb lookup rxnorm "rezafungin" --output-root smoke-runs/pharma-rxnorm
           fbb pharma investigate "SER-109" --limit 2 --warehouse smoke-runs/pharma/warehouse.sqlite --output-dir smoke-runs/pharma/runs --dashboard smoke-runs/pharma/dashboard.html
           test -s smoke-runs/pharma/dashboard.html
+          test -s smoke-runs/pharma/warehouse_variables.txt
           for d in smoke-runs/pharma-rxnorm/* smoke-runs/pharma/runs/*; do
             fbb verify "$d"
+            test -s "$d/variables_schema.txt"
           done
+          fbb variables smoke-runs/resolve smoke-runs/fetched smoke-runs/pharma/warehouse.sqlite --output smoke-runs/consolidated_variables_schema.txt
+          test -s smoke-runs/consolidated_variables_schema.txt
       - name: Upload smoke evidence
         if: always()
         uses: actions/upload-artifact@v4

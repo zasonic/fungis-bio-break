@@ -27,7 +27,7 @@ def classify_program_outcomes(
 ) -> list[OutcomeClassification]:
     """Derive multi-label S/F/U outcome classifications strictly from available primary records."""
 
-    trials = [r for r in records if r.source == "clinicaltrials-gov"]
+    trials = [r for r in records if r.source in {"clinicaltrials-gov", "aact"}]
     approvals = [r for r in records if r.record_type == "fda_approval"]
     labels = [r for r in records if r.record_type == "fda_spl_label"]
     enforcements = [r for r in records if r.record_type == "fda_enforcement"]
@@ -62,7 +62,7 @@ def classify_program_outcomes(
         supporting_ids.extend(r.record_id for r in [*approvals, *labels][:4])
         rationales.append("Documented FDA marketing authorization / SPL prescribing record.")
 
-    # 2. Clinical trial stage completion, pending status, and documented failure mechanisms
+    # 2. Clinical trial stage completion, pending status, and structured resultsSection analyses
     completed_trials = [t for t in trials if str(t.attributes.get("overall_status") or "").upper() == "COMPLETED"]
     active_trials = [
         t for t in trials if str(t.attributes.get("overall_status") or "").upper() in ACTIVE_TRIAL_STATUSES
@@ -83,12 +83,93 @@ def classify_program_outcomes(
         if len(completed_trials) >= 5 and ("S03" in codes):
             codes.append("S05")
 
+    # 2b. Evaluate structured resultsSection.outcomeMeasuresModule PRIMARY analyses (p-values & non-inferiority)
+    for t_rec in trials:
+        outcome_measures = [om for om in (t_rec.attributes.get("outcome_measures") or []) if isinstance(om, dict)]
+        primary_oms = [om for om in outcome_measures if str(om.get("type") or "").upper() == "PRIMARY"]
+        if not primary_oms:
+            continue
+        trial_met_primary = False
+        trial_failed_primary = False
+        failed_p_notes: list[str] = []
+        met_p_notes: list[str] = []
+
+        for om in primary_oms:
+            om_title = str(om.get("title") or "primary endpoint")
+            analyses = [a for a in (om.get("analyses") or []) if isinstance(a, dict)]
+            if not analyses:
+                continue
+            om_sig_any = False
+            om_nonsig_all = True
+            saw_decision_signal = False
+            for ana in analyses:
+                comment_blob = " ".join(
+                    str(x)
+                    for x in (
+                        ana.get("non_inferiority_comment"),
+                        ana.get("statistical_comment"),
+                        ana.get("p_value_comment"),
+                        ana.get("estimate_comment"),
+                    )
+                    if x
+                ).lower()
+                explicit_fail_comment = any(
+                    phrase in comment_blob
+                    for phrase in (
+                        "did not meet",
+                        "not met",
+                        "failed to demonstrate",
+                        "failed to meet",
+                        "not non-inferior",
+                        "inferior to",
+                    )
+                )
+                sig_flag = ana.get("statistically_significant_005")
+                p_raw = ana.get("p_value_raw") or ana.get("p_value_numeric")
+                if explicit_fail_comment:
+                    saw_decision_signal = True
+                    om_nonsig_all = True
+                    failed_p_notes.append(f"{t_rec.source_record_id} '{om_title[:50]}' ({comment_blob[:80]})")
+                elif sig_flag is True:
+                    saw_decision_signal = True
+                    om_sig_any = True
+                    om_nonsig_all = False
+                    met_p_notes.append(f"{t_rec.source_record_id} '{om_title[:50]}' (p={p_raw})")
+                elif sig_flag is False:
+                    saw_decision_signal = True
+                    failed_p_notes.append(f"{t_rec.source_record_id} '{om_title[:50]}' (p={p_raw})")
+
+            if saw_decision_signal:
+                if om_sig_any:
+                    trial_met_primary = True
+                elif om_nonsig_all:
+                    trial_failed_primary = True
+
+        if trial_met_primary and "S01" not in codes:
+            codes.append("S01")
+            supporting_ids.append(t_rec.record_id)
+            rationales.append(
+                f"Structured resultsSection primary endpoint achieved: {'; '.join(met_p_notes[:2])}."
+            )
+        if trial_failed_primary and not trial_met_primary:
+            if "F01" not in codes:
+                codes.append("F01")
+            if "F06" not in codes:
+                codes.append("F06")
+            if failure_scope == "NONE":
+                failure_scope = "CLINICAL_ENDPOINT"
+            supporting_ids.append(t_rec.record_id)
+            rationales.append(
+                "Structured resultsSection primary endpoint did not achieve statistical threshold: "
+                f"{'; '.join(failed_p_notes[:2])}."
+            )
+
     if active_trials:
         codes.append("U01")
         supporting_ids.extend(t.record_id for t in active_trials[:3])
         rationales.append(f"{len(active_trials)} clinical investigation(s) remain ongoing/pending as of {as_of_date}.")
 
-    # 3. Inspect corpus text & enforcement records for specific F01-F12 failure mechanisms
+    # 3. Inspect corpus text (including PubMed efetch XML abstracts) & enforcement records for F01-F12 mechanisms
     corpus_text = " ".join(
         " ".join(
             str(x)
@@ -97,6 +178,7 @@ def classify_program_outcomes(
                 r.attributes.get("why_stopped"),
                 r.attributes.get("reason_for_recall"),
                 r.attributes.get("brief_summary"),
+                r.attributes.get("abstract"),
             )
             if x
         )
@@ -153,15 +235,27 @@ def classify_program_outcomes(
             codes.append("U05")
             rationales.append(f"Inconclusive stop note on {st.source_record_id}: {why[:120]}")
 
-    if "did not meet" in corpus_text or "failed to demonstrate non-inferiority" in corpus_text:
+    negative_abstract_phrases = (
+        "did not meet",
+        "failed to demonstrate non-inferiority",
+        "failed to meet the primary endpoint",
+        "failed to achieve the primary endpoint",
+        "did not achieve statistical significance",
+        "no statistically significant difference",
+    )
+    if any(phrase in corpus_text for phrase in negative_abstract_phrases):
         if "F01" not in codes:
             codes.append("F01")
+        if any(p in corpus_text for p in ("statistical significance", "statistically significant")):
+            if "F06" not in codes:
+                codes.append("F06")
         if "S01" in codes or completed_trials:
             if "F10" not in codes:
                 codes.append("F10")
         if failure_scope == "NONE":
             failure_scope = "INDICATION"
-        rationales.append("Published or registered primary endpoint non-achievement documented in corpus.")
+        supporting_ids.extend(p.record_id for p in pubs if p.attributes.get("abstract"))
+        rationales.append("Published or registered primary endpoint non-achievement documented in corpus/abstract.")
 
     if "functional unblinding" in corpus_text or "assay misclassification" in corpus_text:
         if "F05" not in codes:

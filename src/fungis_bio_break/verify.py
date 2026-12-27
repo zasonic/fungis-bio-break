@@ -179,6 +179,16 @@ def _verify_run_dir(
         elif not st.complete:
             warnings.append(f"Source '{st.source}' reported complete=False (bounded/partial response)")
 
+    from fungis_bio_break.schema_manifest import DEFAULT_MANIFEST_FILENAME, VARIABLES_MANIFEST_HEADER
+
+    var_manifest_path = run_dir / DEFAULT_MANIFEST_FILENAME
+    if DEFAULT_MANIFEST_FILENAME in manifest.output_files and not var_manifest_path.exists():
+        errors.append(f"Missing {DEFAULT_MANIFEST_FILENAME} declared in manifest.output_files")
+    if var_manifest_path.exists():
+        first_line = var_manifest_path.read_text(encoding="utf-8").splitlines()[:1]
+        if not first_line or first_line[0].strip() != VARIABLES_MANIFEST_HEADER:
+            errors.append(f"Malformed {DEFAULT_MANIFEST_FILENAME} header in {run_dir}")
+
     sssom_path = run_dir / "crosswalk.sssom.tsv"
     if sssom_path.exists():
         ok, cw_errors, mappings = validate_sssom_tsv(sssom_path)
@@ -260,6 +270,14 @@ def _verify_fetch_dir(
                 f"Pinned expected_sha256 mismatch: expected {manifest.expected_sha256}, got {actual_sha}"
             )
 
+    from fungis_bio_break.schema_manifest import DEFAULT_MANIFEST_FILENAME, VARIABLES_MANIFEST_HEADER
+
+    fetch_var_path = fetch_dir / DEFAULT_MANIFEST_FILENAME
+    if fetch_var_path.exists():
+        first_line = fetch_var_path.read_text(encoding="utf-8").splitlines()[:1]
+        if not first_line or first_line[0].strip() != VARIABLES_MANIFEST_HEADER:
+            errors.append(f"Malformed {DEFAULT_MANIFEST_FILENAME} header in {fetch_dir}")
+
     if not manifest.checksum_pinned:
         warnings.append("Recipe did not pin an upstream expected_sha256 prior to first download")
 
@@ -324,6 +342,14 @@ def _verify_pack_dir(
     for cite_rel in manifest.citation_files:
         if not (pack_dir / cite_rel).exists():
             errors.append(f"Missing citation report '{cite_rel}'")
+
+    from fungis_bio_break.schema_manifest import DEFAULT_MANIFEST_FILENAME, VARIABLES_MANIFEST_HEADER
+
+    pack_var_path = pack_dir / DEFAULT_MANIFEST_FILENAME
+    if pack_var_path.exists():
+        first_line = pack_var_path.read_text(encoding="utf-8").splitlines()[:1]
+        if not first_line or first_line[0].strip() != VARIABLES_MANIFEST_HEADER:
+            errors.append(f"Malformed {DEFAULT_MANIFEST_FILENAME} header in {pack_dir}")
 
     comm_safe_result: bool | None = None
     if require_commercial_safe:
