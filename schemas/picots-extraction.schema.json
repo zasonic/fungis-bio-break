@@ -1,0 +1,464 @@
+{
+  "$defs": {
+    "NumericalMeasurement": {
+      "additionalProperties": false,
+      "description": "Deterministic clinical measurement retaining exact source location and denominator.",
+      "properties": {
+        "measurement_id": {
+          "title": "Measurement Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "source_location": {
+          "title": "Source Location",
+          "type": "string"
+        },
+        "metric_name": {
+          "title": "Metric Name",
+          "type": "string"
+        },
+        "original_value": {
+          "title": "Original Value",
+          "type": "number"
+        },
+        "original_unit": {
+          "title": "Original Unit",
+          "type": "string"
+        },
+        "normalized_value": {
+          "title": "Normalized Value",
+          "type": "number"
+        },
+        "normalized_unit": {
+          "title": "Normalized Unit",
+          "type": "string"
+        },
+        "study_arm": {
+          "title": "Study Arm",
+          "type": "string"
+        },
+        "events": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Events"
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Denominator"
+        },
+        "observation_time": {
+          "title": "Observation Time",
+          "type": "string"
+        },
+        "ci_lower": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Lower"
+        },
+        "ci_upper": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ci Upper"
+        },
+        "p_value": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "P Value"
+        },
+        "origin_kind": {
+          "default": "reported",
+          "enum": [
+            "reported",
+            "independently_calculated"
+          ],
+          "title": "Origin Kind",
+          "type": "string"
+        },
+        "extraction_confidence": {
+          "default": 1.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Extraction Confidence",
+          "type": "number"
+        },
+        "verification_status": {
+          "default": "VERIFIED",
+          "enum": [
+            "VERIFIED",
+            "PARTIALLY SUPPORTED",
+            "CONTRADICTED",
+            "INSUFFICIENT EVIDENCE",
+            "REQUIRES HUMAN REVIEW",
+            "OUTDATED",
+            "RETRACTED"
+          ],
+          "title": "Verification Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "measurement_id",
+        "source_id",
+        "source_location",
+        "metric_name",
+        "original_value",
+        "original_unit",
+        "normalized_value",
+        "normalized_unit",
+        "study_arm",
+        "observation_time"
+      ],
+      "title": "NumericalMeasurement",
+      "type": "object"
+    },
+    "TemporalMetadata": {
+      "additionalProperties": false,
+      "description": "Bitemporal envelope guarding against historical leakage (Section 7).",
+      "properties": {
+        "event_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event Date"
+        },
+        "public_date": {
+          "format": "date",
+          "title": "Public Date",
+          "type": "string"
+        },
+        "ingestion_date": {
+          "format": "date-time",
+          "title": "Ingestion Date",
+          "type": "string"
+        },
+        "valid_from": {
+          "format": "date",
+          "title": "Valid From",
+          "type": "string"
+        },
+        "valid_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid To"
+        },
+        "source_version": {
+          "default": "unspecified",
+          "title": "Source Version",
+          "type": "string"
+        },
+        "source_identifier": {
+          "title": "Source Identifier",
+          "type": "string"
+        },
+        "document_identifier": {
+          "title": "Document Identifier",
+          "type": "string"
+        },
+        "prediction_cutoff": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prediction Cutoff"
+        },
+        "modification_history": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Modification History",
+          "type": "array"
+        },
+        "evidence_accessibility": {
+          "default": "public_open",
+          "enum": [
+            "public_open",
+            "public_restricted_license",
+            "credentialed",
+            "internal"
+          ],
+          "title": "Evidence Accessibility",
+          "type": "string"
+        },
+        "memorization_risk": {
+          "default": false,
+          "title": "Memorization Risk",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "public_date",
+        "valid_from",
+        "source_identifier",
+        "document_identifier"
+      ],
+      "title": "TemporalMetadata",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structured clinical trial evidence extraction (Section 11).",
+  "properties": {
+    "extraction_id": {
+      "title": "Extraction Id",
+      "type": "string"
+    },
+    "clinical_trial_id": {
+      "title": "Clinical Trial Id",
+      "type": "string"
+    },
+    "drug_id": {
+      "title": "Drug Id",
+      "type": "string"
+    },
+    "indication": {
+      "title": "Indication",
+      "type": "string"
+    },
+    "population": {
+      "title": "Population",
+      "type": "string"
+    },
+    "intervention": {
+      "title": "Intervention",
+      "type": "string"
+    },
+    "comparator": {
+      "title": "Comparator",
+      "type": "string"
+    },
+    "outcome": {
+      "title": "Outcome",
+      "type": "string"
+    },
+    "time": {
+      "title": "Time",
+      "type": "string"
+    },
+    "setting": {
+      "title": "Setting",
+      "type": "string"
+    },
+    "trial_phase": {
+      "title": "Trial Phase",
+      "type": "string"
+    },
+    "enrollment_count": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Enrollment Count"
+    },
+    "enrollment_type": {
+      "default": "UNKNOWN",
+      "enum": [
+        "ACTUAL",
+        "ESTIMATED",
+        "UNKNOWN"
+      ],
+      "title": "Enrollment Type",
+      "type": "string"
+    },
+    "randomization": {
+      "default": "unspecified",
+      "title": "Randomization",
+      "type": "string"
+    },
+    "blinding": {
+      "default": "unspecified",
+      "title": "Blinding",
+      "type": "string"
+    },
+    "study_design": {
+      "default": "unspecified",
+      "title": "Study Design",
+      "type": "string"
+    },
+    "study_duration": {
+      "default": "unspecified",
+      "title": "Study Duration",
+      "type": "string"
+    },
+    "prespecified_primary_endpoints": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Prespecified Primary Endpoints",
+      "type": "array"
+    },
+    "secondary_endpoints": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Secondary Endpoints",
+      "type": "array"
+    },
+    "exploratory_endpoints": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Exploratory Endpoints",
+      "type": "array"
+    },
+    "analysis_population": {
+      "default": "unspecified",
+      "title": "Analysis Population",
+      "type": "string"
+    },
+    "baseline_characteristics": {
+      "additionalProperties": true,
+      "title": "Baseline Characteristics",
+      "type": "object"
+    },
+    "treatment_discontinuations": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Treatment Discontinuations",
+      "type": "object"
+    },
+    "missing_observations_pct": {
+      "anyOf": [
+        {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Missing Observations Pct"
+    },
+    "measurements": {
+      "items": {
+        "$ref": "#/$defs/NumericalMeasurement"
+      },
+      "title": "Measurements",
+      "type": "array"
+    },
+    "subgroup_findings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Subgroup Findings",
+      "type": "array"
+    },
+    "funding_disclosures": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Funding Disclosures",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "independent_replication": {
+      "default": false,
+      "title": "Independent Replication",
+      "type": "boolean"
+    },
+    "publication_corrections": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Publication Corrections",
+      "type": "array"
+    },
+    "temporal": {
+      "$ref": "#/$defs/TemporalMetadata"
+    }
+  },
+  "required": [
+    "extraction_id",
+    "clinical_trial_id",
+    "drug_id",
+    "indication",
+    "population",
+    "intervention",
+    "comparator",
+    "outcome",
+    "time",
+    "setting",
+    "trial_phase",
+    "temporal"
+  ],
+  "title": "PICOTSExtraction",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/picots-extraction.schema.json"
+}

@@ -37,6 +37,13 @@ class ModelSpec(StrictModel):
     input_format: str
     output_format: str
     limitations: str
+    runtime_tier: Literal["cpu_encoder", "local_quantized_or_gpu", "optional_gated_custom", "bio_foundation"] = (
+        "bio_foundation"
+    )
+    quantization_options: list[str] = Field(default_factory=lambda: ["fp32", "fp16"])
+    context_length: int | None = None
+    min_ram_mib: int | None = None
+    knowledge_cutoff: str | None = None
 
     @model_validator(mode="after")
     def _check_invariants(self) -> ModelSpec:

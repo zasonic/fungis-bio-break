@@ -136,7 +136,7 @@ def test_huggingface_hub_connector_revisions_lfs_and_commercial_gate(make_contex
 
 def test_curated_models_registry_and_commercial_filtering(capsys):
     models = load_models()
-    assert len(models) == 20
+    assert len(models) == 32
     assert get_model("bioclip-2").commercial_safe is True
     assert get_model("fungihelixseek-taxonomy").commercial_safe is False
 

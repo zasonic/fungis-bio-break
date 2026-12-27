@@ -856,11 +856,11 @@ sources:
   - DOI
   access: api
   auth: optional
-  connector: registry-only
+  connector: live
   license: Citations, abstracts, and PMC full text have different reuse rights
   license_verified: true
-  organism_scope: MEDLINE/PubMed citations and PubMed Central resources across fungal, yeast, bacterial, archaeal, and other research
-  notes: Use Europe PMC or NCBI E-utilities directly; PMC presence does not imply unrestricted reuse of every article.
+  organism_scope: MEDLINE/PubMed citations and PubMed Central resources across fungal, yeast, bacterial, archaeal, and pharmaceutical research
+  notes: Live E-utilities adapter supports PMID lookup and bounded clinical/taxonomic queries; PMC presence does not imply unrestricted reuse of every article.
 - id: cazy
   name: CAZy
   homepage: https://www.cazy.org/
@@ -1315,12 +1315,11 @@ sources:
   - ISSN
   access: api
   auth: optional
-  connector: registry-only
+  connector: live
   license: Crossref-generated metadata is open; abstracts and linked full text retain publisher/author rights
   license_verified: true
-  organism_scope: Broad scholarly metadata across mycology, bacteriology, archaeal research, and other disciplines
-  notes: Candidate broad-literature connector. Use mailto polite access and preserve publisher abstract rights; Crossref is
-    not a full-text source.
+  organism_scope: Broad scholarly metadata, retraction/update notices, and funding disclosures across mycology, bacteriology, archaea, and pharmaceutical trials
+  notes: Live Crossref Works adapter checks DOI metadata and update-to retraction/correction notices; preserve publisher abstract rights.
 - id: nomer
   name: Nomer
   homepage: https://github.com/globalbioticinteractions/nomer
@@ -2687,3 +2686,155 @@ sources:
   license_verified: true
   organism_scope: Fungal DNA language model predicting dynamic gene expression and regulatory architecture in budding yeast
   notes: In-silico expression predictions are hypotheses and do not replace experimental RNA-seq or Expression Atlas measurements.
+- id: clinicaltrials-gov
+  name: ClinicalTrials.gov API v2
+  homepage: https://clinicaltrials.gov/
+  documentation: https://clinicaltrials.gov/data-api/api
+  modalities:
+  - clinical-trials
+  - endpoints
+  - evidence
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  identifiers:
+  - NCT ID
+  access: api
+  auth: none
+  connector: live
+  license: Public domain (NLM/NIH U.S. Federal Government registry data; terms of service prohibit patient re-identification)
+  license_verified: true
+  organism_scope: Global interventional and observational clinical trial protocols, arms, endpoints, and results covering antifungal, antibacterial, natural-product, biologic, and live biotherapeutic programs
+  notes: Bitemporal workflows must compare studyFirstPostDate, resultsFirstPostDate, and lastUpdatePostDate against prediction_cutoff to prevent forward leakage.
+- id: openfda
+  name: openFDA (Drugs@FDA, SPL Labels, and Enforcement)
+  homepage: https://open.fda.gov/
+  documentation: https://open.fda.gov/apis/drug/
+  modalities:
+  - regulatory
+  - approvals
+  - safety
+  - manufacturing
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  identifiers:
+  - NDA/ANDA/BLA number
+  - SPL Set ID
+  - Recall number
+  - UNII
+  access: api
+  auth: optional
+  connector: lookup
+  license: Public domain (CC0 1.0 / U.S. FDA open government data)
+  license_verified: true
+  organism_scope: FDA CDER Drugs@FDA approvals, CDER/CBER Structured Product Labels, and CMC manufacturing recall/enforcement records
+  notes: CBER-regulated Live Biotherapeutic Products (for example Vowst / SER-109) appear in SPL label endpoints rather than CDER Drugs@FDA tables.
+- id: dailymed
+  name: NLM DailyMed SPL v2
+  homepage: https://dailymed.nlm.nih.gov/dailymed/
+  documentation: https://dailymed.nlm.nih.gov/dailymed/webservices-help/v2/spls_api.cfm
+  modalities:
+  - regulatory
+  - labeling
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  identifiers:
+  - SPL Set ID
+  - NDC
+  access: api
+  auth: none
+  connector: lookup
+  license: Public domain (NLM U.S. Federal Government SPL distribution)
+  license_verified: true
+  organism_scope: Versioned FDA Structured Product Labeling (SPL) packages across CDER small molecules, yeast/bacterial biologics, and CBER live biotherapeutics
+  notes: Retains version numbers and published dates for point-in-time label reconstruction.
+- id: rxnorm
+  name: NLM RxNorm (RxNav REST API)
+  homepage: https://www.nlm.nih.gov/research/umls/rxnorm/
+  documentation: https://lhncbc.nlm.nih.gov/RxNav/APIs/RxNormAPIs.html
+  modalities:
+  - terminology
+  - identifiers
+  - chemistry
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  identifiers:
+  - RxCUI
+  - UNII
+  - ATC
+  access: api
+  auth: none
+  connector: lookup
+  license: Public RxNav REST service provides NLM-authored RxNorm normalized names and RxCUIs royalty-free; Sab-specific UMLS rights vary
+  license_verified: true
+  organism_scope: Normalized clinical drug identities (ingredient, salt, dose form, and brand) for deterministic entity resolution
+  notes: Deterministic RxCUI matching precedes approximate lexical matching; keep distinct salts and routes separate.
+- id: aact
+  name: Aggregate Analysis of ClinicalTrials.gov (AACT)
+  homepage: https://aact.ctti-clinicaltrials.org/
+  documentation: https://aact.ctti-clinicaltrials.org/schema
+  modalities:
+  - clinical-trials
+  - relational-snapshots
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  identifiers:
+  - NCT ID
+  access: download
+  auth: optional
+  connector: download-only
+  license: Public domain / open CTTI analytical snapshots of ClinicalTrials.gov
+  license_verified: true
+  organism_scope: Monthly historical relational snapshots of ClinicalTrials.gov supporting large-scale bitemporal cohort reconstruction
+  notes: Pair dated monthly pipe-delimited snapshots with ClinicalTrials.gov v2 live deltas for Milestone 3-4 historical backtesting.
+- id: fda-orange-book
+  name: FDA Orange Book (Approved Drug Products with Therapeutic Equivalence Evaluations)
+  homepage: https://www.fda.gov/drugs/drug-approvals-and-databases/approved-drug-products-therapeutic-equivalence-evaluations-orange-book
+  documentation: https://www.fda.gov/drugs/fda-drug-info-rounds/fda-drug-info-rounds-transcript-orange-book
+  modalities:
+  - regulatory
+  - patents
+  - exclusivity
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  identifiers:
+  - NDA/ANDA number
+  - Product number
+  access: download
+  auth: none
+  connector: download-only
+  license: Public domain (U.S. FDA open regulatory dataset)
+  license_verified: true
+  organism_scope: CDER therapeutic equivalence, patent expiration, and exclusivity tables for small-molecule fungal and bacterial pharmaceuticals
+  notes: Does not cover CBER/CDER biologics (inspect FDA Purple Book for recombinant biologics and LBPs).
+- id: fda-crl-archive
+  name: FDA Complete Response Letters (CRL) Open Archive
+  homepage: https://open.fda.gov/apis/other/
+  documentation: https://www.fda.gov/drugs/nda-and-bla-approvals
+  modalities:
+  - regulatory
+  - failure-analysis
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  identifiers:
+  - NDA/BLA number
+  access: mixed
+  auth: none
+  connector: registry-only
+  license: Public domain (U.S. FDA disclosed regulatory correspondence)
+  license_verified: true
+  organism_scope: Publicly released FDA Complete Response Letters documenting clinical efficacy, safety, statistical, and Module 3 CMC deficiencies
+  notes: Coverage is restricted to publicly disclosed CRLs; absence of a public CRL never implies absence of regulatory deficiencies (classify undisclosed gaps as U02/U04).

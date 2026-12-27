@@ -99,6 +99,60 @@
     "limitations": {
       "title": "Limitations",
       "type": "string"
+    },
+    "runtime_tier": {
+      "default": "bio_foundation",
+      "enum": [
+        "cpu_encoder",
+        "local_quantized_or_gpu",
+        "optional_gated_custom",
+        "bio_foundation"
+      ],
+      "title": "Runtime Tier",
+      "type": "string"
+    },
+    "quantization_options": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quantization Options",
+      "type": "array"
+    },
+    "context_length": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Context Length"
+    },
+    "min_ram_mib": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Min Ram Mib"
+    },
+    "knowledge_cutoff": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Knowledge Cutoff"
     }
   },
   "required": [

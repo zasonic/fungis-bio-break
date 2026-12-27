@@ -10,13 +10,13 @@ description: >-
 
 # Fungi's Bio Break (`fbb`)
 
-Use `fbb` to route across **114 reviewed biological resources**, execute bounded queries across **19 zero-auth connectors**, pin **20 Hugging Face biological foundation models**, build explicit **SSSOM taxonomy crosswalks**, export **FAIR data packages**, and cryptographically verify every captured byte.
+Use `fbb` to route across **121 reviewed biological and pharmaceutical resources**, execute bounded queries across **25 zero-auth connectors**, pin **32 Hugging Face biological and medical foundation models**, build explicit **SSSOM taxonomy crosswalks**, run the **22-step bitemporal fungal & bacterial pharmaceutical research intelligence workflow**, export **FAIR data packages**, and cryptographically verify every captured byte.
 
 ## Core Scientific & Provenance Invariants
 
 1. **Never merge cross-source taxonomies silently:** GBIF usage keys, NCBI TaxIDs, ChecklistBank usage IDs, and Global Names Verifier candidates represent source assertions, not universal consensus. Build an SSSOM table (`fbb crosswalk build <run_dir>`) and review `crosswalk-conflicts.json` before joining across checklists.
 2. **Never infer organism origin from chemical or model lookups:** `pubchem`, `chembl` (molecules/bioactivity), `chebi`, and `huggingface-hub` always emit `taxa=[]`. Require an explicit producer-organism assertion (e.g., NPAtlas, MIBiG, or curated primary literature) before claiming biosynthesis.
-3. **Never treat literature hits or model predictions as ground truth:** `europe-pmc` and `openalex` hits (`taxa=[]`) are bibliographic matches; `alphafold-db` and Hugging Face checkpoints require confidence and domain-applicability inspection.
+3. **Never treat literature hits, pending trials, or LLM confidence as ground truth:** `europe-pmc`, `pubmed`, `crossref`, and `openalex` hits (`taxa=[]`) are bibliographic matches; missing or pending trials classify as `U01`/`U02` (never `F01–F12` failures); LLM self-reported confidence never enters 7-dimension Bayesian posteriors.
 4. **Respect domain boundaries:** Yeasts remain fungi (`--gbif-kingdom Fungi` + `--organism yeast`). Archaea are never relabelled as bacteria (`--gbif-kingdom Archaea` or `--gbif-kingdom Bacteria`; `--gbif-kingdom` scopes GBIF only, while BacDive preserves native `Bacteria` vs `Archaea` domain labels).
 5. **Enforce rights before commercial use:** Pass `--commercial-safe` to exclude unverified or `CC-BY-NC` sources, recipes, and models, and to restrict GBIF occurrences and iNaturalist observations/photos to `CC0` / `CC-BY` / `CC-BY-SA`.
 
@@ -29,14 +29,13 @@ fbb sources validate
 fbb sources list --organism fungi --connector live
 fbb sources list --organism bacteria --commercial-safe
 fbb pack list
-fbb models list --pack mycorrhizal-ecology
 fbb models list --commercial-safe
 ```
 
 ### 2. Run a Fault-Isolated Domain Pack + Offline Cryptographic Audit
 
 ```bash
-# Available packs: mycorrhizal-ecology, clinical-famr, natural-products, yeast-systems, prokaryote-strains
+# Available packs: mycorrhizal-ecology, clinical-famr, natural-products, yeast-systems, prokaryote-strains, fungal-pharma, bacterial-pharma
 fbb pack run mycorrhizal-ecology "Pleurotus ostreatus" --limit 5 --output-root runs
 fbb verify runs/pack-mycorrhizal-ecology-<timestamp>
 
@@ -45,43 +44,35 @@ fbb pack run prokaryote-strains "Escherichia coli" --limit 5 --commercial-safe -
 fbb verify runs/pack-prokaryote-strains-<timestamp> --commercial-safe
 ```
 
-### 3. Targeted Name Resolution, Collection, & Chemical/Identifier Lookups
+### 3. Fungal & Bacterial Pharmaceutical Research Intelligence (`v0.6.0`)
 
 ```bash
-# Multi-checklist resolution + SSSOM crosswalk
+fbb pharma hardware
+fbb pharma roles
+fbb pharma resolve "Vowst"
+fbb pharma investigate "SER-109" --cutoff 2026-12-27 --dashboard runs/pharma/dashboard.html
+fbb pharma benchmark --limit 4 --dashboard runs/pharma-benchmark/dashboard.html
+```
+
+### 4. Targeted Name Resolution, Collection, & Chemical/Clinical Lookups
+
+```bash
 fbb resolve "Candida auris" --sources gbif,ncbi-taxonomy,checklistbank,global-names-verifier --limit 5
 fbb crosswalk build runs/<run_id>
-fbb crosswalk validate runs/<run_id>/crosswalk.sssom.tsv
-
-# Chemical, bioactivity, media, strain, and structure lookups
 fbb compound "BSYNRYMUTXBXSQ-UHFFFAOYSA-N" --namespace inchikey
 fbb lookup chembl "fluconazole" --limit 5
-fbb lookup chembl "target:CHEMBL5463"
-fbb lookup chebi "CHEBI:27732"
-fbb lookup straininfo "ATCC 29066"
-fbb lookup mediadive "1"
-fbb alphafold "P10613"
+fbb lookup clinicaltrials-gov "NCT03183128"
+fbb lookup openfda "ibrexafungerp"
+fbb lookup dailymed "VOWST"
+fbb lookup rxnorm "rezafungin"
 ```
 
-### 4. Inspect Revision-Pinned Hugging Face Biological Foundation Models (Zero Weights Downloaded)
+### 5. Inspect Revision-Pinned Hugging Face Foundation & Medical Models (Zero Weights Downloaded)
 
 ```bash
-# Pin exact 40-char commit SHA, LFS SHA-256 weight digests, license, and custom-code flags
-fbb models show fungihelixseek-taxonomy
+fbb models show deberta-clinicaltrials-nli
 fbb models inspect bioclip-2 --output-root runs
-fbb models inspect bacformer --commercial-safe --output-root runs
-```
-
-### 5. Versioned Dataset Downloads, FAIR Exports, and Citations
-
-```bash
-fbb fetch list
-fbb fetch run madin-traits-v1 --commercial-safe --output-dir data/raw
-fbb verify data/raw/madin-traits-v1/v1.0.0 --commercial-safe
-
-fbb export frictionless runs/<run_id>
-fbb export rocrate runs/<run_id>
-fbb cite runs/<run_id> --format markdown
+fbb models inspect clinseek-35b-a3b --commercial-safe --output-root runs
 ```
 
 ### 6. Model Context Protocol (MCP) Server

@@ -1,0 +1,118 @@
+{
+  "additionalProperties": false,
+  "description": "Multidimensional pharmaceutical outcome classification (Section 13).",
+  "properties": {
+    "classification_id": {
+      "title": "Classification Id",
+      "type": "string"
+    },
+    "drug_id": {
+      "title": "Drug Id",
+      "type": "string"
+    },
+    "indication": {
+      "title": "Indication",
+      "type": "string"
+    },
+    "clinical_trial_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Clinical Trial Id"
+    },
+    "codes": {
+      "items": {
+        "enum": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "F01",
+          "F02",
+          "F03",
+          "F04",
+          "F05",
+          "F06",
+          "F07",
+          "F08",
+          "F09",
+          "F10",
+          "F11",
+          "F12",
+          "U01",
+          "U02",
+          "U03",
+          "U04",
+          "U05"
+        ],
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Codes",
+      "type": "array"
+    },
+    "failure_scope": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "MOLECULE",
+        "STRAIN_CONSORTIUM",
+        "INDICATION",
+        "DOSE_EVALUATION",
+        "CLINICAL_ENDPOINT",
+        "TRIAL_DESIGN",
+        "COMMERCIAL_DECISION",
+        "CMC_MANUFACTURING",
+        "REGULATORY_SUBMISSION",
+        "UNRESOLVED_INVESTIGATION"
+      ],
+      "title": "Failure Scope",
+      "type": "string"
+    },
+    "evidence_status": {
+      "enum": [
+        "documented",
+        "pending",
+        "missing_public_data",
+        "conflicting"
+      ],
+      "title": "Evidence Status",
+      "type": "string"
+    },
+    "rationale": {
+      "title": "Rationale",
+      "type": "string"
+    },
+    "supporting_source_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Supporting Source Ids",
+      "type": "array"
+    },
+    "as_of_date": {
+      "format": "date",
+      "title": "As Of Date",
+      "type": "string"
+    }
+  },
+  "required": [
+    "classification_id",
+    "drug_id",
+    "indication",
+    "codes",
+    "evidence_status",
+    "rationale",
+    "as_of_date"
+  ],
+  "title": "OutcomeClassification",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/outcome-classification.schema.json"
+}
