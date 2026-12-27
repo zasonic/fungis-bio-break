@@ -1,0 +1,90 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "release_doi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Release Doi"
+    },
+    "download_url": {
+      "title": "Download Url",
+      "type": "string"
+    },
+    "filename": {
+      "title": "Filename",
+      "type": "string"
+    },
+    "media_type": {
+      "default": "application/octet-stream",
+      "title": "Media Type",
+      "type": "string"
+    },
+    "expected_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Sha256"
+    },
+    "max_bytes": {
+      "exclusiveMinimum": 0,
+      "title": "Max Bytes",
+      "type": "integer"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "license_verified": {
+      "default": false,
+      "title": "License Verified",
+      "type": "boolean"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "source_id",
+    "title",
+    "version",
+    "download_url",
+    "filename",
+    "max_bytes",
+    "license"
+  ],
+  "title": "DownloadRecipe",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/download-recipe.schema.json"
+}

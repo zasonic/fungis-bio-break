@@ -74,15 +74,18 @@ def test_straininfo_collect_and_lookup_keep_si_id_and_si_dp_distinct(make_contex
                 json=[
                     {
                         "strain": {
-                            "id": 39341,
+                            "siID": 39341,
                             "doi": "10.60712/SI-ID39341.1",
+                            "bdID": 139392,
+                            "status": "published online",
                             "typeStrain": True,
-                            "taxon": {"name": "Escherichia coli", "ncbi": 562},
+                            "taxon": {"name": "Escherichia coli", "ncbi": 562, "lpsn": 776057},
                             "relation": {
+                                "designation": ["NCTC 10537"],
                                 "deposit": [
-                                    {"id": 106369, "designation": "ATCC 29066"},
-                                    {"id": 158618, "designation": "DSM 3996"},
-                                ]
+                                    {"siDP": 106369, "designation": "ATCC 29066"},
+                                    {"siDP": 158618, "designation": "DSM 3996"},
+                                ],
                             },
                         }
                     }
