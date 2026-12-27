@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fungis-bio-break"
-version = "0.3.0"
+version = "0.4.0"
 description = "Provenance-first fungal, yeast, and bacterial data aggregation CLI and source atlas"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -46,6 +46,7 @@ packages = ["src/fungis_bio_break"]
 [tool.hatch.build.targets.wheel.force-include]
 "registry/sources.yaml" = "fungis_bio_break/data/sources.yaml"
 "registry/recipes.yaml" = "fungis_bio_break/data/recipes.yaml"
+"registry/packs.yaml" = "fungis_bio_break/data/packs.yaml"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

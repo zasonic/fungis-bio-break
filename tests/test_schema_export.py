@@ -3,7 +3,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from fungis_bio_break.models import AssertionRecord, Provenance
+from fungis_bio_break.models import AssertionRecord, Provenance, utc_now
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,14 +30,15 @@ def test_exported_record_schema_validates_a_real_model_instance():
 
 def test_all_exported_schemas_are_draft_2020_12_valid():
     paths = sorted((ROOT / "schemas").glob("*.schema.json"))
-    assert len(paths) == 7
+    assert len(paths) == 9
     for path in paths:
         Draft202012Validator.check_schema(json.loads(path.read_text()))
 
 
-def test_v03_exported_schemas_validate_real_instances():
+def test_v03_and_v04_exported_schemas_validate_real_instances():
     from fungis_bio_break.crosswalk import CrosswalkReport
     from fungis_bio_break.fetch import FetchManifest, load_recipes
+    from fungis_bio_break.packs import PackRunManifest, load_packs
 
     recipe = next(iter(load_recipes().values()))
     recipe_schema = json.loads((ROOT / "schemas/download-recipe.schema.json").read_text())
@@ -75,3 +76,40 @@ def test_v03_exported_schemas_validate_real_instances():
     cw_schema = json.loads((ROOT / "schemas/crosswalk-report.schema.json").read_text())
     Draft202012Validator(cw_schema).validate(report.model_dump(mode="json"))
 
+    pack = next(iter(load_packs().values()))
+    pack_schema = json.loads((ROOT / "schemas/domain-pack.schema.json").read_text())
+    Draft202012Validator(pack_schema).validate(pack.model_dump(mode="json"))
+
+    now = utc_now()
+    pack_manifest = PackRunManifest(
+        pack_run_id="pack-mycorrhizal-ecology-1",
+        pack_id=pack.id,
+        pack_title=pack.title,
+        pack_version=pack.version,
+        taxon_name="Pleurotus ostreatus",
+        gbif_kingdom=pack.default_gbif_kingdom,
+        limit=2,
+        started_at=now,
+        completed_at=now,
+        resolve_run_id="res-1",
+        resolve_run_dir="resolve/res-1",
+        resolve_record_count=0,
+        resolve_statuses=[],
+        collect_run_id="col-1",
+        collect_run_dir="collect/col-1",
+        collect_record_count=0,
+        collect_statuses=[],
+        crosswalk_sssom_path="resolve/res-1/crosswalk.sssom.tsv",
+        crosswalk_conflicts_path="resolve/res-1/crosswalk-conflicts.json",
+        crosswalk_mapping_count=0,
+        crosswalk_conflict_count=0,
+        citation_files=[],
+        degraded_sources=[],
+        lookup_sources=pack.lookup_sources,
+        recommended_recipes=[],
+        reference_sources=[],
+        rights_notes=pack.rights_notes,
+        limitations=pack.limitations,
+    )
+    pack_run_schema = json.loads((ROOT / "schemas/pack-run-manifest.schema.json").read_text())
+    Draft202012Validator(pack_run_schema).validate(pack_manifest.model_dump(mode="json"))

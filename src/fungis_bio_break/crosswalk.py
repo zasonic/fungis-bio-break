@@ -33,6 +33,7 @@ ReviewStatus = Literal["unreviewed_candidate", "approved", "rejected", "needs_re
 CURIE_MAP: dict[str, str] = {
     "gbif": "https://www.gbif.org/species/",
     "ncbitaxon": "https://www.ncbi.nlm.nih.gov/Taxonomy/Browser/wwwtax.cgi?id=",
+    "clb": "https://www.checklistbank.org/dataset/",
     "bacdive": "https://bacdive.dsmz.de/strain/",
     "straininfo": "https://straininfo.dsmz.de/strain/",
     "uniprot": "https://www.uniprot.org/taxonomy/",
@@ -103,6 +104,8 @@ def _taxon_curie(record: AssertionRecord, taxon: TaxonAssertion) -> str:
         return f"ncbitaxon:{taxon.ncbi_taxon_id}"
     if taxon.ncbi_taxon_id is not None and record.source in {"uniprot", "alphafold-db", "straininfo"}:
         return f"ncbitaxon:{taxon.ncbi_taxon_id}"
+    if record.source == "checklistbank" and taxon.source_taxon_id:
+        return f"clb:{taxon.source_taxon_id}"
     if record.source == "global-names-verifier":
         return f"gnverifier:{record.source_record_id}"
     if taxon.source_taxon_id:

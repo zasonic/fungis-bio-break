@@ -1,5 +1,5 @@
 registry_version: 2
-reviewed_at: '2026-12-26'
+reviewed_at: '2026-12-27'
 review_policy: Official endpoints preferred; license_verified is true only when upstream terms were inspected.
 sources:
 - id: mycobank
@@ -138,11 +138,12 @@ sources:
   - release DOI
   access: mixed
   auth: varies
-  connector: registry-only
+  connector: live
   license: Platform and hosted checklist rights differ; inspect each dataset
   license_verified: true
   organism_scope: Checklist hosting, comparison, and release infrastructure across fungal, prokaryotic, and other organism sources
-  notes: Preferred route for serious checklist ingestion/comparison rather than implementing a new checklist diff engine.
+  notes: Supports exact scientific-name resolution (default dataset `3LR`, Catalogue of Life latest release) and `<datasetKey>:<taxonId>`
+    lookup while preserving dataset-specific usage keys.
 - id: open-tree-taxonomy
   name: Open Tree Taxonomy
   homepage: https://tree.opentreeoflife.org/about/taxonomy-version
@@ -469,11 +470,12 @@ sources:
   - DOI
   access: mixed
   auth: none
-  connector: registry-only
+  connector: live
   license: Check GloBI and each contributing dataset license
   license_verified: false
   organism_scope: Species interaction statements involving fungi, yeasts, bacteria, archaea, and their partners
-  notes: Strong architectural precedent for versioned sources, raw locators, statement provenance, and disputed/refuted assertions.
+  notes: Queries `interaction?type=json.v2&includeObservations=true` to preserve primary study citations, interaction predicates,
+    and partner taxa without asserting symmetric consensus interactions.
 - id: inaturalist
   name: iNaturalist
   homepage: https://www.inaturalist.org/
@@ -491,11 +493,12 @@ sources:
   - photo ID
   access: api
   auth: varies
-  connector: registry-only
+  connector: live
   license: Observation and media licenses are record-specific; verify each item
   license_verified: true
   organism_scope: Fungal observations, community identifications, and licensed photographs
-  notes: Observation quality and media rights vary independently. Research grade is not equivalent to expert specimen determination.
+  notes: Observation quality and media rights vary independently (`null` license_code means all rights reserved). Research
+    grade is not equivalent to expert specimen determination.
 - id: mushroom-observer
   name: Mushroom Observer
   homepage: https://mushroomobserver.org/
@@ -757,8 +760,9 @@ sources:
   license: Review PubChem data-use notices and depositor-specific content
   license_verified: false
   organism_scope: Chemical and bioassay records with source or target assertions spanning fungi, yeasts, bacteria, archaea, and other taxa
-  notes: The implemented lookup accepts compound names/synonyms, not CID or InChIKey namespaces, and deliberately does
-    not infer organism origin. Organism links require an explicit upstream annotation.
+  notes: The implemented lookup accepts compound names/synonyms, CIDs (`cid:<CID>` or `--namespace cid`), and 27-character
+    InChIKeys (`inchikey:<KEY>` or `--namespace inchikey`), and deliberately does not infer organism origin. Organism links
+    require an explicit upstream annotation.
 - id: chembl
   name: ChEMBL
   homepage: https://www.ebi.ac.uk/chembl/
@@ -779,16 +783,16 @@ sources:
   - activity ID
   access: mixed
   auth: none
-  connector: registry-only
+  connector: lookup
   license: CC BY-SA 3.0; review calculated-property cautions and release attribution
   license_verified: true
   organism_scope: Curated bioactivity data including antifungal and antibacterial agents and targets across multiple organism groups
-  notes: Assay type, target confidence, organism, units, and pChEMBL rules must be retained; activity alone does not establish
-    mechanism.
+  notes: Lookup supports ChEMBL molecule IDs, `target:<ID>`, `activity:<ID>`, InChIKeys, and free-text molecule search. Assay
+    type, target confidence, organism, units, and pChEMBL rules must be retained; activity alone does not establish mechanism.
 - id: chebi
   name: ChEBI
   homepage: https://www.ebi.ac.uk/chebi/
-  documentation: https://www.ebi.ac.uk/chebi/backend/api/
+  documentation: https://www.ebi.ac.uk/chebi/backend/api/docs/
   modalities:
   - chemistry
   - compounds
@@ -803,11 +807,12 @@ sources:
   - InChIKey
   access: mixed
   auth: none
-  connector: registry-only
-  license: Verify current ChEBI license and release attribution
-  license_verified: false
+  connector: lookup
+  license: CC BY 4.0; verify release attribution on redistributed subsets
+  license_verified: true
   organism_scope: Chemical entities and roles used in fungal, yeast, bacterial, archaeal, and other biological annotations
-  notes: Chemical roles and ontology relations are not equivalent to an organism-production assertion.
+  notes: Uses the ChEBI 2.0 public REST API (`compound/<id>/` and `es_search/`). Chemical roles and ontology relations are
+    not equivalent to an organism-production assertion.
 - id: europe-pmc
   name: Europe PMC
   homepage: https://europepmc.org/

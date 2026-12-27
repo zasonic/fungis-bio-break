@@ -13,6 +13,7 @@ from fungis_bio_break.crosswalk import build_crosswalk, validate_sssom_tsv
 from fungis_bio_break.export import export_duckdb, export_frictionless, export_rocrate, export_tabular
 from fungis_bio_break.fetch import fetch_recipe, get_recipe, load_recipes
 from fungis_bio_break.mcp_server import serve_stdio
+from fungis_bio_break.packs import get_pack, load_packs, run_pack
 from fungis_bio_break.registry import get_source, load_sources
 from fungis_bio_break.runner import execute
 
@@ -49,6 +50,19 @@ def _print_recipes(recipes: list, as_json: bool) -> None:
         print(f"{recipe.id:<28} {recipe.source_id:<24} {verified:<9} {recipe.version:<14} {recipe.title}")
 
 
+def _print_packs(packs: list, as_json: bool) -> None:
+    if as_json:
+        print(json.dumps([p.model_dump(mode="json") for p in packs], indent=2))
+        return
+    if not packs:
+        print("No domain packs match the filter.")
+        return
+    print(f"{'ID':<24} {'ORGANISMS':<28} {'KINGDOM':<10} TITLE")
+    for pack in packs:
+        orgs = ",".join(pack.organism_groups)
+        print(f"{pack.id:<24} {orgs:<28} {pack.default_gbif_kingdom:<10} {pack.title}")
+
+
 def _print_run(run_dir: Path, manifest) -> None:
     print(f"Run: {manifest.run_id}")
     for status in manifest.statuses:
@@ -56,6 +70,26 @@ def _print_run(run_dir: Path, manifest) -> None:
         print(f"  {status.source}: {status.status} ({status.record_count} records){detail}")
     print(f"Records: {manifest.record_count}")
     print(f"Output: {run_dir}")
+
+
+def _print_pack_run(pack_dir: Path, manifest) -> None:
+    print(f"Pack Run: {manifest.pack_run_id} ({manifest.pack_title})")
+    print(f"Taxon: {manifest.taxon_name} (GBIF kingdom: {manifest.gbif_kingdom})")
+    print(f"Resolve ({manifest.resolve_record_count} records):")
+    for status in manifest.resolve_statuses:
+        detail = f" — {status.message}" if status.message else ""
+        print(f"  {status.source}: {status.status} ({status.record_count} records){detail}")
+    print(f"Collect ({manifest.collect_record_count} records):")
+    for status in manifest.collect_statuses:
+        detail = f" — {status.message}" if status.message else ""
+        print(f"  {status.source}: {status.status} ({status.record_count} records){detail}")
+    print(
+        f"Crosswalk: {manifest.crosswalk_mapping_count} candidate mappings, "
+        f"{manifest.crosswalk_conflict_count} conflicts flagged"
+    )
+    if manifest.degraded_sources:
+        print(f"Degraded sources (isolated): {', '.join(manifest.degraded_sources)}")
+    print(f"Output: {pack_dir}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -107,7 +141,16 @@ def build_parser() -> argparse.ArgumentParser:
     collect.add_argument("--output-root", type=Path, default=Path("runs"))
 
     compound = sub.add_parser("compound", help="look up PubChem compound properties; no organism origin inferred")
-    compound.add_argument("identifier", help="compound name or synonym (CID/InChIKey namespaces are not supported)")
+    compound.add_argument(
+        "identifier",
+        help="compound name/synonym, CID (cid:<CID>), or 27-character InChIKey (inchikey:<KEY>)",
+    )
+    compound.add_argument(
+        "--namespace",
+        choices=["auto", "name", "cid", "inchikey"],
+        default="auto",
+        help="PubChem identifier namespace (default: auto-detect prefix or 27-char InChIKey, else name)",
+    )
     compound.add_argument("--limit", type=int, default=10)
     compound.add_argument("--output-root", type=Path, default=Path("runs"))
 
@@ -120,7 +163,7 @@ def build_parser() -> argparse.ArgumentParser:
         "lookup",
         help=(
             "look up an identifier on a lookup-capable source "
-            "(mediadive, straininfo, interpro, openalex, pubchem, alphafold-db)"
+            "(mediadive, straininfo, interpro, openalex, pubchem, chembl, chebi, checklistbank, alphafold-db)"
         ),
     )
     lookup.add_argument("source_id")
@@ -169,6 +212,30 @@ def build_parser() -> argparse.ArgumentParser:
     cite.add_argument("--output", type=Path, default=None)
     cite.add_argument("--stdout", action="store_true", help="print citation report to stdout without writing a file")
 
+    pack = sub.add_parser("pack", help="Wave 5: run declarative, fault-isolated multi-source domain packs")
+    pack_sub = pack.add_subparsers(dest="pack_command", required=True)
+    pack_list = pack_sub.add_parser("list", help="list configured domain packs")
+    pack_list.add_argument("--organism", help="filter by organism group, e.g. fungi, yeast, bacteria, or archaea")
+    pack_list.add_argument("--json", action="store_true")
+    pack_show = pack_sub.add_parser("show", help="show one domain pack definition")
+    pack_show.add_argument("pack_id")
+    pack_exec = pack_sub.add_parser("run", help="execute a domain pack (resolve + collect + SSSOM crosswalk + cite)")
+    pack_exec.add_argument("pack_id")
+    pack_exec.add_argument("name", help="scientific name to resolve and collect across the pack")
+    pack_exec.add_argument("--limit", type=int, default=10)
+    pack_exec.add_argument(
+        "--gbif-kingdom",
+        choices=["Fungi", "Bacteria", "Archaea"],
+        default=None,
+        help="override pack default GBIF kingdom (scopes GBIF only)",
+    )
+    pack_exec.add_argument("--output-root", type=Path, default=Path("runs"))
+    pack_exec.add_argument(
+        "--strict",
+        action="store_true",
+        help="exit with code 2 if any optional upstream source errors (default isolates partial outages)",
+    )
+
     sub.add_parser("mcp", help="run Model Context Protocol (MCP) JSON-RPC 2.0 server over stdio")
     return parser
 
@@ -199,7 +266,11 @@ def run(argv: list[str] | None = None) -> int:
             print(f"Registry/connector mismatch: missing={sorted(missing)}, undeclared={sorted(undeclared)}")
             return 1
         recipes = load_recipes()
-        print(f"OK: {len(sources)} sources; {len(CONNECTORS)} executable connectors; {len(recipes)} download recipes")
+        packs = load_packs()
+        print(
+            f"OK: {len(sources)} sources; {len(CONNECTORS)} executable connectors; "
+            f"{len(recipes)} download recipes; {len(packs)} domain packs"
+        )
         return 0
 
     if args.command == "fetch":
@@ -262,25 +333,55 @@ def run(argv: list[str] | None = None) -> int:
         print(f"Citations written: {dest}")
         return 0
 
+    if args.command == "pack":
+        if args.pack_command == "list":
+            selected_packs = [
+                p
+                for p in load_packs().values()
+                if (not args.organism or args.organism in p.organism_groups)
+            ]
+            _print_packs(selected_packs, args.json)
+            return 0
+        if args.pack_command == "show":
+            print(get_pack(args.pack_id).model_dump_json(indent=2))
+            return 0
+        pack_dir, pack_manifest = run_pack(
+            args.pack_id,
+            args.name,
+            limit=args.limit,
+            output_root=args.output_root,
+            gbif_kingdom=args.gbif_kingdom,
+        )
+        _print_pack_run(pack_dir, pack_manifest)
+        all_statuses = [*pack_manifest.resolve_statuses, *pack_manifest.collect_statuses]
+        if args.strict and pack_manifest.degraded_sources:
+            return 2
+        if all_statuses and all(st.status == "error" for st in all_statuses):
+            return 2
+        return 0
+
     if args.command == "mcp":
         return serve_stdio()
 
     operation = {"collect": "collect_taxon", "resolve": "resolve"}.get(args.command, "lookup")
+    options: dict[str, str] = {}
     if args.command == "compound":
         sources, identifier = ["pubchem"], args.identifier
+        options = {"compound_namespace": args.namespace}
     elif args.command == "alphafold":
         sources, identifier = ["alphafold-db"], args.accession
     elif args.command == "lookup":
         sources, identifier = [args.source_id], args.identifier
     else:
         sources, identifier = _split_sources(args.sources), args.name
+        options = {"gbif_kingdom": args.gbif_kingdom}
     run_dir, manifest = execute(
         operation,
         sources,
         identifier,
         limit=args.limit,
         output_root=args.output_root,
-        options={"gbif_kingdom": args.gbif_kingdom} if args.command in {"resolve", "collect"} else {},
+        options=options,
     )
     _print_run(run_dir, manifest)
     if any(status.status == "error" for status in manifest.statuses):

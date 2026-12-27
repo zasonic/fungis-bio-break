@@ -19,17 +19,23 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install .
-      - name: Validate registry, connectors, and recipes
+      - name: Validate registry, connectors, recipes, and domain packs
         run: fbb sources validate
-      - name: Resolve a fungal name + Wave 3 crosswalk + Wave 4 exports & citations
+      - name: Resolve a fungal name across 4 checklists + Wave 3 crosswalk + Wave 4 exports
         run: |
-          fbb resolve "Pleurotus ostreatus" --sources gbif,ncbi-taxonomy,global-names-verifier --limit 2 --output-root smoke-runs/resolve
+          fbb resolve "Pleurotus ostreatus" --sources gbif,ncbi-taxonomy,checklistbank,global-names-verifier --limit 2 --output-root smoke-runs/resolve
           RUN_DIR=$(ls -1d smoke-runs/resolve/* | head -n 1)
           fbb crosswalk build "$RUN_DIR"
           fbb crosswalk validate "$RUN_DIR/crosswalk.sssom.tsv"
           fbb export frictionless "$RUN_DIR"
           fbb export rocrate "$RUN_DIR"
           fbb cite "$RUN_DIR" --format markdown
+          CLB_ID=$(python -c 'import glob, json; recs=[json.loads(line) for p in glob.glob("smoke-runs/resolve/*/records.jsonl") for line in open(p) if "\"checklistbank\"" in line]; print(recs[0]["source_record_id"])')
+          fbb lookup checklistbank "$CLB_ID" --output-root smoke-runs/lookups
+      - name: Collect ecological interactions and citizen-science occurrences (GloBI, iNaturalist)
+        run: >-
+          fbb collect "Pleurotus ostreatus" --sources globi,inaturalist
+          --limit 2 --output-root smoke-runs/ecology
       - name: Collect bacterial strain and occurrence records (BacDive, StrainInfo, GBIF)
         run: >-
           fbb collect "Escherichia coli" --sources bacdive,straininfo,gbif
@@ -38,11 +44,20 @@ jobs:
         run: >-
           fbb collect "Saccharomyces cerevisiae" --sources gbif,uniprot,interpro,openalex
           --limit 1 --output-root smoke-runs/yeast
-      - name: Exercise identifier lookups (MediaDive, InterPro, StrainInfo)
+      - name: Exercise identifier & chemical lookups (PubChem InChIKey, ChEMBL, ChEBI, MediaDive, InterPro, StrainInfo)
         run: |
+          fbb compound "BSYNRYMUTXBXSQ-UHFFFAOYSA-N" --namespace inchikey --output-root smoke-runs/lookups
+          fbb lookup chembl "CHEMBL25" --output-root smoke-runs/lookups
+          fbb lookup chembl "fluconazole" --limit 2 --output-root smoke-runs/lookups
+          fbb lookup chebi "CHEBI:27732" --output-root smoke-runs/lookups
+          fbb lookup chebi "amphotericin B" --limit 2 --output-root smoke-runs/lookups
           fbb lookup mediadive "1" --output-root smoke-runs/lookups
           fbb lookup interpro "IPR000504" --output-root smoke-runs/lookups
           fbb lookup straininfo "ATCC 29066" --output-root smoke-runs/lookups
+      - name: Exercise Wave 5 declarative domain pack execution
+        run: |
+          fbb pack list
+          fbb pack run mycorrhizal-ecology "Pleurotus ostreatus" --limit 1 --output-root smoke-runs/packs
       - name: Exercise Wave 2 versioned downloads and print SHA-256 manifests
         run: |
           fbb fetch run madin-traits-v1 --output-dir smoke-runs/fetched

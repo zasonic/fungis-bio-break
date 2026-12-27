@@ -1,0 +1,292 @@
+{
+  "$defs": {
+    "SourceStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "success",
+            "empty",
+            "error",
+            "not_verified"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "complete": {
+          "default": false,
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "query": {
+          "additionalProperties": true,
+          "title": "Query",
+          "type": "object"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "record_count": {
+          "default": 0,
+          "title": "Record Count",
+          "type": "integer"
+        },
+        "request_urls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Request Urls",
+          "type": "array"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Code"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsed Ms"
+        }
+      },
+      "required": [
+        "source",
+        "status",
+        "query"
+      ],
+      "title": "SourceStatus",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool": {
+      "default": "Fungi's Bio Break",
+      "title": "Tool",
+      "type": "string"
+    },
+    "tool_version": {
+      "default": "0.4.0",
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "pack_run_id": {
+      "title": "Pack Run Id",
+      "type": "string"
+    },
+    "pack_id": {
+      "title": "Pack Id",
+      "type": "string"
+    },
+    "pack_title": {
+      "title": "Pack Title",
+      "type": "string"
+    },
+    "pack_version": {
+      "title": "Pack Version",
+      "type": "string"
+    },
+    "taxon_name": {
+      "title": "Taxon Name",
+      "type": "string"
+    },
+    "gbif_kingdom": {
+      "enum": [
+        "Fungi",
+        "Bacteria",
+        "Archaea"
+      ],
+      "title": "Gbif Kingdom",
+      "type": "string"
+    },
+    "limit": {
+      "title": "Limit",
+      "type": "integer"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "completed_at": {
+      "format": "date-time",
+      "title": "Completed At",
+      "type": "string"
+    },
+    "resolve_run_id": {
+      "title": "Resolve Run Id",
+      "type": "string"
+    },
+    "resolve_run_dir": {
+      "title": "Resolve Run Dir",
+      "type": "string"
+    },
+    "resolve_record_count": {
+      "title": "Resolve Record Count",
+      "type": "integer"
+    },
+    "resolve_statuses": {
+      "items": {
+        "$ref": "#/$defs/SourceStatus"
+      },
+      "title": "Resolve Statuses",
+      "type": "array"
+    },
+    "collect_run_id": {
+      "title": "Collect Run Id",
+      "type": "string"
+    },
+    "collect_run_dir": {
+      "title": "Collect Run Dir",
+      "type": "string"
+    },
+    "collect_record_count": {
+      "title": "Collect Record Count",
+      "type": "integer"
+    },
+    "collect_statuses": {
+      "items": {
+        "$ref": "#/$defs/SourceStatus"
+      },
+      "title": "Collect Statuses",
+      "type": "array"
+    },
+    "crosswalk_sssom_path": {
+      "title": "Crosswalk Sssom Path",
+      "type": "string"
+    },
+    "crosswalk_conflicts_path": {
+      "title": "Crosswalk Conflicts Path",
+      "type": "string"
+    },
+    "crosswalk_mapping_count": {
+      "title": "Crosswalk Mapping Count",
+      "type": "integer"
+    },
+    "crosswalk_conflict_count": {
+      "title": "Crosswalk Conflict Count",
+      "type": "integer"
+    },
+    "citation_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Citation Files",
+      "type": "array"
+    },
+    "degraded_sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Degraded Sources",
+      "type": "array"
+    },
+    "lookup_sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Lookup Sources",
+      "type": "array"
+    },
+    "recommended_recipes": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Recommended Recipes",
+      "type": "array"
+    },
+    "reference_sources": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Reference Sources",
+      "type": "array"
+    },
+    "rights_notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Rights Notes",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "pack_run_id",
+    "pack_id",
+    "pack_title",
+    "pack_version",
+    "taxon_name",
+    "gbif_kingdom",
+    "limit",
+    "started_at",
+    "completed_at",
+    "resolve_run_id",
+    "resolve_run_dir",
+    "resolve_record_count",
+    "resolve_statuses",
+    "collect_run_id",
+    "collect_run_dir",
+    "collect_record_count",
+    "collect_statuses",
+    "crosswalk_sssom_path",
+    "crosswalk_conflicts_path",
+    "crosswalk_mapping_count",
+    "crosswalk_conflict_count",
+    "citation_files",
+    "degraded_sources",
+    "lookup_sources",
+    "recommended_recipes",
+    "reference_sources",
+    "rights_notes",
+    "limitations"
+  ],
+  "title": "PackRunManifest",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/pack-run-manifest.schema.json"
+}

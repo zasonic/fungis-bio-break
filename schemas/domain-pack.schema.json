@@ -1,0 +1,106 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "organism_groups": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Organism Groups",
+      "type": "array"
+    },
+    "default_gbif_kingdom": {
+      "default": "Fungi",
+      "enum": [
+        "Fungi",
+        "Bacteria",
+        "Archaea"
+      ],
+      "title": "Default Gbif Kingdom",
+      "type": "string"
+    },
+    "resolve_sources": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Resolve Sources",
+      "type": "array"
+    },
+    "collect_sources": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Collect Sources",
+      "type": "array"
+    },
+    "lookup_sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Lookup Sources",
+      "type": "array"
+    },
+    "recipes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Recipes",
+      "type": "array"
+    },
+    "reference_sources": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reference Sources",
+      "type": "array"
+    },
+    "rights_notes": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Rights Notes",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "version",
+    "summary",
+    "organism_groups",
+    "resolve_sources",
+    "collect_sources",
+    "rights_notes",
+    "limitations"
+  ],
+  "title": "DomainPack",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/domain-pack.schema.json"
+}

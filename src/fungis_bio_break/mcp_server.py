@@ -1,8 +1,8 @@
 """Model Context Protocol (MCP) stdio JSON-RPC 2.0 server for Fungi's Bio Break.
 
-Exposes provenance-preserving atlas routing, bounded connector execution, SSSOM
-crosswalk building, and citation reporting to AI research agents without inventing
-biological links or dropping raw SHA-256 provenance.
+Exposes provenance-preserving atlas routing, bounded connector execution, declarative
+domain packs, SSSOM crosswalk building, and citation reporting to AI research agents
+without inventing biological links or dropping raw SHA-256 provenance.
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from typing import Any, TextIO
 from fungis_bio_break import __version__
 from fungis_bio_break.citations import build_citation_bundle, render_citations
 from fungis_bio_break.crosswalk import build_crosswalk
+from fungis_bio_break.packs import load_packs, run_pack
 from fungis_bio_break.registry import get_source, load_sources
 from fungis_bio_break.runner import execute
 
@@ -54,6 +55,45 @@ TOOLS: list[dict[str, Any]] = [
         },
     },
     {
+        "name": "packs_list",
+        "description": (
+            "List Wave 5 declarative domain packs (mycorrhizal-ecology, clinical-famr, natural-products, "
+            "yeast-systems, prokaryote-strains), optionally filtered by organism group."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "organism": {
+                    "type": "string",
+                    "enum": ["fungi", "yeast", "bacteria", "archaea"],
+                }
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "run_pack",
+        "description": (
+            "Execute a declarative domain pack (name resolution + multi-source collection + SSSOM crosswalk + "
+            "citations) with fault isolation across optional upstream APIs."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "pack_id": {"type": "string"},
+                "name": {"type": "string"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 300, "default": 10},
+                "gbif_kingdom": {
+                    "type": "string",
+                    "enum": ["Fungi", "Bacteria", "Archaea"],
+                },
+                "output_root": {"type": "string", "default": "runs"},
+            },
+            "required": ["pack_id", "name"],
+            "additionalProperties": False,
+        },
+    },
+    {
         "name": "resolve_taxon",
         "description": (
             "Resolve a scientific name across taxonomy sources without forcing cross-source consensus. "
@@ -66,7 +106,7 @@ TOOLS: list[dict[str, Any]] = [
                 "sources": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "default": ["gbif", "ncbi-taxonomy", "global-names-verifier"],
+                    "default": ["gbif", "ncbi-taxonomy", "checklistbank", "global-names-verifier"],
                 },
                 "limit": {"type": "integer", "minimum": 1, "maximum": 300, "default": 10},
                 "gbif_kingdom": {
@@ -110,14 +150,19 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "lookup_identifier",
         "description": (
-            "Look up a specific identifier on a lookup-capable source (pubchem, alphafold-db, mediadive, "
-            "straininfo, interpro, openalex) without inferring unstated organism origin."
+            "Look up a specific identifier on a lookup-capable source (pubchem, chembl, chebi, checklistbank, "
+            "alphafold-db, mediadive, straininfo, interpro, openalex) without inferring unstated organism origin."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "source_id": {"type": "string"},
                 "identifier": {"type": "string"},
+                "compound_namespace": {
+                    "type": "string",
+                    "enum": ["auto", "name", "cid", "inchikey"],
+                    "default": "auto",
+                },
                 "limit": {"type": "integer", "minimum": 1, "maximum": 300, "default": 10},
                 "output_root": {"type": "string", "default": "runs"},
             },
@@ -175,10 +220,30 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if name == "sources_show":
         return get_source(str(arguments["source_id"])).model_dump(mode="json")
 
+    if name == "packs_list":
+        organism = arguments.get("organism")
+        packs = [
+            p.model_dump(mode="json")
+            for p in load_packs().values()
+            if (not organism or organism in p.organism_groups)
+        ]
+        return {"count": len(packs), "packs": packs}
+
+    if name == "run_pack":
+        kingdom = arguments.get("gbif_kingdom")
+        pack_dir, pack_manifest = run_pack(
+            str(arguments["pack_id"]),
+            str(arguments["name"]),
+            limit=int(arguments.get("limit", 10)),
+            output_root=Path(str(arguments.get("output_root", "runs"))),
+            gbif_kingdom=str(kingdom) if kingdom else None,  # type: ignore[arg-type]
+        )
+        return {"pack_dir": str(pack_dir), "manifest": pack_manifest.model_dump(mode="json")}
+
     if name == "resolve_taxon":
         run_dir, manifest = execute(
             "resolve",
-            list(arguments.get("sources") or ["gbif", "ncbi-taxonomy", "global-names-verifier"]),
+            list(arguments.get("sources") or ["gbif", "ncbi-taxonomy", "checklistbank", "global-names-verifier"]),
             str(arguments["name"]),
             limit=int(arguments.get("limit", 10)),
             output_root=Path(str(arguments.get("output_root", "runs"))),
@@ -198,13 +263,16 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return {"run_dir": str(run_dir), "manifest": manifest.model_dump(mode="json")}
 
     if name == "lookup_identifier":
+        options: dict[str, Any] = {}
+        if arguments.get("compound_namespace"):
+            options["compound_namespace"] = str(arguments["compound_namespace"])
         run_dir, manifest = execute(
             "lookup",
             [str(arguments["source_id"])],
             str(arguments["identifier"]),
             limit=int(arguments.get("limit", 10)),
             output_root=Path(str(arguments.get("output_root", "runs"))),
-            options={},
+            options=options,
         )
         return {"run_dir": str(run_dir), "manifest": manifest.model_dump(mode="json")}
 

@@ -3,9 +3,14 @@
 from fungis_bio_break.connectors.alphafold import AlphaFoldConnector
 from fungis_bio_break.connectors.bacdive import BacDiveConnector
 from fungis_bio_break.connectors.base import BaseConnector
+from fungis_bio_break.connectors.chebi import ChEBIConnector
+from fungis_bio_break.connectors.checklistbank import ChecklistBankConnector
+from fungis_bio_break.connectors.chembl import ChEMBLConnector
 from fungis_bio_break.connectors.europe_pmc import EuropePMCConnector
 from fungis_bio_break.connectors.gbif import GBIFConnector
+from fungis_bio_break.connectors.globi import GloBIConnector
 from fungis_bio_break.connectors.gnverifier import GlobalNamesVerifierConnector
+from fungis_bio_break.connectors.inaturalist import INaturalistConnector
 from fungis_bio_break.connectors.interpro import InterProConnector
 from fungis_bio_break.connectors.mediadive import MediaDiveConnector
 from fungis_bio_break.connectors.ncbi_taxonomy import NCBITaxonomyConnector
@@ -18,9 +23,14 @@ from fungis_bio_break.connectors.uniprot import UniProtConnector
 CONNECTORS: dict[str, type[BaseConnector]] = {
     "alphafold-db": AlphaFoldConnector,
     "bacdive": BacDiveConnector,
+    "chebi": ChEBIConnector,
+    "checklistbank": ChecklistBankConnector,
+    "chembl": ChEMBLConnector,
     "europe-pmc": EuropePMCConnector,
     "gbif": GBIFConnector,
     "global-names-verifier": GlobalNamesVerifierConnector,
+    "globi": GloBIConnector,
+    "inaturalist": INaturalistConnector,
     "interpro": InterProConnector,
     "mediadive": MediaDiveConnector,
     "ncbi-taxonomy": NCBITaxonomyConnector,
