@@ -30,7 +30,7 @@ def test_exported_record_schema_validates_a_real_model_instance():
 
 def test_all_exported_schemas_are_draft_2020_12_valid():
     paths = sorted((ROOT / "schemas").glob("*.schema.json"))
-    assert len(paths) == 11
+    assert len(paths) == 17
     for path in paths:
         Draft202012Validator.check_schema(json.loads(path.read_text()))
 

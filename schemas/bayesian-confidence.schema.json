@@ -1,0 +1,329 @@
+{
+  "$defs": {
+    "PosteriorDimension": {
+      "additionalProperties": false,
+      "description": "Single uncollapsed Bayesian probability or evidence dimension (Section 16).",
+      "properties": {
+        "dimension_name": {
+          "enum": [
+            "scientific_evidence_strength",
+            "clinical_endpoint_success_prob",
+            "meaningful_benefit_prob",
+            "stage_transition_prob",
+            "regulatory_outcome_prob",
+            "evidence_completeness",
+            "prediction_reliability"
+          ],
+          "title": "Dimension Name",
+          "type": "string"
+        },
+        "abstained": {
+          "default": false,
+          "title": "Abstained",
+          "type": "boolean"
+        },
+        "abstention_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Abstention Reason"
+        },
+        "prior_name": {
+          "title": "Prior Name",
+          "type": "string"
+        },
+        "prior_mean": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prior Mean"
+        },
+        "posterior_mean": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Posterior Mean"
+        },
+        "posterior_median": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Posterior Median"
+        },
+        "credible_interval_95": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credible Interval 95"
+        },
+        "prediction_interval_95": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prediction Interval 95"
+        },
+        "effective_sample_size": {
+          "default": 0.0,
+          "minimum": 0.0,
+          "title": "Effective Sample Size",
+          "type": "number"
+        },
+        "historical_discount_factor": {
+          "default": 0.0,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Historical Discount Factor",
+          "type": "number"
+        },
+        "prior_data_conflict_p": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prior Data Conflict P"
+        }
+      },
+      "required": [
+        "dimension_name",
+        "prior_name"
+      ],
+      "title": "PosteriorDimension",
+      "type": "object"
+    },
+    "SensitivityScenario": {
+      "additionalProperties": false,
+      "properties": {
+        "scenario_name": {
+          "enum": [
+            "current_evidence_only",
+            "comparable_historical_evidence",
+            "conservative_assumptions",
+            "exclude_most_influential_study",
+            "adverse_missing_data_tipping_point",
+            "independent_replication_only",
+            "include_documented_negative_evidence"
+          ],
+          "title": "Scenario Name",
+          "type": "string"
+        },
+        "endpoint_success_mean": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endpoint Success Mean"
+        },
+        "credible_interval_95": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credible Interval 95"
+        },
+        "delta_from_primary": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Delta From Primary"
+        },
+        "note": {
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scenario_name",
+        "note"
+      ],
+      "title": "SensitivityScenario",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Seven-dimension uncollapsed Bayesian confidence report (Section 16).",
+  "properties": {
+    "assessment_id": {
+      "title": "Assessment Id",
+      "type": "string"
+    },
+    "drug_id": {
+      "title": "Drug Id",
+      "type": "string"
+    },
+    "indication": {
+      "title": "Indication",
+      "type": "string"
+    },
+    "development_stage": {
+      "title": "Development Stage",
+      "type": "string"
+    },
+    "as_of_date": {
+      "format": "date",
+      "title": "As Of Date",
+      "type": "string"
+    },
+    "scientific_evidence_strength": {
+      "$ref": "#/$defs/PosteriorDimension"
+    },
+    "clinical_endpoint_success_prob": {
+      "$ref": "#/$defs/PosteriorDimension"
+    },
+    "meaningful_benefit_prob": {
+      "$ref": "#/$defs/PosteriorDimension"
+    },
+    "stage_transition_prob": {
+      "$ref": "#/$defs/PosteriorDimension"
+    },
+    "regulatory_outcome_prob": {
+      "$ref": "#/$defs/PosteriorDimension"
+    },
+    "evidence_completeness": {
+      "$ref": "#/$defs/PosteriorDimension"
+    },
+    "prediction_reliability": {
+      "$ref": "#/$defs/PosteriorDimension"
+    },
+    "sensitivity_scenarios": {
+      "items": {
+        "$ref": "#/$defs/SensitivityScenario"
+      },
+      "title": "Sensitivity Scenarios",
+      "type": "array"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "correlated_evidence_deduplicated": {
+      "default": true,
+      "title": "Correlated Evidence Deduplicated",
+      "type": "boolean"
+    },
+    "uses_llm_self_reported_confidence": {
+      "const": false,
+      "default": false,
+      "title": "Uses Llm Self Reported Confidence",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "assessment_id",
+    "drug_id",
+    "indication",
+    "development_stage",
+    "as_of_date",
+    "scientific_evidence_strength",
+    "clinical_endpoint_success_prob",
+    "meaningful_benefit_prob",
+    "stage_transition_prob",
+    "regulatory_outcome_prob",
+    "evidence_completeness",
+    "prediction_reliability",
+    "assumptions"
+  ],
+  "title": "BayesianConfidenceAssessment",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/bayesian-confidence.schema.json"
+}

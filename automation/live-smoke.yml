@@ -88,6 +88,17 @@ jobs:
           fbb fetch run species-fungorum-gbif-eml --commercial-safe --output-dir smoke-runs/fetched
           fbb verify smoke-runs/fetched/madin-traits-v1/v1.0.0 --commercial-safe
           fbb verify smoke-runs/fetched/species-fungorum-gbif-eml/gbif-bf3db7c9 --commercial-safe
+      - name: Exercise Wave 7 Fungal & Bacterial Pharmaceutical Research Intelligence
+        run: |
+          fbb pharma hardware
+          fbb pharma roles
+          fbb pharma resolve "Vowst"
+          fbb lookup rxnorm "rezafungin" --output-root smoke-runs/pharma-rxnorm
+          fbb pharma investigate "SER-109" --limit 2 --warehouse smoke-runs/pharma/warehouse.sqlite --output-dir smoke-runs/pharma/runs --dashboard smoke-runs/pharma/dashboard.html
+          test -s smoke-runs/pharma/dashboard.html
+          for d in smoke-runs/pharma-rxnorm/* smoke-runs/pharma/runs/*; do
+            fbb verify "$d"
+          done
       - name: Upload smoke evidence
         if: always()
         uses: actions/upload-artifact@v4

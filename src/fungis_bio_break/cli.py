@@ -321,6 +321,62 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="expose progressive two-tool discovery (search_tools + call_tool) for low-context agent sessions",
     )
+
+    pharma_cmd = sub.add_parser(
+        "pharma",
+        help=(
+            "fungal & bacterial pharmaceutical research intelligence "
+            "(bitemporal warehouse, PICOTS, FDA eCTD, 7D Bayes)"
+        ),
+    )
+    pharma_sub = pharma_cmd.add_subparsers(dest="pharma_command", required=True)
+
+    p_res = pharma_sub.add_parser("resolve", help="deterministically resolve a pharmaceutical, code, or brand identity")
+    p_res.add_argument("query", help="drug name, brand (e.g. Vowst, Rezzayo), dev code (SER-109), RxCUI, or ChEMBL ID")
+    p_res.add_argument("--json", action="store_true")
+
+    p_inv = pharma_sub.add_parser(
+        "investigate",
+        help="execute the bounded 22-step research lifecycle with temporal cutoff and 7D Bayesian confidence",
+    )
+    p_inv.add_argument("query", help="pharmaceutical query, code, or canonical drug ID")
+    p_inv.add_argument("--indication", default=None, help="override target clinical indication")
+    p_inv.add_argument("--cutoff", default=None, help="point-in-time historical cutoff date (YYYY-MM-DD)")
+    p_inv.add_argument("--limit", type=int, default=8, help="max records per live clinical/FDA connector")
+    p_inv.add_argument(
+        "--offline", action="store_true", help="skip live HTTP queries and analyze cached warehouse data"
+    )
+    p_inv.add_argument("--commercial-safe", action="store_true")
+    p_inv.add_argument("--warehouse", type=Path, default=Path("runs/pharma/warehouse.sqlite"))
+    p_inv.add_argument("--output-dir", type=Path, default=Path("runs/pharma"))
+    p_inv.add_argument("--dashboard", type=Path, default=None, help="optional output HTML path for 6-view explorer")
+    p_inv.add_argument("--json", action="store_true")
+
+    p_bench = pharma_sub.add_parser(
+        "benchmark",
+        help="run the 13-program Fungal & Bacterial Pharmaceutical Benchmark Suite (Section 20)",
+    )
+    p_bench.add_argument("--programs", default=None, help="comma-separated subset of benchmark drug_ids")
+    p_bench.add_argument("--limit", type=int, default=5)
+    p_bench.add_argument("--cutoff", default=None, help="historical cutoff date (YYYY-MM-DD)")
+    p_bench.add_argument("--offline", action="store_true")
+    p_bench.add_argument("--warehouse", type=Path, default=Path("runs/pharma-benchmark/warehouse.sqlite"))
+    p_bench.add_argument("--output", type=Path, default=Path("runs/pharma-benchmark/benchmark_report.json"))
+    p_bench.add_argument("--dashboard", type=Path, default=None)
+
+    p_roles = pharma_sub.add_parser("roles", help="list all 19 specialist role contracts and escalation conditions")
+    p_roles.add_argument("--json", action="store_true")
+
+    p_hw = pharma_sub.add_parser("hardware", help="probe local CPU/RAM/GPU resources and self-hosted medical AI models")
+    p_hw.add_argument("--allow-gated", action="store_true", help="include optional custom-license gated models")
+    p_hw.add_argument("--json", action="store_true")
+
+    p_dash = pharma_sub.add_parser(
+        "dashboard", help="render self-contained 6-view HTML pharmaceutical evidence explorer"
+    )
+    p_dash.add_argument("warehouse", type=Path)
+    p_dash.add_argument("--output", type=Path, default=Path("runs/pharma/dashboard.html"))
+
     return parser
 
 
@@ -362,9 +418,7 @@ def run(argv: list[str] | None = None) -> int:
     if args.command == "fetch":
         if args.fetch_command == "list":
             recipes_list = [
-                r
-                for r in load_recipes().values()
-                if not args.commercial_safe or assess_recipe_commercial_safety(r)[0]
+                r for r in load_recipes().values() if not args.commercial_safe or assess_recipe_commercial_safety(r)[0]
             ]
             _print_recipes(recipes_list, args.json)
             return 0
@@ -428,9 +482,7 @@ def run(argv: list[str] | None = None) -> int:
     if args.command == "pack":
         if args.pack_command == "list":
             selected_packs = [
-                p
-                for p in load_packs().values()
-                if (not args.organism or args.organism in p.organism_groups)
+                p for p in load_packs().values() if (not args.organism or args.organism in p.organism_groups)
             ]
             _print_packs(selected_packs, args.json)
             return 0
@@ -501,6 +553,9 @@ def run(argv: list[str] | None = None) -> int:
     if args.command == "mcp":
         return serve_stdio(compact=args.compact)
 
+    if args.command == "pharma":
+        return _run_pharma_cli(args)
+
     operation = {"collect": "collect_taxon", "resolve": "resolve"}.get(args.command, "lookup")
     options: dict[str, Any] = {}
     if args.commercial_safe:
@@ -526,6 +581,135 @@ def run(argv: list[str] | None = None) -> int:
     _print_run(run_dir, manifest)
     if any(status.status == "error" for status in manifest.statuses):
         return 2
+    return 0
+
+
+def _run_pharma_cli(args: argparse.Namespace) -> int:
+    from datetime import date as _date
+
+    from fungis_bio_break.pharma.ai_runtime import SequentialModelManager, probe_hardware
+    from fungis_bio_break.pharma.dashboard import render_pharma_dashboard
+    from fungis_bio_break.pharma.resolution import PharmaceuticalEntityResolver
+    from fungis_bio_break.pharma.roles import REQUIRED_19_ROLES
+    from fungis_bio_break.pharma.warehouse import PharmaWarehouse
+    from fungis_bio_break.pharma.workflow import run_microbial_benchmark_suite, run_research_lifecycle
+
+    cmd = args.pharma_command
+    if cmd == "resolve":
+        drug, ambiguous = PharmaceuticalEntityResolver().resolve_drug(args.query)
+        if args.json:
+            print(
+                json.dumps(
+                    {
+                        "drug": drug.model_dump(mode="json"),
+                        "ambiguous_candidates": [a.model_dump(mode="json") for a in ambiguous],
+                    },
+                    indent=2,
+                )
+            )
+            return 0
+        print(f"Canonical Drug: {drug.canonical_name} ({drug.drug_id})")
+        print(f"Method: {drug.resolution_method} (confidence={drug.resolution_confidence})")
+        print(f"RxCUI: {drug.rxcui or 'n/a'} | ChEMBL: {drug.chembl_id or 'n/a'} | InChIKey: {drug.inchikey or 'n/a'}")
+        if drug.microbial_origins:
+            orig = drug.microbial_origins[0]
+            print(f"Microbial Origin: {orig.organism_name} ({orig.organism_group}, {orig.modality})")
+        if ambiguous:
+            print(f"Ambiguous candidates queued for review: {len(ambiguous)}")
+        return 0
+
+    if cmd == "roles":
+        if args.json:
+            print(json.dumps([r.model_dump(mode="json") for r in REQUIRED_19_ROLES], indent=2))
+            return 0
+        print(f"{'ROLE ID':<42} {'POD':<32} TITLE")
+        for role in REQUIRED_19_ROLES:
+            print(f"{role.role_id:<42} {role.pod:<32} {role.title}")
+        return 0
+
+    if cmd == "hardware":
+        hw = probe_hardware()
+        mgr = SequentialModelManager(permissive_only=not args.allow_gated, allow_optional_gated=args.allow_gated)
+        eligible = mgr.eligible_medical_models()
+        if args.json:
+            print(
+                json.dumps(
+                    {
+                        "hardware": hw.model_dump(mode="json"),
+                        "eligible_medical_models": [m.model_dump(mode="json") for m in eligible],
+                    },
+                    indent=2,
+                )
+            )
+            return 0
+        print(
+            f"Hardware: {hw.cpu_count} vCPU | {hw.total_ram_mib} MiB RAM "
+            f"(avail {hw.available_ram_mib} MiB) | GPU={hw.gpu_available} | Mode={hw.recommended_execution_mode}"
+        )
+        print(f"Eligible self-hosted medical models ({len(eligible)}):")
+        for m in eligible:
+            print(f"  - {m.id:<30} [{m.runtime_tier}] {m.hf_repo_id}@{m.pinned_revision[:10]} ({m.license})")
+        return 0
+
+    if cmd == "dashboard":
+        with PharmaWarehouse(args.warehouse) as wh:
+            out_path = render_pharma_dashboard(wh, args.output)
+        print(f"Dashboard rendered: {out_path}")
+        return 0
+
+    if cmd == "investigate":
+        cutoff_val = _date.fromisoformat(args.cutoff) if args.cutoff else None
+        with PharmaWarehouse(args.warehouse) as wh:
+            report = run_research_lifecycle(
+                args.query,
+                warehouse=wh,
+                indication=args.indication,
+                prediction_cutoff=cutoff_val,
+                collect_live=not args.offline,
+                limit=args.limit,
+                commercial_safe=args.commercial_safe,
+                output_root=args.output_dir,
+            )
+            if args.dashboard:
+                render_pharma_dashboard(wh, args.dashboard)
+        if args.json:
+            print(report.model_dump_json(indent=2))
+            return 0
+        codes = [c for o in report.outcomes for c in o.codes]
+        ep_mean = report.confidence.clinical_endpoint_success_prob.posterior_mean
+        reg_mean = report.confidence.regulatory_outcome_prob.posterior_mean
+        print(f"Session: {report.session_id} ({report.canonical_drug.canonical_name} / {report.drug_id})")
+        print(
+            f"Cutoff: {report.prediction_cutoff} | Records: {report.evidence_record_count} "
+            f"| Studies: {report.deduplicated_study_count}"
+        )
+        print(f"Outcome Codes: {', '.join(codes)} | Adversarial Challenges: {len(report.challenges)}")
+        print(f"7D Bayes Endpoint Mean: {ep_mean} | Regulatory Mean: {reg_mean}")
+        if args.dashboard:
+            print(f"Dashboard: {args.dashboard}")
+        return 0
+
+    cutoff_val = _date.fromisoformat(args.cutoff) if args.cutoff else None
+    prog_ids = _split_sources(args.programs) if args.programs else None
+    with PharmaWarehouse(args.warehouse) as wh:
+        bench_report = run_microbial_benchmark_suite(
+            wh,
+            program_ids=prog_ids,
+            collect_live=not args.offline,
+            limit_per_source=args.limit,
+            cutoff=cutoff_val,
+            output_root=args.output.parent / "runs",
+        )
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(bench_report, indent=2) + "\n", encoding="utf-8")
+        if args.dashboard:
+            render_pharma_dashboard(wh, args.dashboard)
+    print(
+        f"Benchmark complete: {bench_report['program_count']} programs | "
+        f"zero_missing_as_failure={bench_report['zero_missing_classified_as_failure']} | "
+        f"zero_temporal_leakage={bench_report['zero_temporal_leakage_after_filter']}"
+    )
+    print(f"Report: {args.output}")
     return 0
 
 

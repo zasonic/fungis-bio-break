@@ -502,3 +502,388 @@ models:
   input_format: Canonical SMILES strings (from PubChem, ChEMBL, ChEBI, or NPAtlas)
   output_format: Dense chemical structure embeddings for clustering and QSAR transfer
   limitations: Chemical embedding similarity does not imply shared biosynthetic pathway or antifungal mechanism of action.
+
+- id: pico-extractor
+  hf_repo_id: BiomedicalEvidencePlatform/pico-extractor
+  repo_type: model
+  title: BiomedicalEvidencePlatform Clinical PICO Span Extractor
+  task: pico-token-classification
+  modality: clinical-nlp
+  architecture: BertForTokenClassification (Population, Intervention, Comparator, Outcome token spans)
+  parameter_scale: 107.6M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: a5a5a1c56aae8a91c9cc58c2620df791887b7114
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Clinical trial abstract, protocol eligibility, or endpoint description text
+  output_format: Token-level PICO span tags with character offsets and probabilities
+  limitations: Extracts text spans only; numerical denominators and units require deterministic verification.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2026-10'
+
+- id: deberta-clinicaltrials-nli
+  hf_repo_id: OpenMed/DeBERTa-v3-ClinicalTrials-NLI-Large-v1
+  repo_type: model
+  title: OpenMed DeBERTa-v3 ClinicalTrials NLI Claim Verifier
+  task: clinical-claim-verification-nli
+  modality: clinical-nlp
+  architecture: DebertaV2ForSequenceClassification (entailment / contradiction / neutral)
+  parameter_scale: 435.1M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: c7457c8539cf24f55550f4eafb368b6c319c0643
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Premise (verified trial/regulatory passage) and hypothesis (research claim)
+  output_format: Entailment, Contradiction, or Neutral logits for claim support auditing
+  limitations: NLI scores do not verify arithmetic accuracy or publication retraction status; combine with deterministic numerics and Crossref checks.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 1024
+  min_ram_mib: 2560
+  knowledge_cutoff: '2026-10'
+
+- id: medcpt-query-encoder
+  hf_repo_id: ncbi/MedCPT-Query-Encoder
+  repo_type: model
+  title: NCBI MedCPT Biomedical Query Encoder
+  task: biomedical-query-embedding
+  modality: clinical-retrieval
+  architecture: BertModel asymmetric query encoder trained on 255M PubMed user click logs
+  parameter_scale: 109.5M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  pinned_revision: d83a36cc6b8e3a5c5e9d9d6ba156808c1643dcbc
+  license: NCBI/NLM Custom Open Terms (HF tag 'other')
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Biomedical or clinical research query string
+  output_format: 768-d dense query embedding matched to MedCPT-Article-Encoder space
+  limitations: Hugging Face card lists license='other' (NLM terms); strict --commercial-safe mode switches automatically to biomedbert-abstract-fulltext (MIT).
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2023-10'
+
+- id: medcpt-article-encoder
+  hf_repo_id: ncbi/MedCPT-Article-Encoder
+  repo_type: model
+  title: NCBI MedCPT Biomedical Article Encoder
+  task: biomedical-document-embedding
+  modality: clinical-retrieval
+  architecture: BertModel asymmetric document encoder paired with MedCPT-Query-Encoder
+  parameter_scale: 109.5M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  pinned_revision: d05a736da4bb84ee4057b7f7999485be6ed85465
+  license: NCBI/NLM Custom Open Terms (HF tag 'other')
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Title and abstract of PubMed, clinical trial, or regulatory document
+  output_format: 768-d dense article embedding for hybrid vector retrieval
+  limitations: Must only be compared against MedCPT-Query-Encoder embeddings; 512-token window truncates full clinical study reports unless chunked.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2023-10'
+
+- id: medcpt-cross-encoder
+  hf_repo_id: ncbi/MedCPT-Cross-Encoder
+  repo_type: model
+  title: NCBI MedCPT Biomedical Cross-Encoder Reranker
+  task: biomedical-reranking
+  modality: clinical-retrieval
+  architecture: BertForSequenceClassification cross-attention query-article reranker
+  parameter_scale: 109.5M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  pinned_revision: 71caf65d4927987813984f54c284405a13fcca49
+  license: NCBI/NLM Custom Open Terms (HF tag 'other')
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: (query, candidate_article) text pair from top-K hybrid RRF candidates
+  output_format: Relevance logit for second-stage precision reranking
+  limitations: Relevance score reflects topical alignment, not methodological study quality or statistical exchangeability.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2023-11'
+
+- id: biomedbert-abstract-fulltext
+  hf_repo_id: microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext
+  repo_type: model
+  title: BiomedBERT Base Uncased (Permissive MIT Biomedical Encoder)
+  task: biomedical-embedding-fallback
+  modality: clinical-retrieval
+  architecture: BertForMaskedLM / BertModel pretrained from scratch on PubMed + PMC full text
+  parameter_scale: 110M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: e1354b7a3a09615f6aba48dfad4b7a613eef7062
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Biomedical query or clinical passage up to 512 tokens
+  output_format: 768-d contextual representation for OSI-permissive semantic retrieval
+  limitations: Unsupervised masked-LM representations benefit from RRF fusion with lexical BM25 when used without contrastively tuned heads.
+  runtime_tier: cpu_encoder
+  quantization_options:
+  - fp32
+  - fp16
+  - int8
+  context_length: 512
+  min_ram_mib: 1024
+  knowledge_cutoff: '2022-03'
+
+- id: biogravity-inst
+  hf_repo_id: aigensciences/BioGravity-Inst
+  repo_type: model
+  title: Aigen Sciences BioGravity-Inst 29.6B Biomedical MoE
+  task: primary-biomedical-research
+  modality: clinical-reasoning
+  architecture: GravityMoEForCausalLM instruction-tuned biomedical Mixture-of-Experts
+  parameter_scale: 29.6B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: d78dd27b7534cfc217db1d19570b735f67ecd5e9
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: true
+  input_format: Structured biomedical research question and time-bounded Bronze/Silver evidence context
+  output_format: Question decomposition, evidence organization, and source-cited comparisons
+  limitations: Requires GPU vLLM or quantized sequential GGUF execution; pretrained weights up to 2026-09 trigger memorization warnings on pre-2026 historical backtests.
+  runtime_tier: local_quantized_or_gpu
+  quantization_options:
+  - bf16
+  - fp8
+  - awq-int4
+  - gguf-q4_k_m
+  context_length: 32768
+  min_ram_mib: 20480
+  knowledge_cutoff: '2026-09'
+
+- id: medresearcher-r1-32b
+  hf_repo_id: AQ-MedAI/MedResearcher-R1-32B
+  repo_type: model
+  title: AQ-MedAI MedResearcher-R1-32B Independent Medical Reasoner
+  task: independent-medical-research
+  modality: clinical-reasoning
+  architecture: Qwen2ForCausalLM 32B medical multi-hop synthesis and contradiction discovery model
+  parameter_scale: 32.8B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: 5477e47d58787a29d3c80207a2eccb055cc795b4
+  license: MIT
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Retrieved clinical trial protocols, regulatory deficiencies, and published outcomes
+  output_format: Independent evidence synthesis and contradictory historical findings
+  limitations: 32.8B dense parameters exceed 15 GiB CPU RAM unquantized; run via self-hosted vLLM GPU worker or sequential Q4_K_M llama.cpp server.
+  runtime_tier: local_quantized_or_gpu
+  quantization_options:
+  - bf16
+  - awq-int4
+  - gguf-q4_k_m
+  context_length: 32768
+  min_ram_mib: 22528
+  knowledge_cutoff: '2025-08'
+
+- id: clinseek-35b-a3b
+  hf_repo_id: UCSC-VLAA/ClinSeek-35B-A3B
+  repo_type: model
+  title: UCSC-VLAA ClinSeek-35B-A3B Clinical Evidence Retrieval MoE
+  task: clinical-evidence-retrieval
+  modality: clinical-reasoning
+  architecture: Qwen3_5MoeForConditionalGeneration (35.1B total / 3B active sparse MoE)
+  parameter_scale: 35.1B total / 3B active
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  - natural-products
+  - prokaryote-strains
+  pinned_revision: 5361c48158ea9d609a41be423d46c9bd0d9b7109
+  license: Apache-2.0
+  license_verified: true
+  commercial_safe: true
+  trust_remote_code: false
+  input_format: Time-restricted multi-step clinical document investigation prompts
+  output_format: Structured document queries and cited clinical evidence chains
+  limitations: Sparse 3B active parameters give fast token generation, but total 35B weights still require >=22 GiB RAM in Q4 quantization or GPU offload.
+  runtime_tier: local_quantized_or_gpu
+  quantization_options:
+  - bf16
+  - fp8
+  - gguf-q4_k_m
+  context_length: 32768
+  min_ram_mib: 22528
+  knowledge_cutoff: '2026-05'
+
+- id: medgemma-2-26b-a4b-it
+  hf_repo_id: google/medgemma-2-26B-A4B-it
+  repo_type: model
+  title: Google MedGemma-2 26B-A4B Multimodal Medical MoE (Optional)
+  task: optional-multimodal-medical
+  modality: clinical-multimodal
+  architecture: Gemma4ForConditionalGeneration (25.8B total / 4B active multimodal MoE)
+  parameter_scale: 25.8B total / 4B active
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  pinned_revision: 7b3cfd24a9016d61812993108993b225c840f38e
+  license: Health AI Developer Foundations Terms (gated custom license)
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Clinical figures, tables, scanned regulatory PDFs, and medical text
+  output_format: Multimodal table/figure interpretations
+  limitations: Gated custom-license model; optional component only and disabled in permissive default and --commercial-safe configurations.
+  runtime_tier: optional_gated_custom
+  quantization_options:
+  - bf16
+  - int4
+  context_length: 32768
+  min_ram_mib: 18432
+  knowledge_cutoff: '2026-12'
+
+- id: medgemma-2-e4b-it
+  hf_repo_id: google/medgemma-2-E4B-it
+  repo_type: model
+  title: Google MedGemma-2 E4B Compact Multimodal Medical Model (Optional)
+  task: optional-multimodal-medical
+  modality: clinical-multimodal
+  architecture: Gemma4ForConditionalGeneration compact multimodal instruction model
+  parameter_scale: 8.0B
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  pinned_revision: 394ee9f08c07a240872abc64a7b63e0bb8cbc13b
+  license: Health AI Developer Foundations Terms (gated custom license)
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Clinical document images and structured prompts
+  output_format: Compact local multimodal medical extraction
+  limitations: Gated custom-license model; never required by core permissive configuration.
+  runtime_tier: optional_gated_custom
+  quantization_options:
+  - bf16
+  - gguf-q4_k_m
+  context_length: 32768
+  min_ram_mib: 6144
+  knowledge_cutoff: '2026-12'
+
+- id: embeddinggemma-biomed
+  hf_repo_id: google/embeddinggemma-biomed
+  repo_type: model
+  title: Google EmbeddingGemma-Biomed Dense Encoder (Optional)
+  task: optional-biomedical-embedding
+  modality: clinical-retrieval
+  architecture: EmbeddingGemma2Model 744M biomedical dense text encoder
+  parameter_scale: 744.4M
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  domain_packs:
+  - clinical-famr
+  pinned_revision: a25d1dc4e8aa30d1c18f0dec5562e8fdeb08ef56
+  license: Health AI Developer Foundations Terms (gated custom license)
+  license_verified: true
+  commercial_safe: false
+  trust_remote_code: false
+  input_format: Biomedical passages and clinical queries
+  output_format: Dense biomedical embeddings
+  limitations: Gated custom license; optional alternative to permissive BiomedBERT and open MedCPT encoders.
+  runtime_tier: optional_gated_custom
+  quantization_options:
+  - fp32
+  - fp16
+  context_length: 2048
+  min_ram_mib: 3072
+  knowledge_cutoff: '2026-11'

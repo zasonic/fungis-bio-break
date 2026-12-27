@@ -24,9 +24,7 @@ from fungis_bio_break.runner import execute
 from fungis_bio_break.verify import verify_artifact_dir
 
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
-SUPPORTED_PROTOCOL_VERSIONS = frozenset(
-    {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28"}
-)
+SUPPORTED_PROTOCOL_VERSIONS = frozenset({"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25", "2026-07-28"})
 
 TOOLS: list[dict[str, Any]] = [
     {
@@ -268,6 +266,61 @@ TOOLS: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "pharma_resolve_drug",
+        "description": (
+            "Deterministically resolve a fungal or bacterial pharmaceutical name, brand (e.g. Vowst, Rezzayo), "
+            "development code (e.g. SER-109, CD101), RxCUI, or ChEMBL ID to its canonical drug and microbial lineage."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {"query": {"type": "string"}},
+            "required": ["query"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "pharma_investigate",
+        "description": (
+            "Run the bounded 22-step pharmaceutical research lifecycle with bitemporal cutoff enforcement, "
+            "PICOTS extraction, FDA eCTD completeness, S01-F12-U05 outcome classification, adversarial challenge, "
+            "and 7-dimension uncollapsed Bayesian confidence estimation."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string"},
+                "indication": {"type": "string"},
+                "cutoff": {"type": "string", "description": "Optional ISO date YYYY-MM-DD"},
+                "collect_live": {"type": "boolean", "default": True},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 5},
+                "commercial_safe": {"type": "boolean", "default": False},
+                "warehouse_path": {"type": "string", "default": "runs/pharma/warehouse.sqlite"},
+            },
+            "required": ["query"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "pharma_roles_list",
+        "description": (
+            "List all 19 multidisciplinary engineering and pharmaceutical research specialist role contracts."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "pharma_hardware_probe",
+        "description": "Inspect local CPU/RAM/GPU capabilities and eligible self-hosted open-source medical AI models.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"allow_optional_gated": {"type": "boolean", "default": False}},
+            "additionalProperties": False,
+        },
+    },
 ]
 
 COMPACT_TOOLS: list[dict[str, Any]] = [
@@ -302,11 +355,7 @@ COMPACT_TOOLS: list[dict[str, Any]] = [
 def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if name == "search_tools":
         q = str(arguments.get("query") or "").strip().lower()
-        matched = [
-            t
-            for t in TOOLS
-            if not q or q in t["name"].lower() or q in t["description"].lower()
-        ]
+        matched = [t for t in TOOLS if not q or q in t["name"].lower() or q in t["description"].lower()]
         return {"count": len(matched), "tools": matched}
 
     if name == "call_tool":
@@ -339,9 +388,7 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if name == "packs_list":
         organism = arguments.get("organism")
         packs = [
-            p.model_dump(mode="json")
-            for p in load_packs().values()
-            if (not organism or organism in p.organism_groups)
+            p.model_dump(mode="json") for p in load_packs().values() if (not organism or organism in p.organism_groups)
         ]
         return {"count": len(packs), "packs": packs}
 
@@ -449,6 +496,52 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         fmt = str(arguments.get("format", "markdown"))
         rendered = render_citations(bundle, fmt=fmt)  # type: ignore[arg-type]
         return {"format": fmt, "rendered": rendered, "bundle": bundle}
+
+    if name == "pharma_resolve_drug":
+        from fungis_bio_break.pharma.resolution import PharmaceuticalEntityResolver
+
+        drug, ambiguous = PharmaceuticalEntityResolver().resolve_drug(str(arguments["query"]))
+        return {
+            "drug": drug.model_dump(mode="json"),
+            "ambiguous_candidates": [a.model_dump(mode="json") for a in ambiguous],
+        }
+
+    if name == "pharma_investigate":
+        from datetime import date as _date
+
+        from fungis_bio_break.pharma.warehouse import PharmaWarehouse
+        from fungis_bio_break.pharma.workflow import run_research_lifecycle
+
+        cutoff_raw = arguments.get("cutoff")
+        cutoff_val = _date.fromisoformat(str(cutoff_raw)) if cutoff_raw else None
+        wh_path = Path(str(arguments.get("warehouse_path", "runs/pharma/warehouse.sqlite")))
+        with PharmaWarehouse(wh_path) as wh:
+            rep = run_research_lifecycle(
+                str(arguments["query"]),
+                warehouse=wh,
+                indication=str(arguments["indication"]) if arguments.get("indication") else None,
+                prediction_cutoff=cutoff_val,
+                collect_live=bool(arguments.get("collect_live", True)),
+                limit=int(arguments.get("limit", 5)),
+                commercial_safe=bool(arguments.get("commercial_safe", False)),
+            )
+        return rep.model_dump(mode="json")
+
+    if name == "pharma_roles_list":
+        from fungis_bio_break.pharma.roles import REQUIRED_19_ROLES
+
+        return {"count": len(REQUIRED_19_ROLES), "roles": [r.model_dump(mode="json") for r in REQUIRED_19_ROLES]}
+
+    if name == "pharma_hardware_probe":
+        from fungis_bio_break.pharma.ai_runtime import SequentialModelManager, probe_hardware
+
+        allow_gated = bool(arguments.get("allow_optional_gated", False))
+        hw = probe_hardware()
+        mgr = SequentialModelManager(permissive_only=not allow_gated, allow_optional_gated=allow_gated)
+        return {
+            "hardware": hw.model_dump(mode="json"),
+            "eligible_medical_models": [m.model_dump(mode="json") for m in mgr.eligible_medical_models()],
+        }
 
     raise ValueError(f"Unknown MCP tool '{name}'")
 

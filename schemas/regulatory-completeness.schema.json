@@ -1,0 +1,248 @@
+{
+  "$defs": {
+    "ECTDModuleAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "module_number": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Module Number",
+          "type": "integer"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "available_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Available Evidence",
+          "type": "array"
+        },
+        "missing_evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Evidence",
+          "type": "array"
+        },
+        "supporting_source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting Source Ids",
+          "type": "array"
+        },
+        "completeness_ratio": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Completeness Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "module_number",
+        "title",
+        "available_evidence",
+        "missing_evidence",
+        "supporting_source_ids",
+        "completeness_ratio"
+      ],
+      "title": "ECTDModuleAssessment",
+      "type": "object"
+    },
+    "FDAFormSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "form_id": {
+          "title": "Form Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "ectd_module": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Ectd Module",
+          "type": "integer"
+        },
+        "authority_level": {
+          "enum": [
+            "binding_requirement",
+            "final_guidance",
+            "draft_guidance",
+            "optional_recommendation",
+            "internal_research_practice"
+          ],
+          "title": "Authority Level",
+          "type": "string"
+        },
+        "applicable_stages": {
+          "items": {
+            "enum": [
+              "PRE_IND",
+              "IND",
+              "EOP2",
+              "PRE_NDA",
+              "NDA_BLA",
+              "POST_APPROVAL"
+            ],
+            "type": "string"
+          },
+          "title": "Applicable Stages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "form_id",
+        "title",
+        "ectd_module",
+        "authority_level",
+        "applicable_stages"
+      ],
+      "title": "FDAFormSpec",
+      "type": "object"
+    },
+    "GuidanceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "ref_id": {
+          "title": "Ref Id",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "edition_status": {
+          "title": "Edition Status",
+          "type": "string"
+        },
+        "authority_level": {
+          "enum": [
+            "binding_requirement",
+            "final_guidance",
+            "draft_guidance",
+            "optional_recommendation",
+            "internal_research_practice"
+          ],
+          "title": "Authority Level",
+          "type": "string"
+        },
+        "ectd_module": {
+          "maximum": 5,
+          "minimum": 1,
+          "title": "Ectd Module",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ref_id",
+        "title",
+        "edition_status",
+        "authority_level",
+        "ectd_module"
+      ],
+      "title": "GuidanceReference",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "drug_id": {
+      "title": "Drug Id",
+      "type": "string"
+    },
+    "regulatory_stage": {
+      "enum": [
+        "PRE_IND",
+        "IND",
+        "EOP2",
+        "PRE_NDA",
+        "NDA_BLA",
+        "POST_APPROVAL"
+      ],
+      "title": "Regulatory Stage",
+      "type": "string"
+    },
+    "regulatory_center": {
+      "enum": [
+        "CDER",
+        "CBER",
+        "CDER_OR_CBER_PENDING"
+      ],
+      "title": "Regulatory Center",
+      "type": "string"
+    },
+    "verification_date": {
+      "format": "date",
+      "title": "Verification Date",
+      "type": "string"
+    },
+    "applicable_forms": {
+      "items": {
+        "$ref": "#/$defs/FDAFormSpec"
+      },
+      "title": "Applicable Forms",
+      "type": "array"
+    },
+    "applicable_guidances": {
+      "items": {
+        "$ref": "#/$defs/GuidanceReference"
+      },
+      "title": "Applicable Guidances",
+      "type": "array"
+    },
+    "ectd_modules": {
+      "items": {
+        "$ref": "#/$defs/ECTDModuleAssessment"
+      },
+      "title": "Ectd Modules",
+      "type": "array"
+    },
+    "overall_documentation_completeness": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Overall Documentation Completeness",
+      "type": "number"
+    },
+    "active_cmc_or_crl_deficiencies": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Active Cmc Or Crl Deficiencies",
+      "type": "array"
+    },
+    "unresolved_questions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unresolved Questions",
+      "type": "array"
+    },
+    "coupled_to_therapeutic_efficacy_probability": {
+      "const": false,
+      "default": false,
+      "title": "Coupled To Therapeutic Efficacy Probability",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "drug_id",
+    "regulatory_stage",
+    "regulatory_center",
+    "verification_date",
+    "applicable_forms",
+    "applicable_guidances",
+    "ectd_modules",
+    "overall_documentation_completeness",
+    "active_cmc_or_crl_deficiencies",
+    "unresolved_questions"
+  ],
+  "title": "RegulatoryCompletenessReport",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/regulatory-completeness.schema.json"
+}

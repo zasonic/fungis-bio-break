@@ -101,3 +101,24 @@ Specialist evidence remains specialist evidence: FYPO is vocabulary rather than 
 ## Failure and quality gates
 
 A release should not pass if registry entries and executable connector declarations disagree, raw files lack hashes, connector failures are converted to empty biological results, detected pagination shortfalls are marked complete, Bacteria and Archaea are conflated, tests require live services, or a new adapter silently creates organism–compound or organism–literature relationships from search terms alone.
+
+---
+
+## Pharmaceutical Research Intelligence Extension (`v0.6.0`)
+
+`v0.6.0` extends the federated assertion collector into an independent, self-hosted **Fungal & Bacterial Pharmaceutical Research Intelligence Platform** (`src/fungis_bio_break/pharma/`) without requiring ChatGPT, OpenAI APIs, or proprietary cloud inference services.
+
+### Strain-to-NDA Three-Layer Data Architecture
+
+1. **Bronze Layer (`RunStore` + `fetch.py`):** Append-only, content-addressed `raw/` JSON/XML/file payloads with SHA-256 checksums, HTTP response headers, acquisition timestamps, and license provenance across **25 zero-auth live/lookup connectors** (`19` biological/chemical + `clinicaltrials-gov`, `openfda`, `dailymed`, `rxnorm`, `pubmed`, `crossref`).
+2. **Silver Layer (`PharmaWarehouse`, 38 Relational Tables + FTS5):** Normalized, unit-standardized (`mg`, `ug/mL`, `proportion`), bitemporal relational entities (`event_date`, `public_date`, `ingestion_date`, `valid_from`, `valid_to`, `source_version`) bridging fungal/bacterial producers and strain consortia (`microbial_origins`, `biosynthetic_lineages`) to canonical `drugs`, `clinical_trials`, `trial_versions`, `publications`, and `regulatory_documents`.
+3. **Gold Layer (`PharmaWarehouse` + JSONL / optional DuckDB & Parquet):** Point-in-time (`AS OF prediction_cutoff`) analytical tables for multidimensional `S01–S05` / `F01–F12` / `U01–U05` outcomes, 13-dimension study similarity matrices, FDA eCTD Module 1–5 documentation completeness, deterministic biostatistics, 7-dimension uncollapsed Bayesian posteriors, and competing forecaster calibration reports.
+
+### Non-Negotiable Scientific & Epistemic Guards
+
+- **Zero Proprietary Cloud Inference Lock-In:** `SequentialModelManager` (`pharma/ai_runtime.py`) actively blocks `api.openai.com`, `chatgpt.com`, `api.anthropic.com`, and proprietary endpoints, operating offline via deterministic math and local CPU encoders or self-hosted `vLLM` / `llama.cpp` servers.
+- **Zero Temporal Leakage:** `audit_temporal_leakage()` and `get_trials_as_of()` filter and redact post-cutoff `ACTUAL` final enrollments, later termination reasons, post-cutoff clinical results, retrospective regulatory approvals/recalls, and flag model pretraining `knowledge_cutoff` memorization risks before retrieval or evaluation.
+- **Zero Missing-Outcome-as-Failure Errors:** Both `OutcomeClassification` (Pydantic validator) and `classify_program_outcomes()` prohibit classifying pending, ongoing, or undisclosed trials as `F01–F12` failures (`U01` / `U02` required).
+- **Study-Family Deduplication:** `deduplicate_study_families()` groups multiple publications and registry snapshots sharing an `NCT` identifier into a single `StudyFamily` so correlated papers never inflate replication counts, meta-analyses, or Bayesian effective sample sizes.
+- **Uncollapsed 7-Dimension Bayesian Confidence:** Scientific evidence strength, clinical endpoint success, meaningful benefit (`> MCID`), stage transition, regulatory outcome (including Module 3 CMC / CRL penalties), evidence completeness, and prediction reliability remain strictly separate distributions and never collapse into one composite score.
+
