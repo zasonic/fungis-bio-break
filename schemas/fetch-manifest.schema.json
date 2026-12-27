@@ -1,0 +1,181 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool": {
+      "default": "Fungi's Bio Break",
+      "title": "Tool",
+      "type": "string"
+    },
+    "tool_version": {
+      "default": "0.3.0",
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "recipe_id": {
+      "title": "Recipe Id",
+      "type": "string"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "release_doi": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Release Doi"
+    },
+    "download_url": {
+      "title": "Download Url",
+      "type": "string"
+    },
+    "local_file": {
+      "title": "Local File",
+      "type": "string"
+    },
+    "media_type": {
+      "title": "Media Type",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "downloaded",
+        "cached"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "bytes": {
+      "title": "Bytes",
+      "type": "integer"
+    },
+    "max_bytes": {
+      "title": "Max Bytes",
+      "type": "integer"
+    },
+    "sha256": {
+      "title": "Sha256",
+      "type": "string"
+    },
+    "expected_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Sha256"
+    },
+    "checksum_pinned": {
+      "title": "Checksum Pinned",
+      "type": "boolean"
+    },
+    "checksum_verified": {
+      "title": "Checksum Verified",
+      "type": "boolean"
+    },
+    "resumed_from_bytes": {
+      "default": 0,
+      "title": "Resumed From Bytes",
+      "type": "integer"
+    },
+    "http_status": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Http Status"
+    },
+    "etag": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Etag"
+    },
+    "last_modified": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Last Modified"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "license_verified": {
+      "title": "License Verified",
+      "type": "boolean"
+    },
+    "retrieved_at": {
+      "format": "date-time",
+      "title": "Retrieved At",
+      "type": "string"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "recipe_id",
+    "source_id",
+    "title",
+    "version",
+    "download_url",
+    "local_file",
+    "media_type",
+    "status",
+    "bytes",
+    "max_bytes",
+    "sha256",
+    "checksum_pinned",
+    "checksum_verified",
+    "license",
+    "license_verified"
+  ],
+  "title": "FetchManifest",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/fetch-manifest.schema.json"
+}

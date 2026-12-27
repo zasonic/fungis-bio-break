@@ -1,0 +1,201 @@
+{
+  "$defs": {
+    "CrosswalkConflict": {
+      "additionalProperties": false,
+      "properties": {
+        "conflict_type": {
+          "enum": [
+            "rank_mismatch",
+            "status_conflict",
+            "one_to_many_or_homonym",
+            "name_divergence"
+          ],
+          "title": "Conflict Type",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "identifiers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Identifiers",
+          "type": "array"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "conflict_type",
+        "sources",
+        "identifiers",
+        "detail"
+      ],
+      "title": "CrosswalkConflict",
+      "type": "object"
+    },
+    "CrosswalkMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "subject_id": {
+          "title": "Subject Id",
+          "type": "string"
+        },
+        "subject_label": {
+          "title": "Subject Label",
+          "type": "string"
+        },
+        "predicate_id": {
+          "enum": [
+            "skos:exactMatch",
+            "skos:closeMatch",
+            "skos:broadMatch",
+            "skos:narrowMatch",
+            "skos:relatedMatch"
+          ],
+          "title": "Predicate Id",
+          "type": "string"
+        },
+        "object_id": {
+          "title": "Object Id",
+          "type": "string"
+        },
+        "object_label": {
+          "title": "Object Label",
+          "type": "string"
+        },
+        "mapping_justification": {
+          "title": "Mapping Justification",
+          "type": "string"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "subject_source": {
+          "title": "Subject Source",
+          "type": "string"
+        },
+        "object_source": {
+          "title": "Object Source",
+          "type": "string"
+        },
+        "review_status": {
+          "default": "unreviewed_candidate",
+          "enum": [
+            "unreviewed_candidate",
+            "approved",
+            "rejected",
+            "needs_review"
+          ],
+          "title": "Review Status",
+          "type": "string"
+        },
+        "comment": {
+          "default": "",
+          "title": "Comment",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject_id",
+        "subject_label",
+        "predicate_id",
+        "object_id",
+        "object_label",
+        "mapping_justification",
+        "subject_source",
+        "object_source"
+      ],
+      "title": "CrosswalkMapping",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool": {
+      "default": "Fungi's Bio Break",
+      "title": "Tool",
+      "type": "string"
+    },
+    "tool_version": {
+      "default": "0.3.0",
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "mapping_set_version": {
+      "title": "Mapping Set Version",
+      "type": "string"
+    },
+    "mapping_count": {
+      "title": "Mapping Count",
+      "type": "integer"
+    },
+    "conflict_count": {
+      "title": "Conflict Count",
+      "type": "integer"
+    },
+    "mappings": {
+      "items": {
+        "$ref": "#/$defs/CrosswalkMapping"
+      },
+      "title": "Mappings",
+      "type": "array"
+    },
+    "conflicts": {
+      "items": {
+        "$ref": "#/$defs/CrosswalkConflict"
+      },
+      "title": "Conflicts",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "mapping_set_version",
+    "mapping_count",
+    "conflict_count",
+    "mappings",
+    "conflicts",
+    "limitations"
+  ],
+  "title": "CrosswalkReport",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/crosswalk-report.schema.json"
+}
