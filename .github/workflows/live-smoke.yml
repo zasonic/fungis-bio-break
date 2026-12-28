@@ -34,9 +34,19 @@ jobs:
           CLB_ID=$(python -c 'import glob, json; recs=[json.loads(line) for p in glob.glob("smoke-runs/resolve/*/records.jsonl") for line in open(p) if "\"checklistbank\"" in line]; print(recs[0]["source_record_id"])')
           fbb lookup checklistbank "$CLB_ID" --output-root smoke-runs/lookups
       - name: Collect ecological interactions and citizen-science occurrences (GloBI, iNaturalist)
-        run: >-
-          fbb collect "Pleurotus ostreatus" --sources globi,inaturalist
-          --limit 2 --output-root smoke-runs/ecology
+        run: |
+          set +e
+          fbb collect "Pleurotus ostreatus" --sources globi,inaturalist --limit 2 --output-root smoke-runs/ecology
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then
+            echo "Unexpected CLI exit code $rc"
+            exit "$rc"
+          fi
+          for d in smoke-runs/ecology/*; do
+            fbb verify "$d"
+            python -c 'import json, sys; st=json.load(open(sys.argv[1]+"/statuses.json")); assert any(s["status"]=="success" for s in st), st; assert all(s.get("error_code") not in {"internal_error", "invalid_response", "invalid_query"} for s in st), st' "$d"
+          done
       - name: Collect bacterial strain and occurrence records (BacDive, StrainInfo, GBIF)
         run: >-
           fbb collect "Escherichia coli" --sources bacdive,straininfo,gbif
