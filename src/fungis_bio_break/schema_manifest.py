@@ -255,15 +255,25 @@ def _infer_consolidation_target(source: str, variable_path: str) -> str:
         }
         return pub_map.get(head, f"publications.raw_metadata -> {clean}")
 
-    if source in {"openfda", "dailymed"}:
+    if source in {"openfda", "dailymed", "fda-crl-archive", "fda-orange-book"}:
         reg_map = {
             "application_number": "regulatory_documents.application_number",
+            "appl_no": "regulatory_documents.application_number",
             "setid": "regulatory_documents.application_number",
             "sponsor_name": "regulatory_documents.sponsor_name",
+            "applicant_full_name": "regulatory_documents.sponsor_name",
             "submission_status": "approval_decisions.decision_type",
             "submission_status_date": "approval_decisions.decision_date",
+            "approval_date": "approval_decisions.decision_date",
+            "letter_date": "regulatory_documents.public_date",
+            "letter_type": "regulatory_documents.doc_type",
+            "deficiencies": "regulatory_deficiencies.*",
             "published_date": "regulatory_documents.public_date",
             "reason_for_recall": "regulatory_deficiencies.description",
+            "trade_name": "drug_aliases.alias_name",
+            "ingredient": "drugs.canonical_name",
+            "patent_no": "regulatory_documents.raw_metadata_json -> patents",
+            "exclusivity_code": "regulatory_documents.raw_metadata_json -> exclusivities",
         }
         return reg_map.get(head, f"regulatory_documents.raw_metadata_json -> {clean}")
 
@@ -372,7 +382,7 @@ def _inspect_tabular_stream(
     if preferred_delimiter:
         delimiter = preferred_delimiter
     else:
-        counts = {d: header_line.count(d) for d in ("|", "\t", ",", ";")}
+        counts = {d: header_line.count(d) for d in ("|", "\t", "~", ",", ";")}
         best_delim, best_count = max(counts.items(), key=lambda kv: kv[1])
         delimiter = best_delim if best_count > 0 else ","
 
@@ -396,9 +406,13 @@ def _inspect_tabular_stream(
                 stat.non_null_count += 1
                 stat.types.add(inferred)
 
-    delim_name = {"|": "pipe ('|')", "\t": "tab ('\\t')", ",": "comma (',')", ";": "semicolon (';')"}.get(
-        delimiter, repr(delimiter)
-    )
+    delim_name = {
+        "|": "pipe ('|')",
+        "\t": "tab ('\\t')",
+        "~": "tilde ('~')",
+        ",": "comma (',')",
+        ";": "semicolon (';')",
+    }.get(delimiter, repr(delimiter))
     table_rows: list[tuple[int, str, str, str, str, str, str]] = []
     for idx, stat in enumerate(col_stats, start=1):
         cov = f"{stat.non_null_count}/{sampled} sampled" if sampled else "header_only"

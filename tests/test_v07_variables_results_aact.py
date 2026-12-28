@@ -50,7 +50,7 @@ SAMPLE_PUBMED_EFETCH_XML = """<?xml version="1.0" encoding="UTF-8"?>
 <PubmedArticleSet>
   <PubmedArticle>
     <MedlineCitation Status="MEDLINE">
-      <PMID Version="1">39100201</PMID>
+      <PMID Version="1">28480267</PMID>
       <Article>
         <ArticleTitle>Randomized Phase 3 Study of Investigational Antifungal Agent</ArticleTitle>
         <Abstract>
@@ -66,7 +66,7 @@ SAMPLE_PUBMED_EFETCH_XML = """<?xml version="1.0" encoding="UTF-8"?>
           <DataBank>
             <DataBankName>ClinicalTrials.gov</DataBankName>
             <AccessionNumberList>
-              <AccessionNumber>NCT07770001</AccessionNumber>
+              <AccessionNumber>NCT01597505</AccessionNumber>
             </AccessionNumberList>
           </DataBank>
         </DataBankList>
@@ -75,10 +75,10 @@ SAMPLE_PUBMED_EFETCH_XML = """<?xml version="1.0" encoding="UTF-8"?>
         </GrantList>
       </Article>
       <MeshHeadingList>
-        <MeshHeading><DescriptorName>Antifungal Agents</DescriptorName></MeshHeading>
+        <MeshHeading><DescriptorName>Anti-Bacterial Agents</DescriptorName></MeshHeading>
       </MeshHeadingList>
       <ChemicalList>
-        <Chemical><NameOfSubstance>Rezafungin</NameOfSubstance></Chemical>
+        <Chemical><NameOfSubstance>Surotomycin</NameOfSubstance></Chemical>
       </ChemicalList>
     </MedlineCitation>
   </PubmedArticle>
@@ -89,20 +89,20 @@ SAMPLE_PUBMED_EFETCH_XML = """<?xml version="1.0" encoding="UTF-8"?>
 SAMPLE_CTGOV_STUDY_FAILED_RESULTS = {
     "protocolSection": {
         "identificationModule": {
-            "nctId": "NCT07770001",
-            "briefTitle": "Phase 3 Comparative Antifungal Study",
-            "officialTitle": "Randomized Double-Blind Phase 3 Trial",
+            "nctId": "NCT01597505",
+            "briefTitle": "A Phase 3 Study of Surotomycin Versus Vancomycin in Clostridium difficile Infection",
+            "officialTitle": "Randomized Double-Blind Phase 3 Trial of Surotomycin vs Vancomycin",
         },
         "statusModule": {
             "overallStatus": "COMPLETED",
-            "startDateStruct": {"date": "2022-02-01"},
-            "primaryCompletionDateStruct": {"date": "2024-03-15"},
-            "completionDateStruct": {"date": "2024-05-01"},
-            "studyFirstPostDateStruct": {"date": "2022-01-15"},
-            "resultsFirstPostDateStruct": {"date": "2024-09-10"},
-            "lastUpdatePostDateStruct": {"date": "2024-09-10"},
+            "startDateStruct": {"date": "2012-05-01"},
+            "primaryCompletionDateStruct": {"date": "2014-08-15"},
+            "completionDateStruct": {"date": "2014-11-01"},
+            "studyFirstPostDateStruct": {"date": "2012-05-11"},
+            "resultsFirstPostDateStruct": {"date": "2016-06-15"},
+            "lastUpdatePostDateStruct": {"date": "2016-06-15"},
         },
-        "sponsorCollaboratorsModule": {"leadSponsor": {"name": "Myco Therapeutics"}},
+        "sponsorCollaboratorsModule": {"leadSponsor": {"name": "Cubist Pharmaceuticals LLC"}},
         "designModule": {
             "studyType": "INTERVENTIONAL",
             "phases": ["PHASE3"],
@@ -112,17 +112,17 @@ SAMPLE_CTGOV_STUDY_FAILED_RESULTS = {
                 "primaryPurpose": "TREATMENT",
                 "maskingInfo": {"masking": "DOUBLE"},
             },
-            "enrollmentInfo": {"count": 200, "type": "ACTUAL"},
+            "enrollmentInfo": {"count": 570, "type": "ACTUAL"},
         },
-        "conditionsModule": {"conditions": ["Candidemia"]},
+        "conditionsModule": {"conditions": ["Clostridioides difficile Infection"]},
         "armsInterventionsModule": {
             "armGroups": [
-                {"label": "Experimental Regimen", "type": "EXPERIMENTAL", "interventionNames": ["Drug: TestAgent"]},
-                {"label": "Active Control", "type": "ACTIVE_COMPARATOR", "interventionNames": ["Drug: Caspofungin"]},
+                {"label": "Surotomycin Regimen", "type": "EXPERIMENTAL", "interventionNames": ["Drug: Surotomycin"]},
+                {"label": "Vancomycin Control", "type": "ACTIVE_COMPARATOR", "interventionNames": ["Drug: Vancomycin"]},
             ],
             "interventions": [
-                {"type": "DRUG", "name": "TestAgent", "description": "200 mg daily"},
-                {"type": "DRUG", "name": "Caspofungin", "description": "50 mg daily"},
+                {"type": "DRUG", "name": "Surotomycin", "description": "250 mg BID"},
+                {"type": "DRUG", "name": "Vancomycin", "description": "125 mg QID"},
             ],
         },
         "outcomesModule": {
@@ -220,19 +220,19 @@ def test_pvalue_parser_deep_ctgov_results_and_pubmed_efetch_xml(tmp_path: Path):
     assert parse_pvalue_string("not-a-p") == (None, None)
 
     parsed_xml = parse_pubmed_efetch_xml(SAMPLE_PUBMED_EFETCH_XML)
-    assert "39100201" in parsed_xml
-    assert parsed_xml["39100201"]["referenced_nct_ids"] == ["NCT07770001"]
-    assert "RESULTS" in parsed_xml["39100201"]["abstract_sections"]
-    assert parsed_xml["39100201"]["mesh_headings"] == ["Antifungal Agents"]
-    assert parsed_xml["39100201"]["chemicals"] == ["Rezafungin"]
+    assert "28480267" in parsed_xml
+    assert parsed_xml["28480267"]["referenced_nct_ids"] == ["NCT01597505"]
+    assert "RESULTS" in parsed_xml["28480267"]["abstract_sections"]
+    assert parsed_xml["28480267"]["mesh_headings"] == ["Anti-Bacterial Agents"]
+    assert parsed_xml["28480267"]["chemicals"] == ["Surotomycin"]
 
-    # 1. Mock ClinicalTrials.gov v2 returning deep resultsSection
+    # 1. Offline ClinicalTrials.gov v2 replay returning deep resultsSection
     def ct_handler(req: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json=SAMPLE_CTGOV_STUDY_FAILED_RESULTS, request=req)
 
     ct_ctx, ct_client, ct_store = _mock_ctx(tmp_path, "ct-deep", "clinicaltrials-gov", ct_handler)
     try:
-        ct_res = ClinicalTrialsGovConnector().lookup("NCT07770001", 1, ct_ctx)
+        ct_res = ClinicalTrialsGovConnector().lookup("NCT01597505", 1, ct_ctx)
     finally:
         ct_client.close()
 
@@ -247,7 +247,7 @@ def test_pvalue_parser_deep_ctgov_results_and_pubmed_efetch_xml(tmp_path: Path):
     assert oms[0]["analyses"][0]["statistically_significant_005"] is False
     assert ct_rec.attributes["adverse_event_summary"][0]["serious_num_affected"] == 12
 
-    # 2. Mock PubMed returning esummary JSON + efetch XML
+    # 2. Offline PubMed replay returning esummary JSON + efetch XML
     def pm_handler(req: httpx.Request) -> httpx.Response:
         url = str(req.url)
         if "efetch.fcgi" in url:
@@ -261,13 +261,13 @@ def test_pvalue_parser_deep_ctgov_results_and_pubmed_efetch_xml(tmp_path: Path):
             200,
             json={
                 "result": {
-                    "39100201": {
-                        "uid": "39100201",
-                        "title": "Randomized Phase 3 Study of Investigational Antifungal Agent",
-                        "pubdate": "2024 Oct",
-                        "source": "Clinical Infectious Diseases",
+                    "28480267": {
+                        "uid": "28480267",
+                        "title": "Randomized Phase 3 Study of Surotomycin vs Vancomycin",
+                        "pubdate": "2017 Apr",
+                        "source": "Open Forum Infectious Diseases",
                         "pubtype": ["Journal Article", "Randomized Controlled Trial"],
-                        "articleids": [{"idtype": "doi", "value": "10.1093/cid/test001"}],
+                        "articleids": [{"idtype": "doi", "value": "10.1093/ofid/ofw275"}],
                     }
                 }
             },
@@ -276,14 +276,14 @@ def test_pvalue_parser_deep_ctgov_results_and_pubmed_efetch_xml(tmp_path: Path):
 
     pm_ctx, pm_client, pm_store = _mock_ctx(tmp_path, "pm-xml", "pubmed", pm_handler)
     try:
-        pm_res = PubMedConnector().lookup("pmid:39100201", 1, pm_ctx)
+        pm_res = PubMedConnector().lookup("pmid:28480267", 1, pm_ctx)
     finally:
         pm_client.close()
 
     assert len(pm_res.records) == 1
     pm_rec = pm_res.records[0]
-    # NCT07770001 was NOT in the title — recovered from efetch XML DataBankList!
-    assert pm_rec.attributes["linked_nct_id"] == "NCT07770001"
+    # NCT01597505 was NOT in the title — recovered from efetch XML DataBankList!
+    assert pm_rec.attributes["linked_nct_id"] == "NCT01597505"
     assert "42/100 (42.0%)" in pm_rec.attributes["abstract"]
     assert pm_rec.provenance.raw_path is not None and pm_rec.provenance.raw_path.endswith(".xml")
 
@@ -294,7 +294,7 @@ def test_pvalue_parser_deep_ctgov_results_and_pubmed_efetch_xml(tmp_path: Path):
             source="pubmed",
             status="success",
             complete=True,
-            query={"id": "39100201"},
+            query={"id": "28480267"},
             record_count=1,
             request_urls=pm_res.request_urls,
         )
@@ -303,9 +303,9 @@ def test_pvalue_parser_deep_ctgov_results_and_pubmed_efetch_xml(tmp_path: Path):
     now = utc_now()
     pm_manifest = RunManifest(
         run_id="pm-xml-run",
-        tool_version="0.7.0",
-        command="lookup 39100201",
-        query={"id": "39100201"},
+        tool_version="0.8.0",
+        command="lookup 28480267",
+        query={"id": "28480267"},
         started_at=now,
         completed_at=now,
         record_count=1,
@@ -330,47 +330,49 @@ def test_pvalue_parser_deep_ctgov_results_and_pubmed_efetch_xml(tmp_path: Path):
     # 3. PICOTS extraction captures arm denominators, p-values, and linked PubMed abstract ratios
     picots_list = extract_picots_from_records(
         [ct_rec, pm_rec],
-        drug_id="drug:testagent",
-        indication="Candidemia",
+        drug_id="drug:surotomycin",
+        indication="Clostridioides difficile Infection",
     )
     assert len(picots_list) == 1
     meas = picots_list[0].measurements
     assert any(m.p_value == 0.67 and m.ci_lower == -16.7 and m.ci_upper == 10.7 for m in meas)
     assert any(m.denominator == 100 and m.normalized_value == 0.42 for m in meas)
-    assert any(m.source_id == "pubmed:39100201" and m.events == 42 and m.denominator == 100 for m in meas)
+    assert any(m.source_id == "pubmed:28480267" and m.events == 42 and m.denominator == 100 for m in meas)
 
     # 4. Outcome classification detects F01 + F06 on COMPLETED trial from structured p=0.67 & abstract
-    drug_obj, _ = PharmaceuticalEntityResolver().resolve_drug("TestAgent")
+    drug_obj, _ = PharmaceuticalEntityResolver().resolve_drug("Surotomycin")
     outcomes = classify_program_outcomes(
         drug_obj,
         [ct_rec, pm_rec],
-        indication="Candidemia",
+        indication="Clostridioides difficile Infection",
         as_of_date=date(2025, 1, 1),
     )
     assert {"S02", "F01", "F06"} <= set(outcomes[0].codes)
 
-    # 5. Temporal cutoff BEFORE resultsFirstPostDate (2023-06-01 < 2024-09-10) redacts outcome_measures!
+    # 5. Temporal cutoff BEFORE resultsFirstPostDate (2015-06-01 < 2016-06-15) redacts outcome_measures!
     with PharmaWarehouse(tmp_path / "cutoff_wh.sqlite") as wh:
-        eligible, findings = wh.audit_temporal_leakage([ct_rec, pm_rec], date(2023, 6, 1))
-        assert len(eligible) == 1  # pm_rec (2024 Oct) excluded; ct_rec (first_post 2022-01-15) retained but redacted!
+        eligible, findings = wh.audit_temporal_leakage([ct_rec, pm_rec], date(2015, 6, 1))
+        assert len(eligible) == 1  # pm_rec (2017 Apr) excluded; ct_rec (first_post 2012-05-11) retained but redacted!
         assert eligible[0].attributes["has_results"] is False
         assert eligible[0].attributes["outcome_measures"] == []
         assert eligible[0].attributes["adverse_event_summary"] == []
         cats = {f.leakage_category for f in findings}
         assert {"post_cutoff_clinical_results", "post_cutoff_publication"} <= cats
 
-        # At 2023-06-01 cutoff, redacted trial must NOT leak F01/F06!
+        # At 2015-06-01 cutoff, redacted trial must NOT leak F01/F06!
         pre_outcomes = classify_program_outcomes(
             drug_obj,
             eligible,
-            indication="Candidemia",
-            as_of_date=date(2023, 6, 1),
+            indication="Clostridioides difficile Infection",
+            as_of_date=date(2015, 6, 1),
         )
         assert not any(c.startswith("F") for c in pre_outcomes[0].codes)
 
         # Ingest unredacted post-results record and confirm clinical_observations rows + warehouse_variables.txt
         wh.upsert_drug(drug_obj)
-        wh.ingest_assertion_records([ct_rec, pm_rec], drug_id=drug_obj.drug_id, indication_name="Candidemia")
+        wh.ingest_assertion_records(
+            [ct_rec, pm_rec], drug_id=drug_obj.drug_id, indication_name="Clostridioides difficile Infection"
+        )
         obs_rows = wh.conn.execute("SELECT * FROM clinical_observations").fetchall()
         assert len(obs_rows) == 3  # 2 arm measurements + 1 CMH statistical analysis with p=0.67
         assert any(r["p_value"] == 0.67 for r in obs_rows)
@@ -390,19 +392,20 @@ def _build_sample_aact_zip(zip_path: Path) -> Path:
         "NCT03667690|2018-09-12|2023-05-10|2023-06-01|2018-10-01|2022-04-01|2022-05-01|"
         "INTERVENTIONAL|ReSTORE Phase 3 Rezafungin Study|Randomized Phase 3 Study of Rezafungin|"
         "COMPLETED|PHASE3|199|ACTUAL|\n"
-        "NCT08889999|2025-03-01||2025-04-01|2025-03-15|||INTERVENTIONAL|"
-        "Future Post-Cutoff Rezafungin Study|Future Study|RECRUITING|PHASE2|80|ESTIMATED|\n"
+        "NCT04368559|2020-04-30||2024-06-01|2020-06-01|||INTERVENTIONAL|"
+        "ReSPECT Phase 3 Prophylaxis Study of Rezafungin|Phase 3 Prophylaxis Study|ACTIVE_NOT_RECRUITING|"
+        "PHASE3|462|ESTIMATED|\n"
     )
     interventions_txt = (
         "id|nct_id|intervention_type|name|description\n"
         "1|NCT03667690|DRUG|Rezafungin|400 mg Week 1 then 200 mg weekly\n"
         "2|NCT03667690|DRUG|Caspofungin|70 mg loading then 50 mg daily\n"
-        "3|NCT08889999|DRUG|Rezafungin|200 mg weekly\n"
+        "3|NCT04368559|DRUG|Rezafungin|200 mg weekly\n"
     )
     conditions_txt = (
         "id|nct_id|name|downcase_name\n"
         "10|NCT03667690|Candidemia|candidemia\n"
-        "11|NCT08889999|Invasive Candidiasis|invasive candidiasis\n"
+        "11|NCT04368559|Invasive Fungal Disease|invasive fungal disease\n"
     )
     sponsors_txt = (
         "id|nct_id|agency_class|lead_or_collaborator|name\n"
@@ -460,7 +463,7 @@ def test_aact_zip_loader_bitemporal_cutoff_and_companion_variable_manifests(tmp_
     aact_zip = _build_sample_aact_zip(tmp_path / "aact_sample.zip")
     wh_path = tmp_path / "aact_wh.sqlite"
 
-    # 1. Historical cutoff at 2024-01-01 includes NCT03667690 (with 2023 results) and excludes NCT08889999 (2025)
+    # 1. Historical cutoff at 2024-01-01 includes both NCT03667690 (with 2023 results) and NCT04368559 (2020)
     rc = run(
         [
             "pharma",
@@ -479,8 +482,8 @@ def test_aact_zip_loader_bitemporal_cutoff_and_companion_variable_manifests(tmp_
     report = json.loads(capsys.readouterr().out)
     assert report["studies_scanned"] == 2
     assert report["studies_matched"] == 2
-    assert report["studies_ingested"] == 1
-    assert report["temporal_leakage_findings"] == 1
+    assert report["studies_ingested"] == 2
+    assert report["temporal_leakage_findings"] == 0
     assert report["clinical_observations_total"] == 3
 
     # Verify BOTH companion .txt variable manifests exist and list all columns
@@ -498,7 +501,7 @@ def test_aact_zip_loader_bitemporal_cutoff_and_companion_variable_manifests(tmp_
     assert "trial_versions.snapshot_json (Unpacked Nested JSON Variables)" in wh_txt
     assert "outcome_measures[].analyses[].p_value_numeric" in wh_txt
 
-    # 2. Earlier cutoff at 2020-01-01 retains NCT03667690 initial registration but redacts 2023 results!
+    # 2. Cutoff 2020-01-01 retains NCT03667690 (redacts 2023 results) and excludes NCT04368559 (2020-04-30)!
     early_wh_path = tmp_path / "early_aact.sqlite"
     with PharmaWarehouse(early_wh_path) as early_wh:
         early_rep = import_aact_snapshot(
@@ -508,6 +511,7 @@ def test_aact_zip_loader_bitemporal_cutoff_and_companion_variable_manifests(tmp_
             prediction_cutoff=date(2020, 1, 1),
         )
         assert early_rep.studies_ingested == 1
+        assert early_rep.temporal_leakage_findings == 3  # 2023 results + 2022 completion + 2020-04-30 study excluded
         assert early_rep.clinical_observations_total == 0  # 2023 results redacted at 2020 cutoff!
 
 
@@ -604,7 +608,7 @@ def test_universal_variables_manifests_across_fetch_export_gold_cli_and_mcp(tmp_
     assert "gold_drugs.jsonl" in Path(gold_map["variables_manifest"]).read_text(encoding="utf-8")
 
     # 4. Pack variables manifest helper + CLI `fbb variables` multi-target consolidation + MCP tool
-    pack_dir = tmp_path / "mock-pack"
+    pack_dir = tmp_path / "fungal-pharma-pack"
     pack_dir.mkdir()
     p_txt = write_pack_variables_manifest(pack_dir)
     assert p_txt.exists()

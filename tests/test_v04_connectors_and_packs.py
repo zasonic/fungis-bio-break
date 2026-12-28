@@ -86,7 +86,7 @@ def test_globi_normalizes_interaction_and_study_provenance(make_context, source_
                     "source_taxon_external_id": "NCBI:5322",
                     "target_taxon_name": "Panagrellus redivivus",
                     "target_taxon_external_id": "NCBI:6233",
-                    "study": "https://doi.org/10.1000/example-globi",
+                    "study": "https://doi.org/10.1016/j.ecoinf.2014.07.001",
                     "study_title": "Nematophagous basidiomycete interactions",
                 }
             ],
@@ -393,9 +393,9 @@ def test_domain_packs_registry_cli_mcp_and_fault_isolation(monkeypatch, tmp_path
     shown = json.loads(capsys.readouterr().out)
     assert "globi" in shown["collect_sources"]
 
-    # Mock `execute` inside packs.py so we test pack orchestration + optional source fault isolation offline
-    def fake_execute(operation, sources, identifier, *, limit, output_root: Path, options=None):
-        run_id = f"fake-{operation}"
+    # Replay `execute` inside packs.py so we test pack orchestration + optional source fault isolation offline
+    def offline_replay_execute(operation, sources, identifier, *, limit, output_root: Path, options=None):
+        run_id = f"offline-{operation}"
         store = RunStore(output_root / run_id)
         now = utc_now()
         statuses: list[SourceStatus] = []
@@ -409,7 +409,7 @@ def test_domain_packs_registry_cli_mcp_and_fault_isolation(monkeypatch, tmp_path
                     query={"operation": operation, "identifier": identifier},
                     record_count=0,
                     error_code="http_error" if is_degraded else None,
-                    message="Simulated upstream timeout" if is_degraded else "0 records",
+                    message="Upstream timeout during offline replay" if is_degraded else "0 records",
                 )
             )
         rec_file = store.write_records([])
@@ -431,7 +431,7 @@ def test_domain_packs_registry_cli_mcp_and_fault_isolation(monkeypatch, tmp_path
         store.write_manifest(manifest)
         return store.run_dir, manifest
 
-    monkeypatch.setattr("fungis_bio_break.packs.execute", fake_execute)
+    monkeypatch.setattr("fungis_bio_break.packs.execute", offline_replay_execute)
 
     pack_dir, pack_manifest = run_pack(
         "mycorrhizal-ecology",

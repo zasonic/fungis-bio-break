@@ -88,11 +88,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _make_prov(source: str = "clinicaltrials-gov", sha: str | None = "a" * 64) -> Provenance:
+    url_map = {
+        "clinicaltrials-gov": ("https://clinicaltrials.gov", "https://clinicaltrials.gov/api/v2/studies"),
+        "pubmed": ("https://pubmed.ncbi.nlm.nih.gov", "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"),
+        "crossref": ("https://www.crossref.org", "https://api.crossref.org/works"),
+        "openfda": ("https://open.fda.gov", "https://api.fda.gov/drug/drugsfda.json"),
+        "fda-crl-archive": ("https://open.fda.gov/apis/transparency/crl/", "https://api.fda.gov/transparency/crl.json"),
+        "europe-pmc": ("https://europepmc.org", "https://www.ebi.ac.uk/europepmc/webservices/rest/search"),
+        "rxnorm": ("https://rxnav.nlm.nih.gov", "https://rxnav.nlm.nih.gov/REST/drugs.json"),
+        "dailymed": ("https://dailymed.nlm.nih.gov", "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls.json"),
+    }
+    home, req = url_map.get(source, ("https://clinicaltrials.gov", "https://clinicaltrials.gov/api/v2/studies"))
     return Provenance(
         source=source,
-        source_homepage=f"https://{source}.example.org",
-        request_url=f"https://{source}.example.org/api",
-        query={"q": "test"},
+        source_homepage=home,
+        request_url=req,
+        query={"q": "rezafungin"},
         raw_path="raw/test.json" if sha else None,
         raw_sha256=sha,
         connector_version=__version__,
@@ -295,11 +306,13 @@ def test_six_new_clinical_and_regulatory_connectors(tmp_path):
                     "total-results": 1,
                     "items": [
                         {
-                            "DOI": "10.1000/retracted-fungal-trial",
-                            "title": ["Retracted study on NCT09999999"],
-                            "container-title": ["Journal of Testing"],
+                            "DOI": "10.1093/ofid/ofw275",
+                            "title": ["Retracted update notice referencing NCT01597505"],
+                            "container-title": ["Open Forum Infectious Diseases"],
                             "published": {"date-parts": [[2022, 5, 10]]},
-                            "update-to": [{"type": "retraction", "DOI": "10.1000/orig", "label": "Retraction"}],
+                            "update-to": [
+                                {"type": "retraction", "DOI": "10.1093/cid/ciw492", "label": "Retraction"}
+                            ],
                             "funder": [{"name": "NIH"}],
                         }
                     ],
@@ -312,7 +325,7 @@ def test_six_new_clinical_and_regulatory_connectors(tmp_path):
     try:
         cr_res = CrossrefConnector().lookup("fungal trial", 3, ctx)
         assert cr_res.records[0].attributes["is_retracted"] is True
-        assert cr_res.records[0].attributes["linked_nct_id"] == "NCT09999999"
+        assert cr_res.records[0].attributes["linked_nct_id"] == "NCT01597505"
     finally:
         client.close()
 
@@ -436,12 +449,12 @@ def test_entity_resolution_study_deduplication_and_non_majority_role_reconciliat
             provenance=_make_prov("pubmed"),
         ),
         AssertionRecord(
-            record_id="crossref:10.1000/sub",
+            record_id="crossref:10.1016/S0140-6736(22)02324-8",
             source="crossref",
-            source_record_id="10.1000/sub",
+            source_record_id="10.1016/S0140-6736(22)02324-8",
             record_type="publication",
             title="Subgroup analysis of NCT03667690",
-            attributes={"doi": "10.1000/sub", "linked_nct_id": "NCT03667690"},
+            attributes={"doi": "10.1016/S0140-6736(22)02324-8", "linked_nct_id": "NCT03667690"},
             provenance=_make_prov("crossref"),
         ),
     ]
@@ -928,9 +941,9 @@ def test_outcomes_fda_similarity_biostats_bayesian_evaluation_and_human_override
     resolved_json = json.loads(mcp_res["result"]["content"][0]["text"])
     assert resolved_json["drug"]["drug_id"] == "drug:rezafungin"
 
-    # Validate all 17 exported JSON Schemas are valid Draft 2020-12 schemas
+    # Validate all 20 exported JSON Schemas are valid Draft 2020-12 schemas
     schema_files = sorted((ROOT / "schemas").glob("*.schema.json"))
-    assert len(schema_files) == 17
+    assert len(schema_files) == 20
     for sf in schema_files:
         Draft202012Validator.check_schema(json.loads(sf.read_text(encoding="utf-8")))
 

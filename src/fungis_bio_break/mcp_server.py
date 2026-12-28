@@ -270,11 +270,15 @@ TOOLS: list[dict[str, Any]] = [
         "name": "pharma_resolve_drug",
         "description": (
             "Deterministically resolve a fungal or bacterial pharmaceutical name, brand (e.g. Vowst, Rezzayo), "
-            "development code (e.g. SER-109, CD101), RxCUI, or ChEMBL ID to its canonical drug and microbial lineage."
+            "development code (e.g. SER-109, CD101), RxCUI, or ChEMBL ID to its canonical drug and microbial lineage. "
+            "Set resolve_live=true to dynamically resolve uncataloged drugs via RxNorm, ChEMBL, PubChem, and openFDA."
         ),
         "inputSchema": {
             "type": "object",
-            "properties": {"query": {"type": "string"}},
+            "properties": {
+                "query": {"type": "string"},
+                "resolve_live": {"type": "boolean", "default": False},
+            },
             "required": ["query"],
             "additionalProperties": False,
         },
@@ -358,6 +362,90 @@ TOOLS: list[dict[str, Any]] = [
                 "max_studies": {"type": "integer", "minimum": 1},
             },
             "required": ["snapshot_path"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "pharma_import_orange_book",
+        "description": (
+            "Bulk-load an FDA Orange Book tilde-delimited .zip or directory snapshot (products, patent, exclusivity) "
+            "into PharmaWarehouse with bitemporal cutoff enforcement and automatic .txt variable manifests."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "snapshot_path": {"type": "string"},
+                "warehouse_path": {"type": "string", "default": "runs/pharma/warehouse.sqlite"},
+                "drug_query": {"type": "string"},
+                "cutoff": {"type": "string", "description": "Optional ISO date YYYY-MM-DD"},
+                "max_products": {"type": "integer", "minimum": 1},
+            },
+            "required": ["snapshot_path"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "feeds_list",
+        "description": (
+            "List verified zero-auth RSS 2.0, Atom 1.0, and incremental REST delta feeds configured in "
+            "registry/feeds.yaml, optionally filtered by organism group or commercial-safe license status."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "organism": {
+                    "type": "string",
+                    "enum": ["fungi", "yeast", "bacteria", "archaea"],
+                },
+                "commercial_safe": {"type": "boolean", "default": False},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "crawl_feeds",
+        "description": (
+            "Incrementally crawl curated RSS/Atom/REST delta feeds, arbitrary ad-hoc RSS/Atom URLs, or dynamic "
+            "topic windows with persistent ETag/Last-Modified/seen_ids checkpoints and immutable raw byte capture."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "feeds": {"type": "array", "items": {"type": "string"}},
+                "all_feeds": {"type": "boolean", "default": False},
+                "urls": {"type": "array", "items": {"type": "string"}},
+                "topic": {"type": "string"},
+                "since": {"type": "string", "description": "Optional ISO date YYYY-MM-DD"},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25},
+                "checkpoint_file": {"type": "string", "default": "runs/feeds/feed_checkpoints.json"},
+                "reset_checkpoint": {"type": "boolean", "default": False},
+                "output_root": {"type": "string", "default": "runs/feeds"},
+                "commercial_safe": {"type": "boolean", "default": False},
+                "warehouse_path": {"type": "string"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "compile_database_migration",
+        "description": (
+            "Consolidate pulled RunStore bundles and SQLite PharmaWarehouse files into consolidated.sqlite "
+            "(FK-verified), RFC-4180 CSVs, PostgreSQL 16+/pgvector DDL & \\copy scripts, optional DuckDB/Parquet, "
+            "variables_schema.txt, and migration_manifest.json."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "targets": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+                "output_dir": {"type": "string"},
+                "dialect": {
+                    "type": "string",
+                    "enum": ["all", "postgres", "duckdb", "sqlite"],
+                    "default": "all",
+                },
+                "embedding_dim": {"type": "integer", "minimum": 1, "default": 768},
+            },
+            "required": ["targets", "output_dir"],
             "additionalProperties": False,
         },
     },
@@ -540,7 +628,10 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if name == "pharma_resolve_drug":
         from fungis_bio_break.pharma.resolution import PharmaceuticalEntityResolver
 
-        drug, ambiguous = PharmaceuticalEntityResolver().resolve_drug(str(arguments["query"]))
+        drug, ambiguous = PharmaceuticalEntityResolver().resolve_drug(
+            str(arguments["query"]),
+            resolve_live=bool(arguments.get("resolve_live", False)),
+        )
         return {
             "drug": drug.model_dump(mode="json"),
             "ambiguous_candidates": [a.model_dump(mode="json") for a in ambiguous],
@@ -614,6 +705,83 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
                 max_studies=max_st,
             )
         return aact_rep.model_dump(mode="json")
+
+    if name == "pharma_import_orange_book":
+        from datetime import date as _date
+
+        from fungis_bio_break.pharma.orange_book import import_orange_book_snapshot
+        from fungis_bio_break.pharma.warehouse import PharmaWarehouse
+
+        cutoff_raw = arguments.get("cutoff")
+        cutoff_val = _date.fromisoformat(str(cutoff_raw)) if cutoff_raw else None
+        wh_path = Path(str(arguments.get("warehouse_path", "runs/pharma/warehouse.sqlite")))
+        max_prod = int(arguments["max_products"]) if arguments.get("max_products") is not None else None
+        with PharmaWarehouse(wh_path) as wh:
+            ob_rep = import_orange_book_snapshot(
+                Path(str(arguments["snapshot_path"])),
+                wh,
+                drug_query=str(arguments["drug_query"]) if arguments.get("drug_query") else None,
+                prediction_cutoff=cutoff_val,
+                max_products=max_prod,
+            )
+        return ob_rep.model_dump(mode="json")
+
+    if name == "feeds_list":
+        from fungis_bio_break.feeds import load_feeds
+
+        organism = arguments.get("organism")
+        comm_safe = bool(arguments.get("commercial_safe", False))
+        selected_feeds = [
+            f.model_dump(mode="json")
+            for f in load_feeds().values()
+            if (not organism or organism in f.organism_groups)
+            and (not comm_safe or supports_commercial_safe_execution(get_source(f.source_id))[0])
+        ]
+        return {"count": len(selected_feeds), "feeds": selected_feeds}
+
+    if name == "crawl_feeds":
+        from datetime import date as _date
+
+        from fungis_bio_break.feeds import crawl_feeds
+        from fungis_bio_break.pharma.warehouse import PharmaWarehouse
+
+        since_raw = arguments.get("since")
+        since_val = _date.fromisoformat(str(since_raw)) if since_raw else None
+        raw_feeds = arguments.get("feeds")
+        feed_ids = [str(x) for x in raw_feeds] if isinstance(raw_feeds, list) else None
+        raw_urls = arguments.get("urls")
+        custom_urls = [str(x) for x in raw_urls] if isinstance(raw_urls, list) else None
+        wh_raw = arguments.get("warehouse_path")
+        kwargs: dict[str, Any] = {
+            "all_feeds": bool(arguments.get("all_feeds", False)),
+            "custom_urls": custom_urls,
+            "topic": str(arguments["topic"]) if arguments.get("topic") else None,
+            "since": since_val,
+            "limit": int(arguments.get("limit", 25)),
+            "checkpoint_file": Path(str(arguments.get("checkpoint_file", "runs/feeds/feed_checkpoints.json"))),
+            "reset_checkpoint": bool(arguments.get("reset_checkpoint", False)),
+            "output_root": Path(str(arguments.get("output_root", "runs/feeds"))),
+            "commercial_safe": bool(arguments.get("commercial_safe", False)),
+        }
+        if wh_raw:
+            with PharmaWarehouse(Path(str(wh_raw))) as wh:
+                _, crawl_rep = crawl_feeds(feed_ids, warehouse=wh, **kwargs)
+        else:
+            _, crawl_rep = crawl_feeds(feed_ids, **kwargs)
+        return crawl_rep.model_dump(mode="json")
+
+    if name == "compile_database_migration":
+        from fungis_bio_break.migrate import compile_migration_bundle
+
+        raw_targets = [Path(str(p)) for p in (arguments.get("targets") or [])]
+        dialect_val = str(arguments.get("dialect", "all"))
+        mig_rep = compile_migration_bundle(
+            raw_targets,
+            output_dir=Path(str(arguments["output_dir"])),
+            dialect=dialect_val,  # type: ignore[arg-type]
+            embedding_dim=int(arguments.get("embedding_dim", 768)),
+        )
+        return mig_rep.model_dump(mode="json")
 
     raise ValueError(f"Unknown MCP tool '{name}'")
 

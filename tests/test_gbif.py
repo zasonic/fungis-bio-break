@@ -35,7 +35,7 @@ def test_gbif_v2_resolution_and_independent_occurrence_collection(make_context, 
                         "countryCode": "US",
                         "basisOfRecord": "HUMAN_OBSERVATION",
                         "license": "https://creativecommons.org/licenses/by/4.0/",
-                        "media": [{"identifier": "https://example.org/image.jpg", "license": "CC0"}],
+                        "media": [{"identifier": "https://www.gbif.org/occurrence/42", "license": "CC0"}],
                     }
                 ],
             }

@@ -94,15 +94,28 @@ jobs:
           fbb pharma roles
           fbb pharma resolve "Vowst"
           fbb lookup rxnorm "rezafungin" --output-root smoke-runs/pharma-rxnorm
+          fbb lookup fda-crl-archive "NDA 208564" --output-root smoke-runs/pharma-crl
           fbb pharma investigate "SER-109" --limit 2 --warehouse smoke-runs/pharma/warehouse.sqlite --output-dir smoke-runs/pharma/runs --dashboard smoke-runs/pharma/dashboard.html
           test -s smoke-runs/pharma/dashboard.html
           test -s smoke-runs/pharma/warehouse_variables.txt
-          for d in smoke-runs/pharma-rxnorm/* smoke-runs/pharma/runs/*; do
+          for d in smoke-runs/pharma-rxnorm/* smoke-runs/pharma-crl/* smoke-runs/pharma/runs/*; do
             fbb verify "$d"
             test -s "$d/variables_schema.txt"
           done
           fbb variables smoke-runs/resolve smoke-runs/fetched smoke-runs/pharma/warehouse.sqlite --output smoke-runs/consolidated_variables_schema.txt
           test -s smoke-runs/consolidated_variables_schema.txt
+      - name: Exercise Wave 8 RSS/Atom feed crawler and database migration compiler
+        run: |
+          fbb feeds list
+          fbb feeds crawl fda-drugs-whats-new-rss --limit 2 --output-root smoke-runs/feeds --checkpoint-file smoke-runs/feeds/ckpt.json
+          for d in smoke-runs/feeds/feeds-*; do
+            fbb verify "$d"
+            test -s "$d/variables_schema.txt"
+          done
+          fbb migrate smoke-runs/resolve smoke-runs/pharma/warehouse.sqlite --output-dir smoke-runs/migrated
+          test -s smoke-runs/migrated/postgres_pgvector_schema.sql
+          test -s smoke-runs/migrated/variables_schema.txt
+          test -s smoke-runs/migrated/migration_manifest.json
       - name: Upload smoke evidence
         if: always()
         uses: actions/upload-artifact@v4

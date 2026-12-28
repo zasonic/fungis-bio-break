@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fungis-bio-break"
-version = "0.7.0"
+version = "0.8.0"
 description = "Provenance-first fungal, yeast, and bacterial biodiversity and pharmaceutical research intelligence platform"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -77,6 +77,7 @@ packages = ["src/fungis_bio_break"]
 "registry/models.yaml" = "fungis_bio_break/data/models.yaml"
 "registry/fda_framework.yaml" = "fungis_bio_break/data/fda_framework.yaml"
 "registry/pharma_benchmark.yaml" = "fungis_bio_break/data/pharma_benchmark.yaml"
+"registry/feeds.yaml" = "fungis_bio_break/data/feeds.yaml"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

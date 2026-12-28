@@ -103,7 +103,7 @@
       "type": "string"
     },
     "tool_version": {
-      "default": "0.7.0",
+      "default": "0.8.0",
       "title": "Tool Version",
       "type": "string"
     },

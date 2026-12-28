@@ -1,0 +1,172 @@
+{
+  "$defs": {
+    "MigrationTableSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "table_name": {
+          "title": "Table Name",
+          "type": "string"
+        },
+        "row_count": {
+          "title": "Row Count",
+          "type": "integer"
+        },
+        "column_count": {
+          "title": "Column Count",
+          "type": "integer"
+        },
+        "csv_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Csv Path"
+        },
+        "parquet_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parquet Path"
+        }
+      },
+      "required": [
+        "table_name",
+        "row_count",
+        "column_count"
+      ],
+      "title": "MigrationTableSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool_version": {
+      "default": "0.8.0",
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "generated_at": {
+      "title": "Generated At",
+      "type": "string"
+    },
+    "dialect": {
+      "enum": [
+        "all",
+        "postgres",
+        "duckdb",
+        "sqlite"
+      ],
+      "title": "Dialect",
+      "type": "string"
+    },
+    "embedding_dim": {
+      "title": "Embedding Dim",
+      "type": "integer"
+    },
+    "input_targets": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Input Targets",
+      "type": "array"
+    },
+    "sqlite_sources_merged": {
+      "title": "Sqlite Sources Merged",
+      "type": "integer"
+    },
+    "run_bundles_merged": {
+      "title": "Run Bundles Merged",
+      "type": "integer"
+    },
+    "consolidated_sqlite": {
+      "title": "Consolidated Sqlite",
+      "type": "string"
+    },
+    "postgres_schema_sql": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Postgres Schema Sql"
+    },
+    "postgres_copy_sql": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Postgres Copy Sql"
+    },
+    "duckdb_path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Duckdb Path"
+    },
+    "variables_manifest_txt": {
+      "title": "Variables Manifest Txt",
+      "type": "string"
+    },
+    "foreign_key_violations": {
+      "default": 0,
+      "title": "Foreign Key Violations",
+      "type": "integer"
+    },
+    "total_rows": {
+      "default": 0,
+      "title": "Total Rows",
+      "type": "integer"
+    },
+    "tables": {
+      "items": {
+        "$ref": "#/$defs/MigrationTableSummary"
+      },
+      "title": "Tables",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generated_at",
+    "dialect",
+    "embedding_dim",
+    "input_targets",
+    "sqlite_sources_merged",
+    "run_bundles_merged",
+    "consolidated_sqlite",
+    "variables_manifest_txt"
+  ],
+  "title": "MigrationBundleManifest",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/migration-bundle-manifest.schema.json"
+}

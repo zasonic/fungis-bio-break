@@ -10,7 +10,7 @@ description: >-
 
 # Fungi's Bio Break (`fbb`)
 
-Use `fbb` to route across **121 reviewed biological and pharmaceutical resources**, execute bounded queries across **25 zero-auth connectors**, pin **32 Hugging Face biological and medical foundation models**, build explicit **SSSOM taxonomy crosswalks**, run the **22-step bitemporal fungal & bacterial pharmaceutical research intelligence workflow**, export **FAIR data packages**, and cryptographically verify every captured byte.
+Use `fbb` to route across **121 reviewed biological and pharmaceutical resources**, execute bounded queries across **26 zero-auth connectors**, crawl **11 live RSS/Atom/REST delta feeds**, pin **32 Hugging Face biological and medical foundation models**, build explicit **SSSOM taxonomy crosswalks**, run the **22-step bitemporal fungal & bacterial pharmaceutical research intelligence workflow**, compile **SQLite/CSV/PostgreSQL+pgvector/DuckDB migration bundles**, export **FAIR data packages**, and cryptographically verify every captured byte.
 
 ## Core Scientific & Provenance Invariants
 
@@ -22,12 +22,13 @@ Use `fbb` to route across **121 reviewed biological and pharmaceutical resources
 
 ## Standard Workflows
 
-### 1. Discover Atlas Sources, Recipes, Domain Packs, and Foundation Models
+### 1. Discover Atlas Sources, Recipes, Feeds, Domain Packs, and Foundation Models
 
 ```bash
 fbb sources validate
 fbb sources list --organism fungi --connector live
 fbb sources list --organism bacteria --commercial-safe
+fbb feeds list
 fbb pack list
 fbb models list --commercial-safe
 ```
@@ -44,16 +45,19 @@ fbb pack run prokaryote-strains "Escherichia coli" --limit 5 --commercial-safe -
 fbb verify runs/pack-prokaryote-strains-<timestamp> --commercial-safe
 ```
 
-### 3. Fungal & Bacterial Pharmaceutical Research Intelligence (`v0.7.0`)
+### 3. Fungal & Bacterial Pharmaceutical Intelligence, Feeds, & Migration (`v0.8.0`)
 
 ```bash
 fbb pharma hardware
 fbb pharma roles
-fbb pharma resolve "Vowst"
-fbb pharma investigate "SER-109" --cutoff 2026-12-27 --dashboard runs/pharma/dashboard.html
+fbb pharma resolve "cefiderocol" --live
+fbb pharma investigate "SER-109" --cutoff 2026-12-28 --dashboard runs/pharma/dashboard.html
 fbb pharma import-aact /path/to/aact_pipe_export.zip --drug "rezafungin" --cutoff 2024-01-01
-fbb pharma benchmark --limit 4 --dashboard runs/pharma-benchmark/dashboard.html
+fbb pharma import-orange-book /path/to/orange_book.zip --drug "rezafungin" --cutoff 2024-01-01
+fbb pharma benchmark --limit 5 --dashboard runs/pharma-benchmark/dashboard.html
+fbb feeds crawl fda-drugs-whats-new-rss,openfda-crl-delta-api --limit 5 --warehouse runs/pharma/warehouse.sqlite
 fbb variables runs/ --output runs/consolidated_variables_schema.txt
+fbb migrate runs/ --output-dir runs/migrated --dialect all
 ```
 
 ### 4. Targeted Name Resolution, Collection, & Chemical/Clinical Lookups
@@ -65,6 +69,7 @@ fbb compound "BSYNRYMUTXBXSQ-UHFFFAOYSA-N" --namespace inchikey
 fbb lookup chembl "fluconazole" --limit 5
 fbb lookup clinicaltrials-gov "NCT03183128"
 fbb lookup openfda "ibrexafungerp"
+fbb lookup fda-crl-archive "NDA 208564"
 fbb lookup dailymed "VOWST"
 fbb lookup rxnorm "rezafungin"
 ```

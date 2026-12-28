@@ -8,10 +8,13 @@ vs CMC vs commercial) and enforcing zero missing-outcome-as-failure classificati
 from __future__ import annotations
 
 import hashlib
+import re
 from datetime import date
 
 from fungis_bio_break.models import AssertionRecord
 from fungis_bio_break.pharma.models import CanonicalDrug, FailureScope, OutcomeClassification, OutcomeCode
+
+NI_MARGIN_RE = re.compile(r"(?:>=|≥|>|at least)\s*(-?\d+(?:\.\d+)?)\s*%", re.IGNORECASE)
 
 ACTIVE_TRIAL_STATUSES = frozenset(
     {"RECRUITING", "NOT_YET_RECRUITING", "ACTIVE_NOT_RECRUITING", "ENROLLING_BY_INVITATION", "ACTIVE_AT_CUTOFF"}
@@ -28,9 +31,10 @@ def classify_program_outcomes(
     """Derive multi-label S/F/U outcome classifications strictly from available primary records."""
 
     trials = [r for r in records if r.source in {"clinicaltrials-gov", "aact"}]
-    approvals = [r for r in records if r.record_type == "fda_approval"]
+    approvals = [r for r in records if r.record_type in {"fda_approval", "fda_orange_book_product"}]
     labels = [r for r in records if r.record_type == "fda_spl_label"]
     enforcements = [r for r in records if r.record_type == "fda_enforcement"]
+    crls = [r for r in records if r.record_type == "fda_crl"]
     pubs = [r for r in records if r.source in {"pubmed", "europe-pmc", "openalex", "crossref"}]
 
     if not records:
@@ -56,11 +60,11 @@ def classify_program_outcomes(
     rationales: list[str] = []
     failure_scope: FailureScope = "NONE"
 
-    # 1. Regulatory approvals (CDER Drugs@FDA or CBER/DailyMed SPL for approved BLA/NDA)
+    # 1. Regulatory approvals (CDER Drugs@FDA, Orange Book, or CBER/DailyMed SPL for approved BLA/NDA)
     if approvals or (labels and drug.fda_application_numbers):
         codes.extend(["S01", "S02", "S03"])
         supporting_ids.extend(r.record_id for r in [*approvals, *labels][:4])
-        rationales.append("Documented FDA marketing authorization / SPL prescribing record.")
+        rationales.append("Documented FDA marketing authorization / Orange Book / SPL prescribing record.")
 
     # 2. Clinical trial stage completion, pending status, and structured resultsSection analyses
     completed_trials = [t for t in trials if str(t.attributes.get("overall_status") or "").upper() == "COMPLETED"]
@@ -83,7 +87,9 @@ def classify_program_outcomes(
         if len(completed_trials) >= 5 and ("S03" in codes):
             codes.append("S05")
 
-    # 2b. Evaluate structured resultsSection.outcomeMeasuresModule PRIMARY analyses (p-values & non-inferiority)
+    # 2b. Evaluate structured resultsSection.outcomeMeasuresModule PRIMARY analyses (p-values & NI margins)
+    met_trial_ids: list[str] = []
+    failed_trial_ids: list[str] = []
     for t_rec in trials:
         outcome_measures = [om for om in (t_rec.attributes.get("outcome_measures") or []) if isinstance(om, dict)]
         primary_oms = [om for om in outcome_measures if str(om.get("type") or "").upper() == "PRIMARY"]
@@ -103,10 +109,11 @@ def classify_program_outcomes(
             om_nonsig_all = True
             saw_decision_signal = False
             for ana in analyses:
+                ni_comment = str(ana.get("non_inferiority_comment") or "")
                 comment_blob = " ".join(
                     str(x)
                     for x in (
-                        ana.get("non_inferiority_comment"),
+                        ni_comment,
                         ana.get("statistical_comment"),
                         ana.get("p_value_comment"),
                         ana.get("estimate_comment"),
@@ -121,15 +128,35 @@ def classify_program_outcomes(
                         "failed to demonstrate",
                         "failed to meet",
                         "not non-inferior",
+                        "not noninferior",
                         "inferior to",
                     )
                 )
                 sig_flag = ana.get("statistically_significant_005")
                 p_raw = ana.get("p_value_raw") or ana.get("p_value_numeric")
+                ci_low = ana.get("ci_lower")
+                ni_type = str(ana.get("non_inferiority_type") or "").upper()
+
                 if explicit_fail_comment:
                     saw_decision_signal = True
                     om_nonsig_all = True
                     failed_p_notes.append(f"{t_rec.source_record_id} '{om_title[:50]}' ({comment_blob[:80]})")
+                elif "NON_INFERIORITY" in ni_type and isinstance(ci_low, (int, float)):
+                    margin_match = NI_MARGIN_RE.search(ni_comment)
+                    if margin_match:
+                        margin = float(margin_match.group(1))
+                        saw_decision_signal = True
+                        if float(ci_low) < margin:
+                            om_nonsig_all = True
+                            failed_p_notes.append(
+                                f"{t_rec.source_record_id} '{om_title[:50]}' (CI lower {ci_low} < margin {margin}%)"
+                            )
+                        else:
+                            om_sig_any = True
+                            om_nonsig_all = False
+                            met_p_notes.append(
+                                f"{t_rec.source_record_id} '{om_title[:50]}' (CI lower {ci_low} >= margin {margin}%)"
+                            )
                 elif sig_flag is True:
                     saw_decision_signal = True
                     om_sig_any = True
@@ -145,13 +172,16 @@ def classify_program_outcomes(
                 elif om_nonsig_all:
                     trial_failed_primary = True
 
-        if trial_met_primary and "S01" not in codes:
-            codes.append("S01")
-            supporting_ids.append(t_rec.record_id)
-            rationales.append(
-                f"Structured resultsSection primary endpoint achieved: {'; '.join(met_p_notes[:2])}."
-            )
+        if trial_met_primary:
+            met_trial_ids.append(t_rec.source_record_id)
+            if "S01" not in codes:
+                codes.append("S01")
+                supporting_ids.append(t_rec.record_id)
+                rationales.append(
+                    f"Structured resultsSection primary endpoint achieved: {'; '.join(met_p_notes[:2])}."
+                )
         if trial_failed_primary and not trial_met_primary:
+            failed_trial_ids.append(t_rec.source_record_id)
             if "F01" not in codes:
                 codes.append("F01")
             if "F06" not in codes:
@@ -164,12 +194,19 @@ def classify_program_outcomes(
                 f"{'; '.join(failed_p_notes[:2])}."
             )
 
+    if met_trial_ids and failed_trial_ids and "F10" not in codes:
+        codes.append("F10")
+        rationales.append(
+            f"Discordant pivotal replication: met ({', '.join(met_trial_ids[:2])}) vs "
+            f"failed ({', '.join(failed_trial_ids[:2])})."
+        )
+
     if active_trials:
         codes.append("U01")
         supporting_ids.extend(t.record_id for t in active_trials[:3])
         rationales.append(f"{len(active_trials)} clinical investigation(s) remain ongoing/pending as of {as_of_date}.")
 
-    # 3. Inspect corpus text (including PubMed efetch XML abstracts) & enforcement records for F01-F12 mechanisms
+    # 3. Inspect corpus text (including PubMed efetch XML abstracts & CRL excerpts) for F01-F12 mechanisms
     corpus_text = " ".join(
         " ".join(
             str(x)
@@ -179,10 +216,11 @@ def classify_program_outcomes(
                 r.attributes.get("reason_for_recall"),
                 r.attributes.get("brief_summary"),
                 r.attributes.get("abstract"),
+                r.attributes.get("text_excerpt"),
             )
             if x
         )
-        for r in [*trials, *enforcements, *pubs]
+        for r in [*trials, *enforcements, *crls, *pubs]
     ).lower()
 
     if enforcements or "cross-contamination" in corpus_text or "cross contamination" in corpus_text:
@@ -191,8 +229,23 @@ def classify_program_outcomes(
         supporting_ids.extend(r.record_id for r in enforcements[:2])
         rationales.append("Documented FDA Module 3 CMC / manufacturing cross-contamination or enforcement action.")
 
-    if "complete response letter" in corpus_text:
-        codes.append("F09")
+    if crls or "complete response letter" in corpus_text:
+        if "F09" not in codes:
+            codes.append("F09")
+        supporting_ids.extend(r.record_id for r in crls[:2])
+        for crl in crls:
+            for df in crl.attributes.get("deficiencies") or []:
+                if not isinstance(df, dict):
+                    continue
+                cat = str(df.get("category") or "")
+                if cat == "CMC_MANUFACTURING" and "F08" not in codes:
+                    codes.append("F08")
+                elif cat == "CLINICAL_EFFICACY" and "F01" not in codes:
+                    codes.append("F01")
+                elif cat == "CLINICAL_SAFETY" and "F02" not in codes:
+                    codes.append("F02")
+                elif cat == "BIOSTATISTICS_DESIGN" and "F06" not in codes:
+                    codes.append("F06")
         if failure_scope == "NONE":
             failure_scope = "REGULATORY_SUBMISSION"
         rationales.append("Documented FDA Complete Response Letter requiring additional regulatory evidence.")
@@ -224,7 +277,17 @@ def classify_program_outcomes(
             if failure_scope == "NONE":
                 failure_scope = "COMMERCIAL_DECISION"
             rationales.append(f"Commercial/strategic discontinuation on {st.source_record_id}: {why[:120]}")
-        elif any(k in why for k in ("futility", "efficacy", "lack of benefit", "did not meet", "non-inferiority")):
+        elif any(
+            k in why
+            for k in (
+                "futility",
+                "efficacy",
+                "lack of benefit",
+                "did not meet",
+                "non-inferiority",
+                "noninferiority",
+            )
+        ):
             codes.append("F01")
             if completed_trials:
                 codes.append("F10")
@@ -238,6 +301,9 @@ def classify_program_outcomes(
     negative_abstract_phrases = (
         "did not meet",
         "failed to demonstrate non-inferiority",
+        "failed to demonstrate noninferiority",
+        "failed to meet the criteria for noninferiority",
+        "failed to meet the criteria for non-inferiority",
         "failed to meet the primary endpoint",
         "failed to achieve the primary endpoint",
         "did not achieve statistical significance",

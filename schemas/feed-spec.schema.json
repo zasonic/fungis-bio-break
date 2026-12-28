@@ -1,0 +1,76 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "protocol": {
+      "enum": [
+        "rss_atom",
+        "ctgov_delta_api",
+        "openfda_crl_delta_api",
+        "europe_pmc_delta_api",
+        "pubmed_edat_delta_api"
+      ],
+      "title": "Protocol",
+      "type": "string"
+    },
+    "feed_url": {
+      "title": "Feed Url",
+      "type": "string"
+    },
+    "default_params": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Default Params",
+      "type": "object"
+    },
+    "topic_category": {
+      "title": "Topic Category",
+      "type": "string"
+    },
+    "organism_groups": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Organism Groups",
+      "type": "array"
+    },
+    "license": {
+      "title": "License",
+      "type": "string"
+    },
+    "license_verified": {
+      "default": true,
+      "title": "License Verified",
+      "type": "boolean"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "source_id",
+    "title",
+    "protocol",
+    "feed_url",
+    "topic_category",
+    "license"
+  ],
+  "title": "FeedSpec",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/feed-spec.schema.json"
+}

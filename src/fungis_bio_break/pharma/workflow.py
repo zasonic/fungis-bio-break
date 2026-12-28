@@ -130,10 +130,10 @@ def collect_live_pharma_records(
         for rec in _load_records_from_run_dir(run_dir):
             collected[rec.record_id] = rec
 
-    # 2. openFDA + DailyMed across canonical name and primary brand name
+    # 2. openFDA + FDA CRL Archive + DailyMed across canonical name and primary brand name
     reg_terms = list(dict.fromkeys([drug_query, *(brand_queries or [])[:1]]))
     for term in reg_terms:
-        for src in ("openfda", "dailymed"):
+        for src in ("openfda", "fda-crl-archive", "dailymed"):
             run_dir, _ = execute(
                 "lookup",
                 [src],
@@ -164,6 +164,23 @@ def collect_live_pharma_records(
     return list(collected.values())
 
 
+def _infer_stage_from_records(records: list[AssertionRecord]) -> str:
+    if any(r.record_type in {"fda_approval", "fda_orange_book_product"} for r in records):
+        return "NDA_BLA"
+    phases = [
+        str(r.attributes.get("phase") or "").upper()
+        for r in records
+        if r.source in {"clinicaltrials-gov", "aact"}
+    ]
+    if any("PHASE3" in p for p in phases):
+        return "PHASE3"
+    if any("PHASE2" in p for p in phases):
+        return "PHASE2"
+    if any("PHASE1" in p for p in phases):
+        return "PHASE1"
+    return "PHASE2"
+
+
 def run_research_lifecycle(
     drug_query: str,
     *,
@@ -183,13 +200,46 @@ def run_research_lifecycle(
     mgr = model_manager or SequentialModelManager(permissive_only=commercial_safe or True)
     mgr.register_in_warehouse(warehouse)
 
-    # Step 1-3 & 5: Entity resolution + question & cutoff definition
+    # Step 1-3 & 5: Entity resolution (live APIs when uncataloged & collect_live=True) + question & cutoff
     resolver = PharmaceuticalEntityResolver()
-    drug, ambiguous = resolver.resolve_drug(drug_query)
+    drug, ambiguous = resolver.resolve_drug(
+        drug_query,
+        resolve_live=collect_live and precollected_records is None,
+        output_root=output_root,
+        commercial_safe=commercial_safe,
+    )
     bench_specs = load_benchmark_programs()
     bench = bench_specs.get(drug.drug_id)
-    resolved_indication = indication or (bench.primary_indication if bench else "Unspecified clinical indication")
-    dev_stage = bench.development_stage if bench else "PHASE2"
+
+    # Step 4: Evidence collection (live or offline precollected) + Step 3 temporal cutoff filter
+    raw_records: list[AssertionRecord] = list(precollected_records or [])
+    if collect_live and precollected_records is None:
+        raw_records = collect_live_pharma_records(
+            drug.canonical_name,
+            brand_queries=drug.brand_names,
+            code_queries=drug.development_codes,
+            limit=limit,
+            commercial_safe=commercial_safe,
+            output_root=output_root,
+        )
+
+    eligible_records, leakage_findings = warehouse.audit_temporal_leakage(raw_records, cutoff)
+
+    # Dynamically infer indication & stage from eligible primary records when not passed explicitly
+    inferred_ind: str | None = None
+    for rec in eligible_records:
+        if rec.source in {"clinicaltrials-gov", "aact"}:
+            conds = rec.attributes.get("conditions") or []
+            if conds:
+                inferred_ind = str(conds[0])
+                break
+    resolved_indication = (
+        indication
+        or (bench.primary_indication if bench else None)
+        or inferred_ind
+        or "Unspecified clinical indication"
+    )
+    dev_stage = bench.development_stage if bench else _infer_stage_from_records(eligible_records)
 
     warehouse.upsert_drug(drug, valid_from=date(1970, 1, 1))
 
@@ -219,19 +269,6 @@ def run_research_lifecycle(
             ),
         )
 
-    # Step 4: Evidence collection (live or offline precollected) + Step 3 temporal cutoff filter
-    raw_records: list[AssertionRecord] = list(precollected_records or [])
-    if collect_live and precollected_records is None:
-        raw_records = collect_live_pharma_records(
-            drug.canonical_name,
-            brand_queries=drug.brand_names,
-            code_queries=drug.development_codes,
-            limit=limit,
-            commercial_safe=commercial_safe,
-            output_root=output_root,
-        )
-
-    eligible_records, leakage_findings = warehouse.audit_temporal_leakage(raw_records, cutoff)
     warehouse.ingest_assertion_records(eligible_records, drug_id=drug.drug_id, indication_name=resolved_indication)
 
     # Verify zero post-filter temporal leakage remains!
@@ -362,7 +399,7 @@ def run_research_lifecycle(
             indication=resolved_indication,
             target_event="clinical_endpoint_or_regulatory_milestone",
             forecaster_name=forecaster_name,
-            forecaster_version="0.7.0",
+            forecaster_version="0.8.0",
             prediction_cutoff=cutoff,
             predicted_probability=(
                 dim_obj.prior_mean if forecaster_name == "historical_stage_prior" else dim_obj.posterior_mean

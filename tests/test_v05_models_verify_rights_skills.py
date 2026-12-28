@@ -227,8 +227,8 @@ def test_commercial_safe_rights_across_sources_gbif_inaturalist_and_fetch(make_c
                         "license_code": "cc-by",
                         "taxon": {"id": 48494, "name": "Pleurotus ostreatus"},
                         "photos": [
-                            {"id": 1, "license_code": "cc-by", "url": "https://example.org/1.jpg"},
-                            {"id": 2, "license_code": None, "url": "https://example.org/2.jpg"},
+                            {"id": 1, "license_code": "cc-by", "url": "https://www.inaturalist.org/photos/1"},
+                            {"id": 2, "license_code": None, "url": "https://www.inaturalist.org/photos/2"},
                         ],
                     },
                     {
@@ -436,8 +436,8 @@ def test_verify_pack_and_fetch_bundles_with_commercial_safe(monkeypatch, tmp_pat
     assert fetch_ver.commercial_safe is True
 
     # 2. Commercial-safe pack execution + pack bundle verification + record rights audit
-    def fake_pack_execute(operation, sources, identifier, *, limit, output_root: Path, options=None):
-        run_id = f"fake-{operation}"
+    def offline_pack_execute(operation, sources, identifier, *, limit, output_root: Path, options=None):
+        run_id = f"offline-{operation}"
         store = RunStore(output_root / run_id)
         now = utc_now()
         raw = store.save_raw("gbif", operation, "https://api.gbif.org/v1/occurrence/search", b'{"results":[]}')
@@ -524,7 +524,7 @@ def test_verify_pack_and_fetch_bundles_with_commercial_safe(monkeypatch, tmp_pat
         store.write_manifest(manifest)
         return store.run_dir, manifest
 
-    monkeypatch.setattr("fungis_bio_break.packs.execute", fake_pack_execute)
+    monkeypatch.setattr("fungis_bio_break.packs.execute", offline_pack_execute)
     pack_dir, pack_manifest = run_pack(
         "mycorrhizal-ecology",
         "Pleurotus ostreatus",

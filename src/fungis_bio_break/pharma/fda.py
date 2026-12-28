@@ -108,13 +108,18 @@ def evaluate_fda_ectd_completeness(
     forms = [FDAFormSpec.model_validate(f) for f in fw["fda_forms"] if stage in f["applicable_stages"]]
     guidances = [GuidanceReference.model_validate(g) for g in fw["guidance_references"]]
 
-    trials = [r for r in records if r.source == "clinicaltrials-gov"]
+    trials = [r for r in records if r.source in {"clinicaltrials-gov", "aact"}]
     pubs = [r for r in records if r.source in {"pubmed", "europe-pmc", "openalex", "crossref"}]
-    approvals = [r for r in records if r.record_type == "fda_approval"]
+    approvals = [r for r in records if r.record_type in {"fda_approval", "fda_orange_book_product"}]
     labels = [r for r in records if r.record_type == "fda_spl_label"]
     enforcements = [r for r in records if r.record_type == "fda_enforcement"]
+    crls = [r for r in records if r.record_type == "fda_crl"]
 
     deficiencies = [f"{r.source_record_id}: {r.attributes.get('reason_for_recall') or r.title}" for r in enforcements]
+    deficiencies.extend(
+        f"{r.source_record_id}: CRL ({', '.join(d['category'] for d in (r.attributes.get('deficiencies') or []))})"
+        for r in crls
+    )
 
     mod_assessments: list[ECTDModuleAssessment] = []
     unresolved: list[str] = []
@@ -132,9 +137,9 @@ def evaluate_fda_ectd_completeness(
                 sids.extend(r.record_id for r in trials[:3])
             else:
                 miss.append("ClinicalTrials.gov registration record (Form 3674 anchor)")
-            if approvals or labels or drug.fda_application_numbers:
-                avail.append("Regional US prescribing / SPL / application record present")
-                sids.extend(r.record_id for r in [*approvals, *labels][:3])
+            if approvals or labels or crls or drug.fda_application_numbers:
+                avail.append("Regional US prescribing / SPL / application / CRL correspondence record present")
+                sids.extend(r.record_id for r in [*approvals, *labels, *crls][:3])
             elif stage in {"NDA_BLA", "POST_APPROVAL"}:
                 miss.append("Public FDA approval or DailyMed/openFDA SPL package (Form 356h output)")
 

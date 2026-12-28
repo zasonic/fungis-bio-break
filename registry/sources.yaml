@@ -2820,7 +2820,7 @@ sources:
   notes: Does not cover CBER/CDER biologics (inspect FDA Purple Book for recombinant biologics and LBPs).
 - id: fda-crl-archive
   name: FDA Complete Response Letters (CRL) Open Archive
-  homepage: https://open.fda.gov/apis/other/
+  homepage: https://open.fda.gov/apis/transparency/crl/
   documentation: https://www.fda.gov/drugs/nda-and-bla-approvals
   modalities:
   - regulatory
@@ -2831,9 +2831,9 @@ sources:
   - bacteria
   identifiers:
   - NDA/BLA number
-  access: mixed
+  access: api
   auth: none
-  connector: registry-only
+  connector: lookup
   license: Public domain (U.S. FDA disclosed regulatory correspondence)
   license_verified: true
   organism_scope: Publicly released FDA Complete Response Letters documenting clinical efficacy, safety, statistical, and Module 3 CMC deficiencies

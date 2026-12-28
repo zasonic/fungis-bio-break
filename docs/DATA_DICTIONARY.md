@@ -32,5 +32,16 @@ A pharmaceutical never carries a single universal success flag; indication-speci
 Every database pull, dataset download, domain pack, FAIR/DuckDB export, AACT snapshot import, and `PharmaWarehouse` materialization automatically writes a companion `.txt` schema catalog (`variables_schema.txt` inside bundle directories, or `<db_stem>_variables.txt` alongside `.sqlite` databases):
 
 - **Pipe-aligned machine- and human-readable columns:** `ordinal | variable_or_column | data_type | nullable_or_coverage | key_or_constraint | upstream_source | consolidation_target`.
-- **Deep JSON & XML unpacking:** recursively catalogs nested `records.jsonl -> attributes.*` paths, Bronze `raw/<source>/*.json` & `*.xml` fields, `.zip` archive table columns (including CTTI AACT pipe-delimited snapshots), and SQLite `*_json` payload subfields.
+- **Deep JSON, XML, & Delimited Snapshot unpacking:** recursively catalogs nested `records.jsonl -> attributes.*` paths, Bronze `raw/<source>/*.json` & `*.xml` fields, `.zip` archive table columns (including CTTI AACT pipe-delimited `|` and FDA Orange Book tilde-delimited `~` snapshots), and SQLite `*_json` payload subfields.
 - **Cross-database consolidation:** `fbb variables <targets...> --output consolidated_variables_schema.txt` (or MCP `export_variables_txt`) merges multiple pulled databases and warehouses into a single master migration manifest.
+
+## Automated Database Migration & Consolidation Target (`src/fungis_bio_break/migrate.py`)
+
+`fbb migrate <targets...> --output-dir <DIR> [--dialect {all,postgres,duckdb,sqlite}] [--embedding-dim 768]` (and MCP `compile_database_migration`) consolidates heterogeneous `RunStore` bundles (`records.jsonl`), domain packs, and SQLite `PharmaWarehouse` files into:
+
+- `consolidated.sqlite` — All `38` warehouse tables plus universal `assertion_records` and `taxon_assertions` tables (`PRAGMA foreign_key_check == 0`).
+- `tables/<table_name>.csv` — Topological FK-ordered RFC-4180 CSV exports.
+- `postgres_pgvector_schema.sql` & `postgres_copy_load.sql` — Idempotent PostgreSQL 16+ DDL (`pgvector` HNSW `evidence_embeddings`, `pg_trgm` `drug_aliases`, `JSONB` columns) and ordered `\copy` bulk-load script.
+- `consolidated.duckdb` & `parquet/<table_name>.parquet` — Materialized automatically when `duckdb` is installed.
+- `variables_schema.txt` & `migration_manifest.json` (validated against `schemas/migration-bundle-manifest.schema.json`).
+
