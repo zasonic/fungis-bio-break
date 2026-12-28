@@ -321,6 +321,46 @@ TOOLS: list[dict[str, Any]] = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "export_variables_txt",
+        "description": (
+            "Generate or consolidate a .txt variable, column, type, key, and migration mapping dictionary "
+            "across one or more pulled run/fetch/pack/export directories, SQLite/DuckDB databases, or flatfiles."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "targets": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": 1,
+                },
+                "output_path": {"type": "string"},
+            },
+            "required": ["targets"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "pharma_import_aact",
+        "description": (
+            "Bulk-load an AACT pipe-delimited .zip or directory relational snapshot into PharmaWarehouse "
+            "with bitemporal prediction_cutoff enforcement and automatic .txt variable manifest generation."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "snapshot_path": {"type": "string"},
+                "warehouse_path": {"type": "string", "default": "runs/pharma/warehouse.sqlite"},
+                "drug_query": {"type": "string"},
+                "nct_ids": {"type": "array", "items": {"type": "string"}},
+                "cutoff": {"type": "string", "description": "Optional ISO date YYYY-MM-DD"},
+                "max_studies": {"type": "integer", "minimum": 1},
+            },
+            "required": ["snapshot_path"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 COMPACT_TOOLS: list[dict[str, Any]] = [
@@ -542,6 +582,38 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             "hardware": hw.model_dump(mode="json"),
             "eligible_medical_models": [m.model_dump(mode="json") for m in mgr.eligible_medical_models()],
         }
+
+    if name == "export_variables_txt":
+        from fungis_bio_break.schema_manifest import generate_variables_manifest
+
+        raw_targets = [Path(str(p)) for p in (arguments.get("targets") or [])]
+        out_raw = arguments.get("output_path")
+        out_path = Path(str(out_raw)) if out_raw else None
+        dest, summary = generate_variables_manifest(raw_targets, output_path=out_path)
+        return {**summary, "preview": "\n".join(dest.read_text(encoding="utf-8").splitlines()[:40])}
+
+    if name == "pharma_import_aact":
+        from datetime import date as _date
+
+        from fungis_bio_break.pharma.aact_loader import import_aact_snapshot
+        from fungis_bio_break.pharma.warehouse import PharmaWarehouse
+
+        cutoff_raw = arguments.get("cutoff")
+        cutoff_val = _date.fromisoformat(str(cutoff_raw)) if cutoff_raw else None
+        wh_path = Path(str(arguments.get("warehouse_path", "runs/pharma/warehouse.sqlite")))
+        nct_raw = arguments.get("nct_ids")
+        nct_list = [str(x) for x in nct_raw] if isinstance(nct_raw, list) else None
+        max_st = int(arguments["max_studies"]) if arguments.get("max_studies") is not None else None
+        with PharmaWarehouse(wh_path) as wh:
+            aact_rep = import_aact_snapshot(
+                Path(str(arguments["snapshot_path"])),
+                wh,
+                drug_query=str(arguments["drug_query"]) if arguments.get("drug_query") else None,
+                nct_ids=nct_list,
+                prediction_cutoff=cutoff_val,
+                max_studies=max_st,
+            )
+        return aact_rep.model_dump(mode="json")
 
     raise ValueError(f"Unknown MCP tool '{name}'")
 

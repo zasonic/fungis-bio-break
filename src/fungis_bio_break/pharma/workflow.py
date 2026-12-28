@@ -362,7 +362,7 @@ def run_research_lifecycle(
             indication=resolved_indication,
             target_event="clinical_endpoint_or_regulatory_milestone",
             forecaster_name=forecaster_name,
-            forecaster_version="0.6.0",
+            forecaster_version="0.7.0",
             prediction_cutoff=cutoff,
             predicted_probability=(
                 dim_obj.prior_mean if forecaster_name == "historical_stage_prior" else dim_obj.posterior_mean
@@ -454,6 +454,7 @@ def run_research_lifecycle(
                 utc_now().isoformat(),
             ),
         )
+    warehouse.write_variables_manifest()
     mgr.unload()
     return report
 
@@ -545,6 +546,7 @@ def run_microbial_benchmark_suite(
             )
         )
 
+    warehouse.write_variables_manifest()
     return {
         "executed_at": utc_now().isoformat(),
         "cutoff_date": eff_cutoff.isoformat(),

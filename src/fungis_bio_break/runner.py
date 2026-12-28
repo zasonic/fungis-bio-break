@@ -124,6 +124,8 @@ def execute(
         "Taxonomic names and cross-source identifiers are not silently merged or declared equivalent.",
         "Upstream rights and attribution requirements apply; review the source registry before redistribution.",
     ]
+    from fungis_bio_break.schema_manifest import DEFAULT_MANIFEST_FILENAME, write_run_variables_manifest
+
     manifest = RunManifest(
         run_id=run_id,
         tool_version=__version__,
@@ -135,8 +137,9 @@ def execute(
         statuses=statuses,
         raw_files=store.raw_files,
         retrieval_events=store.retrieval_events,
-        output_files=[records_file, statuses_file, "manifest.json"],
+        output_files=[records_file, statuses_file, DEFAULT_MANIFEST_FILENAME, "manifest.json"],
         limitations=limitations,
     )
     store.write_manifest(manifest)
+    write_run_variables_manifest(store.run_dir, manifest=manifest, records=records)
     return store.run_dir, manifest

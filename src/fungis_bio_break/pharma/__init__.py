@@ -8,6 +8,7 @@ confidence estimation, competing forecaster evaluation, human override ledgers, 
 independent adversarial claim verification without proprietary cloud AI dependencies.
 """
 
+from fungis_bio_break.pharma.aact_loader import AACTImportReport, import_aact_snapshot
 from fungis_bio_break.pharma.models import (
     BayesianConfidenceAssessment,
     BiosyntheticLineage,
@@ -27,6 +28,7 @@ from fungis_bio_break.pharma.models import (
 )
 
 __all__ = [
+    "AACTImportReport",
     "BayesianConfidenceAssessment",
     "BiosyntheticLineage",
     "CanonicalDrug",
@@ -42,4 +44,5 @@ __all__ = [
     "PosteriorDimension",
     "PredictionRecord",
     "TemporalMetadata",
+    "import_aact_snapshot",
 ]

@@ -36,11 +36,13 @@ class RunStore:
         content: bytes,
         *,
         event_metadata: dict[str, Any] | None = None,
+        extension: str = "json",
     ) -> dict[str, Any]:
         digest = sha256_bytes(content)
         directory = self.raw_dir / _safe_label(source)
         directory.mkdir(parents=True, exist_ok=True)
-        name = f"{digest}.json"
+        ext = extension.lstrip(".") or "json"
+        name = f"{digest}.{ext}"
         path = directory / name
         if not path.exists():
             path.write_bytes(content)

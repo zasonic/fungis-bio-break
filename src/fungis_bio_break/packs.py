@@ -294,4 +294,7 @@ def run_pack(
         limitations=pack.limitations,
     )
     (pack_dir / "pack-manifest.json").write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    from fungis_bio_break.schema_manifest import write_pack_variables_manifest
+
+    write_pack_variables_manifest(pack_dir, manifest=manifest)
     return pack_dir, manifest

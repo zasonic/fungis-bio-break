@@ -315,6 +315,17 @@ def build_parser() -> argparse.ArgumentParser:
     )
     verify_cmd.add_argument("--json", action="store_true")
 
+    vars_cmd = sub.add_parser(
+        "variables",
+        help=(
+            "generate or consolidate human- and machine-readable .txt variable, column, and schema migration "
+            "manifests across run/fetch/pack/export bundles, SQLite/DuckDB databases, or flatfiles"
+        ),
+    )
+    vars_cmd.add_argument("targets", nargs="+", type=Path, help="one or more directories, databases, or dataset files")
+    vars_cmd.add_argument("--output", type=Path, default=None, help="optional output .txt path")
+    vars_cmd.add_argument("--json", action="store_true", help="emit summary metadata as JSON")
+
     mcp_cmd = sub.add_parser("mcp", help="run Model Context Protocol (MCP) JSON-RPC 2.0 server over stdio")
     mcp_cmd.add_argument(
         "--compact",
@@ -376,6 +387,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_dash.add_argument("warehouse", type=Path)
     p_dash.add_argument("--output", type=Path, default=Path("runs/pharma/dashboard.html"))
+
+    p_aact = pharma_sub.add_parser(
+        "import-aact",
+        help="bulk-load an AACT pipe-delimited .zip or directory snapshot into PharmaWarehouse with bitemporal cutoff",
+    )
+    p_aact.add_argument("snapshot_path", type=Path, help="path to AACT .zip archive or extracted directory")
+    p_aact.add_argument("--warehouse", type=Path, default=Path("runs/pharma/warehouse.sqlite"))
+    p_aact.add_argument("--drug", default=None, help="optional drug/code/brand filter (default imports all studies)")
+    p_aact.add_argument("--nct-ids", default=None, help="optional comma-separated NCT ID filter")
+    p_aact.add_argument("--cutoff", default=None, help="optional historical cutoff date (YYYY-MM-DD)")
+    p_aact.add_argument("--max-studies", type=int, default=None, help="optional ceiling on matched studies imported")
+    p_aact.add_argument("--json", action="store_true")
 
     return parser
 
@@ -550,6 +573,20 @@ def run(argv: list[str] | None = None) -> int:
                 print(f"  WARN: {warn}")
         return 0 if report.verified else 1
 
+    if args.command == "variables":
+        from fungis_bio_break.schema_manifest import generate_variables_manifest
+
+        dest, summary = generate_variables_manifest(args.targets, output_path=args.output)
+        if args.json:
+            print(json.dumps(summary, indent=2))
+        else:
+            print(
+                f"Variables manifest written: {dest} "
+                f"({summary['tables_or_entities']} tables/entities, "
+                f"{summary['variables_or_columns']} variables/columns)"
+            )
+        return 0
+
     if args.command == "mcp":
         return serve_stdio(compact=args.compact)
 
@@ -655,6 +692,34 @@ def _run_pharma_cli(args: argparse.Namespace) -> int:
         with PharmaWarehouse(args.warehouse) as wh:
             out_path = render_pharma_dashboard(wh, args.output)
         print(f"Dashboard rendered: {out_path}")
+        return 0
+
+    if cmd == "import-aact":
+        from fungis_bio_break.pharma.aact_loader import import_aact_snapshot
+
+        cutoff_val = _date.fromisoformat(args.cutoff) if args.cutoff else None
+        nct_filter = _split_sources(args.nct_ids) if args.nct_ids else None
+        with PharmaWarehouse(args.warehouse) as wh:
+            aact_rep = import_aact_snapshot(
+                args.snapshot_path,
+                wh,
+                drug_query=args.drug,
+                nct_ids=nct_filter,
+                prediction_cutoff=cutoff_val,
+                max_studies=args.max_studies,
+            )
+        if args.json:
+            print(aact_rep.model_dump_json(indent=2))
+            return 0
+        print(
+            f"AACT import complete: {aact_rep.studies_ingested}/{aact_rep.studies_scanned} studies ingested "
+            f"across {aact_rep.drugs_resolved} resolved drug(s) "
+            f"(clinical_observations={aact_rep.clinical_observations_total}, "
+            f"temporal_leakage_filtered={aact_rep.temporal_leakage_findings})"
+        )
+        print(f"Source variables manifest: {aact_rep.source_variables_manifest}")
+        if aact_rep.warehouse_variables_manifest:
+            print(f"Warehouse variables manifest: {aact_rep.warehouse_variables_manifest}")
         return 0
 
     if cmd == "investigate":

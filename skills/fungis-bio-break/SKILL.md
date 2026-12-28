@@ -44,14 +44,16 @@ fbb pack run prokaryote-strains "Escherichia coli" --limit 5 --commercial-safe -
 fbb verify runs/pack-prokaryote-strains-<timestamp> --commercial-safe
 ```
 
-### 3. Fungal & Bacterial Pharmaceutical Research Intelligence (`v0.6.0`)
+### 3. Fungal & Bacterial Pharmaceutical Research Intelligence (`v0.7.0`)
 
 ```bash
 fbb pharma hardware
 fbb pharma roles
 fbb pharma resolve "Vowst"
 fbb pharma investigate "SER-109" --cutoff 2026-12-27 --dashboard runs/pharma/dashboard.html
+fbb pharma import-aact /path/to/aact_pipe_export.zip --drug "rezafungin" --cutoff 2024-01-01
 fbb pharma benchmark --limit 4 --dashboard runs/pharma-benchmark/dashboard.html
+fbb variables runs/ --output runs/consolidated_variables_schema.txt
 ```
 
 ### 4. Targeted Name Resolution, Collection, & Chemical/Clinical Lookups

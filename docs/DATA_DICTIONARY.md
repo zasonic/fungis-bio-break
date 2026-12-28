@@ -26,3 +26,11 @@ A pharmaceutical never carries a single universal success flag; indication-speci
 | **Evidence Graph, Claims, & Verification (5)** | `evidence_sources`, `evidence_claims`, `evidence_relationships`, `evidence_verifications`, `conflicting_evidence` | `evidence_relationships` forms the dated Knowledge Graph; `evidence_verifications` stores `VERIFIED`..`RETRACTED` audits; `conflicting_evidence` persists inter-role disagreements and adversarial challenger findings |
 | **Outcomes & Similarity (3)** | `failure_reasons`, `outcome_classifications`, `study_similarity_scores` | `outcome_classifications` stores multi-label `S01–S05` / `F01–F12` / `U01–U05` JSON arrays and `failure_scope`; `study_similarity_scores` stores 13-dimension vectors and `borrowing_justified` |
 | **Sessions, Forecasts, Models, & Audit (11)** | `research_questions`, `research_sessions`, `research_reports`, `prediction_records`, `expert_assessments`, `model_registry`, `model_versions`, `validation_results`, `confidence_history`, `data_quality_findings`, `audit_events` | `prediction_records` and `expert_assessments` are append-only immutable ledgers (only `observed_outcome` / `observed_date` may be reconciled post-hoc) |
+
+## Companion `.txt` Variable & Column Migration Manifests (`schema_manifest.py`)
+
+Every database pull, dataset download, domain pack, FAIR/DuckDB export, AACT snapshot import, and `PharmaWarehouse` materialization automatically writes a companion `.txt` schema catalog (`variables_schema.txt` inside bundle directories, or `<db_stem>_variables.txt` alongside `.sqlite` databases):
+
+- **Pipe-aligned machine- and human-readable columns:** `ordinal | variable_or_column | data_type | nullable_or_coverage | key_or_constraint | upstream_source | consolidation_target`.
+- **Deep JSON & XML unpacking:** recursively catalogs nested `records.jsonl -> attributes.*` paths, Bronze `raw/<source>/*.json` & `*.xml` fields, `.zip` archive table columns (including CTTI AACT pipe-delimited snapshots), and SQLite `*_json` payload subfields.
+- **Cross-database consolidation:** `fbb variables <targets...> --output consolidated_variables_schema.txt` (or MCP `export_variables_txt`) merges multiple pulled databases and warehouses into a single master migration manifest.

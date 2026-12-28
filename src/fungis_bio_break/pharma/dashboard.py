@@ -350,7 +350,7 @@ def render_pharma_dashboard(warehouse: PharmaWarehouse, output_path: Path) -> Pa
 <body>
   <header>
     <div>
-      <h1>Fungi's Bio Break v0.6.0 — Fungal &amp; Bacterial Pharmaceutical Research Intelligence</h1>
+      <h1>Fungi's Bio Break v0.7.0 — Fungal &amp; Bacterial Pharmaceutical Research Intelligence</h1>
       <small style="color:var(--muted)">
         100% Self-Hosted / Open-Source Evidence Platform | Zero Proprietary AI APIs
       </small>

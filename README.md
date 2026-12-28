@@ -14,9 +14,10 @@ The hard problem is not a lack of databases. It is finding the right resource, p
 
 - **Reuse before rebuild:** routes across 121 curated resources including GBIF, MycoBank, UNITE, ChecklistBank, FungiDB, SGD, PomBase, BacDive, GTDB, LPSN, StrainInfo, MediaDive, GloBI, iNaturalist, ChEMBL, ChEBI, PubChem, NPAtlas, MIBiG, FungAMR, ClinicalTrials.gov v2, openFDA, DailyMed, RxNorm, PubMed, Crossref, and Hugging Face Hub.
 - **Explicit organism routing:** filter the atlas for `fungi`, `yeast`, `bacteria`, or `archaea`; yeasts remain fungi, and archaea are never silently treated as bacteria.
-- **Strain-to-NDA pharmaceutical intelligence (`v0.6.0`):** bitemporal 38-table Silver/Gold warehouse, deterministic-first drug/code/brand resolution (`SER-109` ↔ `Vowst`, `CD101` ↔ `Rezzayo`), PICOTS & numerical extraction, FDA eCTD Modules 1–5 & ICH guidance tracking, `S01–S05` / `F01–F12` / `U01–U05` outcomes (`0` missing-as-failure), 13-dimension study similarity, deterministic biostatistics, 7-dimension uncollapsed Bayesian posteriors, independent adversarial claim challenger, and a self-contained 6-view HTML evidence explorer.
+- **Strain-to-NDA pharmaceutical intelligence (`v0.7.0`):** bitemporal 38-table Silver/Gold warehouse, bulk `AACT` pipe-delimited / `.zip` snapshot loader (`fbb pharma import-aact`), deterministic-first drug/code/brand resolution (`SER-109` ↔ `Vowst`, `CD101` ↔ `Rezzayo`), deep `ClinicalTrials.gov` `resultsSection.outcomeMeasuresModule` arm/p-value & `PubMed` `efetch` XML structured abstract extraction, FDA eCTD Modules 1–5 & ICH guidance tracking, `S01–S05` / `F01–F12` / `U01–U05` outcomes (`0` missing-as-failure), 13-dimension study similarity, deterministic biostatistics, 7-dimension uncollapsed Bayesian posteriors, independent adversarial claim challenger, and a self-contained 6-view HTML evidence explorer.
+- **Automatic `.txt` variable & column migration manifests:** every database pull (`resolve`, `collect`, `lookup`, `compound`, `alphafold`, `models inspect`), dataset download (`fetch run`), domain pack (`pack run`), FAIR/DuckDB export (`export`), AACT snapshot import, and 38-table SQLite/Gold warehouse automatically writes a human- and machine-readable `variables_schema.txt` (or `<db_stem>_variables.txt`) cataloging all tables, column names, nested JSON/XML variable paths, data types, keys, and consolidation mappings; `fbb variables <targets...>` consolidates multiple pulled databases into one unified `.txt` schema catalog.
 - **No invented biological or clinical links:** a literature keyword hit is not an organism association; a compound lookup is not evidence of biosynthesis; missing/pending trials are never classified as failures; LLM self-reported confidence is never used as a probability.
-- **Verifiable & commercial-safe bundles:** `fbb verify` re-computes SHA-256 digests and audits JSON Schemas/SSSOM rules offline, while `--commercial-safe` gates sources, recipes, models, occurrences, and citizen-science media to verified commercial-permissive terms.
+- **Verifiable & commercial-safe bundles:** `fbb verify` re-computes SHA-256 digests and audits JSON Schemas, SSSOM rules, and `variables_schema.txt` headers offline, while `--commercial-safe` gates sources, recipes, models, occurrences, and citizen-science media to verified commercial-permissive terms.
 - **Portable Agent Skill & MCP Server:** includes [`skills/fungis-bio-break/SKILL.md`](skills/fungis-bio-break/SKILL.md), [`plugin.json`](plugin.json), [`biocontext-meta.yaml`](biocontext-meta.yaml), and `fbb mcp [--compact]`.
 
 ## Quick start
@@ -59,12 +60,14 @@ fbb models list --commercial-safe
 fbb models inspect deberta-clinicaltrials-nli --commercial-safe
 fbb verify runs/<run_or_pack_dir> --commercial-safe
 
-# Wave 7 (v0.6.0): Fungal & Bacterial Pharmaceutical Research Intelligence
+# Wave 7 (v0.7.0): Pharmaceutical Research Intelligence, AACT Snapshots, & .txt Variable Catalogs
 fbb pharma hardware
 fbb pharma roles
 fbb pharma resolve "Vowst"
 fbb pharma investigate "SER-109" --cutoff 2026-12-27 --dashboard runs/pharma/dashboard.html
+fbb pharma import-aact /path/to/aact_pipe_export.zip --drug "rezafungin" --cutoff 2024-01-01
 fbb pharma benchmark --limit 4 --dashboard runs/pharma-benchmark/dashboard.html
+fbb variables runs/ --output runs/consolidated_variables_schema.txt
 
 # Model Context Protocol (MCP) server over stdio (full or --compact two-tool discovery)
 fbb mcp
@@ -77,10 +80,11 @@ Each query creates an isolated directory such as:
 
 ```text
 runs/20261227T084500Z-a1b2c3d4/
-├── manifest.json       # query, statuses, files, hashes, limitations
-├── records.jsonl       # normalized source assertions
-├── statuses.json       # success / empty / error and completeness per source
-└── raw/                # exact JSON response bytes, content-addressed
+├── manifest.json         # query, statuses, files, hashes, limitations
+├── records.jsonl         # normalized source assertions
+├── statuses.json         # success / empty / error and completeness per source
+├── variables_schema.txt  # all pulled variables, column names, types, keys, and migration mappings
+└── raw/                  # exact JSON/XML response bytes, content-addressed
     └── ...
 ```
 
@@ -102,7 +106,7 @@ Open **[the generated source atlas](docs/SOURCES.md)** directly, or regenerate i
 | UniProtKB | `collect` | Protein records associated by UniProt with the source organism | Entry coverage and annotation quality vary |
 | InterPro | `collect`, `lookup` | Protein family/domain entry search and IPR/Pfam/UniProt signature lookups | Predicted domain signatures are not experimental evidence |
 | Europe PMC | `collect` | Literature metadata from a bounded phrase search | A search hit does not establish a biological relationship |
-| PubMed | `collect`, `lookup` | NCBI E-utilities MEDLINE/PMC metadata, `pubtype`, inline `NCT` links, and retraction flags | Citations open; abstracts and PMC articles carry distinct reuse rights |
+| PubMed | `collect`, `lookup` | NCBI E-utilities `esummary` + `efetch.fcgi` XML structured abstracts, `<DataBankList>` `NCT` links, MeSH/chemical terms, and retraction flags | Citations open; abstracts and PMC articles carry distinct reuse rights |
 | Crossref | `collect`, `lookup` | DOI metadata, publication dates, `update-to` retraction/erratum links, and funder disclosures | Metadata open; publisher abstracts retain copyright |
 | OpenAlex | `collect`, `lookup` | Open scholarly graph works search and DOI/Work-ID lookup | Optional `OPENALEX_EMAIL`/`OPENALEX_API_KEY` are redacted |
 | RCSB PDB | `collect` | Experimental structure entries matching source-organism criteria | Inspect entity metadata before assigning every chain to the taxon |
@@ -111,7 +115,7 @@ Open **[the generated source atlas](docs/SOURCES.md)** directly, or regenerate i
 | ChEBI | `lookup` | ChEBI 2.0 chemical entity (`CHEBI:<id>`) and `es_search/` ontology lookups | Chemical roles never imply organism biosynthesis (`taxa=[]`) |
 | AlphaFold DB | `alphafold`, `lookup` | Predicted-model metadata by UniProt accession | Predictions require pLDDT/PAE confidence inspection |
 | Hugging Face Hub | `models inspect`, `lookup` | Zero-weight model & dataset metadata with 40-char Git commit SHAs and LFS SHA-256 digests | Core CLI downloads zero weights; model outputs never override primary evidence |
-| ClinicalTrials.gov | `collect`, `lookup` | API v2 protocol, arms, primary/secondary outcomes, eligibility, and bitemporal post dates | Compare `first_post_date` / `results_first_post_date` against `prediction_cutoff` |
+| ClinicalTrials.gov | `collect`, `lookup` | API v2 protocol, arms, `resultsSection.outcomeMeasuresModule` arm denominators/p-values, SAE summaries, and bitemporal post dates | Compare `first_post_date` / `results_first_post_date` against `prediction_cutoff` |
 | openFDA | `lookup` | CDER `Drugs@FDA` approvals, CDER/CBER SPL labels, and Module 3 CMC enforcement recalls | HTTP 404 `NOT_FOUND` is captured as `0` records, not an adapter error |
 | DailyMed | `lookup` | Versioned Structured Product Labeling (`setid` UUID or `drug_name`) | Essential for CBER-regulated Live Biotherapeutic Products (e.g. `Vowst` / `SER-109`) |
 | RxNorm | `lookup` | Deterministic drug concept `RxCUI` resolution, synonyms, and ATC/UNII cross-codes | Preserves distinct salts and dosage forms without false merging |

@@ -103,6 +103,44 @@ class CollectionContext:
         )
         return payload, provenance
 
+    def capture_text(
+        self,
+        response: httpx.Response,
+        *,
+        label: str,
+        query: dict[str, Any],
+        extension: str = "xml",
+    ) -> tuple[str, Provenance]:
+        request_url = sanitize_url(str(response.request.url))
+        event_metadata = {
+            "retrieved_at": datetime.now(UTC).isoformat(),
+            "http_status": response.status_code,
+            "media_type": response.headers.get("Content-Type"),
+            "etag": response.headers.get("ETag"),
+            "last_modified": response.headers.get("Last-Modified"),
+            "stored_bytes": "httpx response.content after HTTP content decoding",
+        }
+        raw = self.store.save_raw(
+            self.source.id,
+            label,
+            request_url,
+            response.content,
+            event_metadata=event_metadata,
+            extension=extension,
+        )
+        text_body = "" if (response.status_code == 204 or not response.content) else response.text
+        provenance = Provenance(
+            source=self.source.id,
+            source_homepage=self.source.homepage,
+            request_url=request_url,
+            query=sanitize_query(query),
+            raw_path=raw["path"],
+            raw_sha256=raw["sha256"],
+            connector_version=__version__,
+            license_note=self.source.license,
+        )
+        return text_body, provenance
+
 
 @dataclass
 class ConnectorResult:
@@ -159,6 +197,61 @@ class BaseConnector:
             except httpx.TransportError as exc:
                 # Covers TimeoutException, NetworkError, and ProtocolError (e.g. RemoteProtocolError).
                 # Do not persist exception strings: they may contain credentialed request URLs.
+                last_message = f"{self.source_id} {type(exc).__name__}"
+                if attempt + 1 < self.max_retries:
+                    time.sleep(0.5 * (2**attempt))
+                    continue
+            except ValueError as exc:
+                raise ConnectorError(
+                    "request_failed", f"{self.source_id} received invalid request parameters: {exc}"
+                ) from exc
+        raise ConnectorError(
+            "request_failed",
+            f"{last_message}; no biological absence is implied",
+            request_urls=request_urls,
+        )
+
+    def _request_text(
+        self,
+        ctx: CollectionContext,
+        method: str,
+        url: str,
+        *,
+        label: str,
+        query: dict[str, Any],
+        params: dict[str, Any] | None = None,
+        accept: str = "application/xml, text/xml;q=0.9, */*;q=0.8",
+        extension: str = "xml",
+    ) -> tuple[str, Provenance]:
+        request_urls: list[str] = []
+        last_message = "request failed"
+        for attempt in range(self.max_retries):
+            try:
+                response = ctx.client.request(
+                    method,
+                    url,
+                    params=params,
+                    headers={"Accept": accept},
+                )
+                request_url = sanitize_url(str(response.request.url))
+                request_urls.append(request_url)
+                if response.status_code in {429, 500, 502, 503, 504}:
+                    last_message = f"HTTP {response.status_code} from {self.source_id}"
+                    if attempt + 1 < self.max_retries:
+                        retry_after = response.headers.get("Retry-After")
+                        delay = min(float(retry_after), 10.0) if retry_after else 0.5 * (2**attempt)
+                        time.sleep(delay)
+                        continue
+                response.raise_for_status()
+                return ctx.capture_text(response, label=label, query=query, extension=extension)
+            except httpx.HTTPStatusError as exc:
+                status = exc.response.status_code
+                raise ConnectorError(
+                    "http_error",
+                    f"{self.source_id} returned HTTP {status}; no biological absence is implied",
+                    request_urls=request_urls,
+                ) from exc
+            except httpx.TransportError as exc:
                 last_message = f"{self.source_id} {type(exc).__name__}"
                 if attempt + 1 < self.max_retries:
                     time.sleep(0.5 * (2**attempt))
