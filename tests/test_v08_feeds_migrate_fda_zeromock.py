@@ -691,6 +691,7 @@ def test_database_migration_compiler_cli_and_mcp(tmp_path: Path, capsys):
     assert mig_data["foreign_key_violations"] == 0
     assert mig_data["sqlite_sources_merged"] == 1
     assert mig_data["run_bundles_merged"] == 1
+    assert not any(t["table_name"].startswith("evidence_fts") for t in mig_data["tables"])
 
     # Validate migration_manifest.json against exported JSON Schema
     schema = json.loads((ROOT / "schemas/migration-bundle-manifest.schema.json").read_text(encoding="utf-8"))

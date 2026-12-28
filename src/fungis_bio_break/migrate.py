@@ -139,7 +139,7 @@ def _list_relational_tables(conn: sqlite3.Connection) -> list[str]:
         FROM sqlite_master
         WHERE type = 'table'
           AND name NOT LIKE 'sqlite_%'
-          AND name NOT LIKE 'fts_evidence_%'
+          AND name NOT LIKE 'evidence_fts%'
         ORDER BY name
         """
     ).fetchall()
