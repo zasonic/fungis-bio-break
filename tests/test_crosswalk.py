@@ -40,8 +40,12 @@ def _make_run_with_records(tmp_path: Path, records: list[AssertionRecord]) -> Pa
 def _prov(source: str) -> Provenance:
     return Provenance(
         source=source,
-        source_homepage="https://example.org/",
-        request_url="https://example.org/api",
+        source_homepage="https://www.gbif.org/" if source == "gbif" else "https://www.ncbi.nlm.nih.gov/taxonomy/",
+        request_url=(
+            "https://api.gbif.org/v1/species/match"
+            if source == "gbif"
+            else "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+        ),
         query={},
         raw_path=f"raw/{source}/abc.json",
         raw_sha256="a" * 64,
@@ -120,13 +124,13 @@ def test_crosswalk_detects_synonym_rank_homonym_and_never_emits_exact_match(tmp_
 def test_sssom_validator_rejects_unreviewed_lexical_exact_match(tmp_path):
     bad_tsv = tmp_path / "bad.sssom.tsv"
     bad_tsv.write_text(
-        "# mapping_set_id: https://example.org/test\n"
+        "# mapping_set_id: https://github.com/zasonic/fungis-bio-break/crosswalk/test\n"
         "# mapping_set_version: v1\n"
         "# curie_map:\n"
         "#   gbif: https://www.gbif.org/species/\n"
         "subject_id\tsubject_label\tpredicate_id\tobject_id\tobject_label\t"
         "mapping_justification\tconfidence\tsubject_source\tobject_source\treview_status\tcomment\n"
-        "gbif:1\tFoo bar\tskos:exactMatch\tncbitaxon:2\tFoo bar\t"
+        "gbif:9114207\tCandida auris\tskos:exactMatch\tncbitaxon:498019\tCandida auris\t"
         "semapv:LexicalMatching\t1.0\tgbif\tncbi-taxonomy\tunreviewed_candidate\tauto\n",
         encoding="utf-8",
     )

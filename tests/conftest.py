@@ -13,9 +13,9 @@ from fungis_bio_break.storage import RunStore
 @pytest.fixture
 def source_spec() -> SourceSpec:
     return SourceSpec(
-        id="test-source",
-        name="Test source",
-        homepage="https://example.org",
+        id="gbif",
+        name="GBIF",
+        homepage="https://www.gbif.org",
         modalities=["taxonomy"],
         access="api",
         auth="none",

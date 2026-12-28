@@ -80,6 +80,18 @@ def _print_models(models: list, as_json: bool) -> None:
         print(f"{model.id:<26} {model.repo_type:<8} {cs:<10} {model.pinned_revision[:12]:<14} {model.hf_repo_id}")
 
 
+def _print_feeds(feeds: list, as_json: bool) -> None:
+    if as_json:
+        print(json.dumps([f.model_dump(mode="json") for f in feeds], indent=2))
+        return
+    if not feeds:
+        print("No feeds match the filter.")
+        return
+    print(f"{'ID':<38} {'PROTOCOL':<22} {'SOURCE':<22} TITLE")
+    for feed in feeds:
+        print(f"{feed.id:<38} {feed.protocol:<22} {feed.source_id:<22} {feed.title}")
+
+
 def _print_run(run_dir: Path, manifest) -> None:
     print(f"Run: {manifest.run_id}")
     for status in manifest.statuses:
@@ -326,6 +338,46 @@ def build_parser() -> argparse.ArgumentParser:
     vars_cmd.add_argument("--output", type=Path, default=None, help="optional output .txt path")
     vars_cmd.add_argument("--json", action="store_true", help="emit summary metadata as JSON")
 
+    feeds_cmd = sub.add_parser(
+        "feeds",
+        help="incremental RSS 2.0, Atom 1.0, and REST delta crawler with ETag/seen_ids checkpoints",
+    )
+    feeds_sub = feeds_cmd.add_subparsers(dest="feeds_command", required=True)
+    f_list = feeds_sub.add_parser("list", help="list curated zero-auth live feeds")
+    f_list.add_argument("--organism", help="filter by organism group, e.g. fungi, yeast, bacteria, or archaea")
+    f_list.add_argument("--commercial-safe", action="store_true")
+    f_list.add_argument("--json", action="store_true")
+    f_show = feeds_sub.add_parser("show", help="show one live feed specification")
+    f_show.add_argument("feed_id")
+    f_crawl = feeds_sub.add_parser(
+        "crawl",
+        help="crawl curated feeds, ad-hoc RSS/Atom URLs, or dynamic topic delta APIs",
+    )
+    f_crawl.add_argument("feeds", nargs="?", default=None, help="comma-separated feed IDs")
+    f_crawl.add_argument("--all", action="store_true", help="crawl all configured feeds")
+    f_crawl.add_argument("--url", action="append", dest="urls", default=[], help="ad-hoc RSS/Atom feed URL")
+    f_crawl.add_argument("--topic", default=None, help="dynamic topic query for REST delta APIs")
+    f_crawl.add_argument("--since", default=None, help="incremental start date (YYYY-MM-DD)")
+    f_crawl.add_argument("--limit", type=int, default=25, help="max items per feed (1-100)")
+    f_crawl.add_argument("--checkpoint-file", type=Path, default=Path("runs/feeds/feed_checkpoints.json"))
+    f_crawl.add_argument("--reset-checkpoint", action="store_true")
+    f_crawl.add_argument("--warehouse", type=Path, default=None, help="optional PharmaWarehouse SQLite path")
+    f_crawl.add_argument("--output-root", type=Path, default=Path("runs/feeds"))
+    f_crawl.add_argument("--commercial-safe", action="store_true")
+    f_crawl.add_argument("--json", action="store_true")
+
+    migrate_cmd = sub.add_parser(
+        "migrate",
+        help="consolidate runs and SQLite warehouses into SQLite, CSV, PostgreSQL+pgvector, and DuckDB/Parquet",
+    )
+    migrate_cmd.add_argument(
+        "targets", nargs="+", type=Path, help="run directories, pack directories, or .sqlite files"
+    )
+    migrate_cmd.add_argument("--output-dir", type=Path, required=True, help="output directory for migration bundle")
+    migrate_cmd.add_argument("--dialect", choices=["all", "postgres", "duckdb", "sqlite"], default="all")
+    migrate_cmd.add_argument("--embedding-dim", type=int, default=768)
+    migrate_cmd.add_argument("--json", action="store_true")
+
     mcp_cmd = sub.add_parser("mcp", help="run Model Context Protocol (MCP) JSON-RPC 2.0 server over stdio")
     mcp_cmd.add_argument(
         "--compact",
@@ -344,6 +396,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_res = pharma_sub.add_parser("resolve", help="deterministically resolve a pharmaceutical, code, or brand identity")
     p_res.add_argument("query", help="drug name, brand (e.g. Vowst, Rezzayo), dev code (SER-109), RxCUI, or ChEMBL ID")
+    p_res.add_argument(
+        "--live",
+        action="store_true",
+        help="dynamically resolve uncataloged drugs via RxNorm, ChEMBL, PubChem, and openFDA",
+    )
     p_res.add_argument("--json", action="store_true")
 
     p_inv = pharma_sub.add_parser(
@@ -400,6 +457,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_aact.add_argument("--max-studies", type=int, default=None, help="optional ceiling on matched studies imported")
     p_aact.add_argument("--json", action="store_true")
 
+    p_ob = pharma_sub.add_parser(
+        "import-orange-book",
+        help="bulk-load an FDA Orange Book tilde-delimited .zip or directory snapshot into PharmaWarehouse",
+    )
+    p_ob.add_argument("snapshot_path", type=Path, help="path to Orange Book .zip archive or extracted directory")
+    p_ob.add_argument("--warehouse", type=Path, default=Path("runs/pharma/warehouse.sqlite"))
+    p_ob.add_argument("--drug", default=None, help="optional drug/brand/NDA filter")
+    p_ob.add_argument("--cutoff", default=None, help="optional historical cutoff date (YYYY-MM-DD)")
+    p_ob.add_argument("--max-products", type=int, default=None, help="optional ceiling on matched products imported")
+    p_ob.add_argument("--json", action="store_true")
+
     return parser
 
 
@@ -432,9 +500,13 @@ def run(argv: list[str] | None = None) -> int:
         recipes = load_recipes()
         packs = load_packs()
         models = load_models()
+        from fungis_bio_break.feeds import load_feeds
+
+        feeds = load_feeds()
         print(
             f"OK: {len(sources)} sources; {len(CONNECTORS)} executable connectors; "
-            f"{len(recipes)} download recipes; {len(packs)} domain packs; {len(models)} foundation models"
+            f"{len(recipes)} download recipes; {len(packs)} domain packs; {len(models)} foundation models; "
+            f"{len(feeds)} live feeds"
         )
         return 0
 
@@ -587,6 +659,87 @@ def run(argv: list[str] | None = None) -> int:
             )
         return 0
 
+    if args.command == "feeds":
+        from datetime import date as _date
+
+        from fungis_bio_break.feeds import crawl_feeds, get_feed, load_feeds
+        from fungis_bio_break.pharma.warehouse import PharmaWarehouse
+
+        if args.feeds_command == "list":
+            selected_feeds = [
+                f
+                for f in load_feeds().values()
+                if (not args.organism or args.organism in f.organism_groups)
+                and (not args.commercial_safe or supports_commercial_safe_execution(get_source(f.source_id))[0])
+            ]
+            _print_feeds(selected_feeds, args.json)
+            return 0
+        if args.feeds_command == "show":
+            print(get_feed(args.feed_id).model_dump_json(indent=2))
+            return 0
+        feed_ids = _split_sources(args.feeds) if args.feeds else None
+        since_val = _date.fromisoformat(args.since) if args.since else None
+        crawl_kwargs: dict[str, Any] = {
+            "all_feeds": args.all,
+            "custom_urls": args.urls or None,
+            "topic": args.topic,
+            "since": since_val,
+            "limit": args.limit,
+            "checkpoint_file": args.checkpoint_file,
+            "reset_checkpoint": args.reset_checkpoint,
+            "output_root": args.output_root,
+            "commercial_safe": args.commercial_safe,
+        }
+        if args.warehouse:
+            with PharmaWarehouse(args.warehouse) as wh:
+                run_dir, crawl_rep = crawl_feeds(feed_ids, warehouse=wh, **crawl_kwargs)
+        else:
+            run_dir, crawl_rep = crawl_feeds(feed_ids, **crawl_kwargs)
+        if args.json:
+            print(crawl_rep.model_dump_json(indent=2))
+            return 0
+        print(
+            f"Feed crawl complete: {crawl_rep.run_id} | new={crawl_rep.total_new_records} "
+            f"| skipped_seen={crawl_rep.total_skipped_seen} "
+            f"| warehouse_ingested={crawl_rep.warehouse_ingested_records}"
+        )
+        for fst in crawl_rep.statuses:
+            detail = f" — {fst.message}" if fst.message else ""
+            print(
+                f"  {fst.feed_id}: {fst.status} "
+                f"(fetched={fst.fetched_items}, new={fst.new_items}, skipped={fst.skipped_seen}){detail}"
+            )
+        print(f"Output: {run_dir}")
+        if crawl_rep.statuses and all(s.status == "error" for s in crawl_rep.statuses):
+            return 2
+        return 0
+
+    if args.command == "migrate":
+        from fungis_bio_break.migrate import compile_migration_bundle
+
+        mig_rep = compile_migration_bundle(
+            args.targets,
+            output_dir=args.output_dir,
+            dialect=args.dialect,
+            embedding_dim=args.embedding_dim,
+        )
+        if args.json:
+            print(mig_rep.model_dump_json(indent=2))
+            return 0
+        print(
+            f"Migration bundle compiled: {args.output_dir} | "
+            f"sqlite_merged={mig_rep.sqlite_sources_merged} | runs_merged={mig_rep.run_bundles_merged} | "
+            f"tables={len(mig_rep.tables)} | rows={mig_rep.total_rows} | "
+            f"fk_violations={mig_rep.foreign_key_violations}"
+        )
+        print(f"SQLite: {mig_rep.consolidated_sqlite}")
+        if mig_rep.postgres_schema_sql:
+            print(f"PostgreSQL DDL: {mig_rep.postgres_schema_sql}")
+        if mig_rep.duckdb_path:
+            print(f"DuckDB: {mig_rep.duckdb_path}")
+        print(f"Variables manifest: {mig_rep.variables_manifest_txt}")
+        return 0 if mig_rep.foreign_key_violations == 0 else 1
+
     if args.command == "mcp":
         return serve_stdio(compact=args.compact)
 
@@ -633,7 +786,7 @@ def _run_pharma_cli(args: argparse.Namespace) -> int:
 
     cmd = args.pharma_command
     if cmd == "resolve":
-        drug, ambiguous = PharmaceuticalEntityResolver().resolve_drug(args.query)
+        drug, ambiguous = PharmaceuticalEntityResolver().resolve_drug(args.query, resolve_live=args.live)
         if args.json:
             print(
                 json.dumps(
@@ -720,6 +873,32 @@ def _run_pharma_cli(args: argparse.Namespace) -> int:
         print(f"Source variables manifest: {aact_rep.source_variables_manifest}")
         if aact_rep.warehouse_variables_manifest:
             print(f"Warehouse variables manifest: {aact_rep.warehouse_variables_manifest}")
+        return 0
+
+    if cmd == "import-orange-book":
+        from fungis_bio_break.pharma.orange_book import import_orange_book_snapshot
+
+        cutoff_val = _date.fromisoformat(args.cutoff) if args.cutoff else None
+        with PharmaWarehouse(args.warehouse) as wh:
+            ob_rep = import_orange_book_snapshot(
+                args.snapshot_path,
+                wh,
+                drug_query=args.drug,
+                prediction_cutoff=cutoff_val,
+                max_products=args.max_products,
+            )
+        if args.json:
+            print(ob_rep.model_dump_json(indent=2))
+            return 0
+        print(
+            f"Orange Book import complete: {ob_rep.products_ingested}/{ob_rep.products_scanned} products ingested "
+            f"across {ob_rep.drugs_resolved} resolved drug(s) "
+            f"(patents_linked={ob_rep.patents_linked}, exclusivities_linked={ob_rep.exclusivities_linked}, "
+            f"temporal_leakage_filtered={ob_rep.temporal_leakage_findings})"
+        )
+        print(f"Source variables manifest: {ob_rep.source_variables_manifest}")
+        if ob_rep.warehouse_variables_manifest:
+            print(f"Warehouse variables manifest: {ob_rep.warehouse_variables_manifest}")
         return 0
 
     if cmd == "investigate":

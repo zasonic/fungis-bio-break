@@ -80,3 +80,16 @@ recipes:
   license: Verify current FungAMR GitHub/CARD release license before commercial redistribution
   license_verified: false
   notes: Requires --allow-unverified-license until an explicit machine-readable reuse license is verified on the upstream release.
+- id: fda-orange-book-zip
+  source_id: fda-orange-book
+  title: FDA Orange Book Approved Drug Products, Patents & Exclusivity (ZIP)
+  version: current-monthly
+  release_doi: null
+  download_url: https://www.fda.gov/media/76860/download
+  filename: fda_orange_book.zip
+  media_type: application/zip
+  expected_sha256: null
+  max_bytes: 52428800
+  license: Public domain (U.S. FDA open regulatory dataset)
+  license_verified: true
+  notes: Tilde-delimited (~) monthly zip containing products.txt, patent.txt, and exclusivity.txt; load via `fbb pharma import-orange-book`.

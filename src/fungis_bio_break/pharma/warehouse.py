@@ -1284,10 +1284,15 @@ class PharmaWarehouse:
                     counts["publications"] += 1
                     counts["relationships"] += 1
 
-                elif rec.source in {"openfda", "dailymed"}:
+                elif rec.source in {"openfda", "dailymed", "fda-crl-archive", "fda-orange-book"}:
                     reg_id = f"reg:{rec.source}:{rec.source_record_id}"
                     doc_type = rec.record_type
-                    ectd_mod = 1 if doc_type in {"fda_spl_label", "fda_approval"} else 3
+                    if doc_type in {"fda_spl_label", "fda_approval", "fda_orange_book_product"}:
+                        ectd_mod = 1
+                    elif doc_type == "fda_crl":
+                        ectd_mod = 1
+                    else:
+                        ectd_mod = 3
                     app_num = str(attrs.get("application_number") or rec.source_record_id)
                     self.conn.execute(
                         """
@@ -1309,7 +1314,7 @@ class PharmaWarehouse:
                             ev_source_id,
                         ),
                     )
-                    if doc_type == "fda_approval":
+                    if doc_type in {"fda_approval", "fda_orange_book_product"}:
                         self.conn.execute(
                             """
                             INSERT OR REPLACE INTO approval_decisions(
@@ -1345,6 +1350,45 @@ class PharmaWarehouse:
                                 pub_date.isoformat(),
                             ),
                         )
+                    if doc_type == "fda_crl":
+                        centers = attrs.get("approver_center") or []
+                        disc_lbl = ", ".join(str(c) for c in centers) if isinstance(centers, list) else str(centers)
+                        self.conn.execute(
+                            """
+                            INSERT OR REPLACE INTO regulatory_reviews(
+                                review_id, regulatory_doc_id, discipline, summary, review_date
+                            ) VALUES (?, ?, ?, ?, ?)
+                            """,
+                            (
+                                f"rev:{rec.source_record_id}",
+                                reg_id,
+                                disc_lbl or "FDA_CRL",
+                                str(attrs.get("text_excerpt") or rec.title)[:2000],
+                                pub_date.isoformat(),
+                            ),
+                        )
+                        is_approved_later = str(attrs.get("approval_status") or "").lower() == "approved"
+                        for d_idx, df in enumerate(attrs.get("deficiencies") or []):
+                            if isinstance(df, dict):
+                                terms = ", ".join(str(t) for t in (df.get("matched_terms") or []))
+                                self.conn.execute(
+                                    """
+                                    INSERT OR REPLACE INTO regulatory_deficiencies(
+                                        deficiency_id, drug_id, regulatory_doc_id, deficiency_category,
+                                        ectd_module, description, public_date, resolved
+                                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                                    """,
+                                    (
+                                        f"def:crl:{rec.source_record_id}:{d_idx}",
+                                        drug_id,
+                                        reg_id,
+                                        str(df.get("category") or "REGULATORY_DEFICIENCY"),
+                                        int(df.get("ectd_module") or 5),
+                                        f"CRL {app_num} cited terms: {terms}"[:1000],
+                                        pub_date.isoformat(),
+                                        1 if is_approved_later else 0,
+                                    ),
+                                )
                     self._add_relationship(
                         "drug",
                         drug_id,
@@ -1567,7 +1611,7 @@ class PharmaWarehouse:
             if pub_day > cutoff:
                 cat = (
                     "post_cutoff_regulatory_decision"
-                    if rec.source in {"openfda", "dailymed"}
+                    if rec.source in {"openfda", "dailymed", "fda-crl-archive", "fda-orange-book"}
                     else "post_cutoff_publication"
                 )
                 findings.append(

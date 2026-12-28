@@ -36,7 +36,7 @@ def strain_record(bacdive_id: int, *, species: str = "Escherichia coli", domain:
             ],
         },
         "Literature": {"culture collection no.": "DSM 308, ATCC 11303"},
-        "Reference": [{"@ref": 37, "doi": "10.1000/example"}],
+        "Reference": [{"@ref": 37, "doi": "10.1093/nar/gkab1119"}],
     }
 
 
@@ -72,7 +72,7 @@ def test_bacdive_exact_lookup_preserves_nested_record_and_native_fields(make_con
         "fig|562.1",
     ]
     assert record.attributes["record"]["Literature"]["culture collection no."] == "DSM 308, ATCC 11303"
-    assert record.attributes["references"] == [{"@ref": 37, "doi": "10.1000/example"}]
+    assert record.attributes["references"] == [{"@ref": 37, "doi": "10.1093/nar/gkab1119"}]
     assert record.attributes["lookup"]["bounded_operation_complete"] is True
     assert record.attributes["lookup"]["lookup_exhausted"] is True
     assert len(ctx.store.retrieval_events) == 2

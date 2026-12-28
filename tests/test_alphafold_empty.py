@@ -14,14 +14,14 @@ def _run_with_response(make_context, source_spec, response):
 
 def test_alphafold_204_returns_empty_not_fabricated_model(make_context, source_spec):
     connector, ctx = _run_with_response(make_context, source_spec, httpx.Response(204))
-    result = connector.lookup("A0A000TEST", 5, ctx)
+    result = connector.lookup("Q12729", 5, ctx)
     assert result.records == []
     assert "no model" in result.message
 
 
 def test_alphafold_empty_object_returns_empty(make_context, source_spec):
     connector, ctx = _run_with_response(make_context, source_spec, httpx.Response(200, json={}))
-    result = connector.lookup("A0A000TEST", 5, ctx)
+    result = connector.lookup("Q12729", 5, ctx)
     assert result.records == []
 
 
@@ -29,7 +29,7 @@ def test_alphafold_missing_model_id_fails_closed(make_context, source_spec):
     connector, ctx = _run_with_response(
         make_context,
         source_spec,
-        httpx.Response(200, json=[{"uniprotAccession": "A0A000TEST"}]),
+        httpx.Response(200, json=[{"uniprotAccession": "Q12729"}]),
     )
     with pytest.raises(ConnectorError, match="modelEntityId"):
-        connector.lookup("A0A000TEST", 5, ctx)
+        connector.lookup("Q12729", 5, ctx)

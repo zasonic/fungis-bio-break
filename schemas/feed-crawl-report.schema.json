@@ -1,0 +1,169 @@
+{
+  "$defs": {
+    "FeedCrawlStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "feed_id": {
+          "title": "Feed Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "protocol": {
+          "enum": [
+            "rss_atom",
+            "ctgov_delta_api",
+            "openfda_crl_delta_api",
+            "europe_pmc_delta_api",
+            "pubmed_edat_delta_api"
+          ],
+          "title": "Protocol",
+          "type": "string"
+        },
+        "request_url": {
+          "title": "Request Url",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "success",
+            "not_modified",
+            "empty",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "fetched_items": {
+          "default": 0,
+          "title": "Fetched Items",
+          "type": "integer"
+        },
+        "new_items": {
+          "default": 0,
+          "title": "New Items",
+          "type": "integer"
+        },
+        "skipped_seen": {
+          "default": 0,
+          "title": "Skipped Seen",
+          "type": "integer"
+        },
+        "http_status": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Http Status"
+        },
+        "next_cursor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Cursor"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        }
+      },
+      "required": [
+        "feed_id",
+        "source_id",
+        "protocol",
+        "request_url",
+        "status"
+      ],
+      "title": "FeedCrawlStatus",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "tool_version": {
+      "default": "0.8.0",
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "run_dir": {
+      "title": "Run Dir",
+      "type": "string"
+    },
+    "checkpoint_file": {
+      "title": "Checkpoint File",
+      "type": "string"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "completed_at": {
+      "format": "date-time",
+      "title": "Completed At",
+      "type": "string"
+    },
+    "total_new_records": {
+      "title": "Total New Records",
+      "type": "integer"
+    },
+    "total_skipped_seen": {
+      "title": "Total Skipped Seen",
+      "type": "integer"
+    },
+    "warehouse_ingested_records": {
+      "default": 0,
+      "title": "Warehouse Ingested Records",
+      "type": "integer"
+    },
+    "statuses": {
+      "items": {
+        "$ref": "#/$defs/FeedCrawlStatus"
+      },
+      "title": "Statuses",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "run_dir",
+    "checkpoint_file",
+    "started_at",
+    "completed_at",
+    "total_new_records",
+    "total_skipped_seen"
+  ],
+  "title": "FeedCrawlReport",
+  "type": "object",
+  "$id": "https://raw.githubusercontent.com/zasonic/fungis-bio-break/main/schemas/feed-crawl-report.schema.json"
+}

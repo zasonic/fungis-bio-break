@@ -28,7 +28,7 @@ class RoleContract(StrictModel):
         "medical_ai_runtime",
         "verification_challenge_and_ux",
     ]
-    version: str = "0.7.0"
+    version: str = "0.8.0"
     responsibilities: list[str] = Field(min_length=1)
     input_contract: str
     output_contract: str

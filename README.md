@@ -14,9 +14,10 @@ The hard problem is not a lack of databases. It is finding the right resource, p
 
 - **Reuse before rebuild:** routes across 121 curated resources including GBIF, MycoBank, UNITE, ChecklistBank, FungiDB, SGD, PomBase, BacDive, GTDB, LPSN, StrainInfo, MediaDive, GloBI, iNaturalist, ChEMBL, ChEBI, PubChem, NPAtlas, MIBiG, FungAMR, ClinicalTrials.gov v2, openFDA, DailyMed, RxNorm, PubMed, Crossref, and Hugging Face Hub.
 - **Explicit organism routing:** filter the atlas for `fungi`, `yeast`, `bacteria`, or `archaea`; yeasts remain fungi, and archaea are never silently treated as bacteria.
-- **Strain-to-NDA pharmaceutical intelligence (`v0.7.0`):** bitemporal 38-table Silver/Gold warehouse, bulk `AACT` pipe-delimited / `.zip` snapshot loader (`fbb pharma import-aact`), deterministic-first drug/code/brand resolution (`SER-109` ↔ `Vowst`, `CD101` ↔ `Rezzayo`), deep `ClinicalTrials.gov` `resultsSection.outcomeMeasuresModule` arm/p-value & `PubMed` `efetch` XML structured abstract extraction, FDA eCTD Modules 1–5 & ICH guidance tracking, `S01–S05` / `F01–F12` / `U01–U05` outcomes (`0` missing-as-failure), 13-dimension study similarity, deterministic biostatistics, 7-dimension uncollapsed Bayesian posteriors, independent adversarial claim challenger, and a self-contained 6-view HTML evidence explorer.
-- **Automatic `.txt` variable & column migration manifests:** every database pull (`resolve`, `collect`, `lookup`, `compound`, `alphafold`, `models inspect`), dataset download (`fetch run`), domain pack (`pack run`), FAIR/DuckDB export (`export`), AACT snapshot import, and 38-table SQLite/Gold warehouse automatically writes a human- and machine-readable `variables_schema.txt` (or `<db_stem>_variables.txt`) cataloging all tables, column names, nested JSON/XML variable paths, data types, keys, and consolidation mappings; `fbb variables <targets...>` consolidates multiple pulled databases into one unified `.txt` schema catalog.
-- **No invented biological or clinical links:** a literature keyword hit is not an organism association; a compound lookup is not evidence of biosynthesis; missing/pending trials are never classified as failures; LLM self-reported confidence is never used as a probability.
+- **Strain-to-NDA pharmaceutical intelligence (`v0.8.0`):** bitemporal 38-table Silver/Gold warehouse, bulk `AACT` (`fbb pharma import-aact`) and `FDA Orange Book` (`fbb pharma import-orange-book`) loaders, live `FDA Complete Response Letters` (`fda-crl-archive`), zero-hardcode dynamic live drug resolution (`fbb pharma resolve --live`), deterministic-first drug/code/brand resolution (`SER-109` ↔ `Vowst`, `CD101` ↔ `Rezzayo`), deep `ClinicalTrials.gov` `resultsSection.outcomeMeasuresModule` arm/p-value & NI margin evaluation, `PubMed` `efetch` XML structured abstract extraction, FDA eCTD Modules 1–5 & ICH guidance tracking, `S01–S05` / `F01–F12` / `U01–U05` outcomes (`0` missing-as-failure), 13-dimension study similarity, deterministic biostatistics, 7-dimension uncollapsed Bayesian posteriors, independent adversarial claim challenger, and a self-contained 6-view HTML evidence explorer.
+- **Zero-hardcode RSS/Atom & REST delta crawler (`v0.8.0`):** `fbb feeds` monitors `11` verified zero-auth feeds (`ClinicalTrials.gov`, `DailyMed`, `FDA`, `openFDA CRL`, `Europe PMC` articles & preprints) plus arbitrary ad-hoc `--url` feeds and `--topic`/`--since` delta queries with `ETag` (`304 Not Modified`), cursor, and `seen_ids` checkpoints.
+- **Automated database migration compiler & `.txt` variable manifests:** every database pull, download, pack, export, snapshot import, feed crawl, and SQLite warehouse writes `variables_schema.txt` (or `<db_stem>_variables.txt`); `fbb migrate` consolidates them into `consolidated.sqlite` (FK-verified), RFC-4180 CSVs, PostgreSQL 16+/`pgvector` DDL + `\copy` scripts, optional DuckDB/Parquet, `variables_schema.txt`, and `migration_manifest.json`.
+- **No invented biological or clinical links (zero mock/dummy data repo-wide):** a literature keyword hit is not an organism association; a compound lookup is not evidence of biosynthesis; missing/pending trials are never classified as failures; LLM self-reported confidence is never used as a probability; automated CI hygiene tests enforce zero synthetic/placeholder identifiers across `src/`, `registry/`, `scripts/`, and `tests/`.
 - **Verifiable & commercial-safe bundles:** `fbb verify` re-computes SHA-256 digests and audits JSON Schemas, SSSOM rules, and `variables_schema.txt` headers offline, while `--commercial-safe` gates sources, recipes, models, occurrences, and citizen-science media to verified commercial-permissive terms.
 - **Portable Agent Skill & MCP Server:** includes [`skills/fungis-bio-break/SKILL.md`](skills/fungis-bio-break/SKILL.md), [`plugin.json`](plugin.json), [`biocontext-meta.yaml`](biocontext-meta.yaml), and `fbb mcp [--compact]`.
 
@@ -46,6 +47,7 @@ fbb lookup chembl "CHEMBL25"
 fbb lookup chebi "CHEBI:27732"
 fbb lookup clinicaltrials-gov "NCT03183128"
 fbb lookup openfda "ibrexafungerp"
+fbb lookup fda-crl-archive "NDA 208564"
 fbb lookup dailymed "VOWST"
 fbb lookup rxnorm "rezafungin"
 fbb lookup pubmed "rezafungin ReSTORE trial"
@@ -60,14 +62,18 @@ fbb models list --commercial-safe
 fbb models inspect deberta-clinicaltrials-nli --commercial-safe
 fbb verify runs/<run_or_pack_dir> --commercial-safe
 
-# Wave 7 (v0.7.0): Pharmaceutical Research Intelligence, AACT Snapshots, & .txt Variable Catalogs
+# Wave 7-8 (v0.8.0): Pharma Intelligence, CRLs, Orange Book, Live Feeds, & Migration Compiler
 fbb pharma hardware
 fbb pharma roles
-fbb pharma resolve "Vowst"
-fbb pharma investigate "SER-109" --cutoff 2026-12-27 --dashboard runs/pharma/dashboard.html
+fbb pharma resolve "cefiderocol" --live
+fbb pharma investigate "SER-109" --cutoff 2026-12-28 --dashboard runs/pharma/dashboard.html
 fbb pharma import-aact /path/to/aact_pipe_export.zip --drug "rezafungin" --cutoff 2024-01-01
-fbb pharma benchmark --limit 4 --dashboard runs/pharma-benchmark/dashboard.html
+fbb pharma import-orange-book /path/to/orange_book.zip --drug "rezafungin" --cutoff 2024-01-01
+fbb pharma benchmark --limit 5 --dashboard runs/pharma-benchmark/dashboard.html
+fbb feeds list
+fbb feeds crawl fda-drugs-whats-new-rss,openfda-crl-delta-api --limit 5 --warehouse runs/pharma/warehouse.sqlite
 fbb variables runs/ --output runs/consolidated_variables_schema.txt
+fbb migrate runs/ --output-dir runs/migrated --dialect all
 
 # Model Context Protocol (MCP) server over stdio (full or --compact two-tool discovery)
 fbb mcp
@@ -90,7 +96,7 @@ runs/20261227T084500Z-a1b2c3d4/
 
 Open **[the generated source atlas](docs/SOURCES.md)** directly, or regenerate it after editing the YAML with `python scripts/generate_atlas.py`.
 
-## Executable coverage (25 zero-auth connectors)
+## Executable coverage (26 zero-auth connectors)
 
 | Source | Operation | What it returns | Important boundary |
 |---|---|---|---|
@@ -116,13 +122,14 @@ Open **[the generated source atlas](docs/SOURCES.md)** directly, or regenerate i
 | AlphaFold DB | `alphafold`, `lookup` | Predicted-model metadata by UniProt accession | Predictions require pLDDT/PAE confidence inspection |
 | Hugging Face Hub | `models inspect`, `lookup` | Zero-weight model & dataset metadata with 40-char Git commit SHAs and LFS SHA-256 digests | Core CLI downloads zero weights; model outputs never override primary evidence |
 | ClinicalTrials.gov | `collect`, `lookup` | API v2 protocol, arms, `resultsSection.outcomeMeasuresModule` arm denominators/p-values, SAE summaries, and bitemporal post dates | Compare `first_post_date` / `results_first_post_date` against `prediction_cutoff` |
-| openFDA | `lookup` | CDER `Drugs@FDA` approvals, CDER/CBER SPL labels, and Module 3 CMC enforcement recalls | HTTP 404 `NOT_FOUND` is captured as `0` records, not an adapter error |
+| openFDA | `lookup` | CDER `Drugs@FDA` approvals, CDER/CBER SPL labels, and Module 3 CMC enforcement recalls (Lucene ` OR ` queries) | HTTP 404 `NOT_FOUND` is captured as `0` records, not an adapter error |
+| FDA CRL Archive | `lookup` | openFDA Transparency Complete Response Letters (`api.fda.gov/transparency/crl.json`) with ISO dates & eCTD deficiency tagging | Only publicly disclosed CRLs appear; HTTP 404 `NOT_FOUND` is captured as `0` records |
 | DailyMed | `lookup` | Versioned Structured Product Labeling (`setid` UUID or `drug_name`) | Essential for CBER-regulated Live Biotherapeutic Products (e.g. `Vowst` / `SER-109`) |
 | RxNorm | `lookup` | Deterministic drug concept `RxCUI` resolution, synonyms, and ATC/UNII cross-codes | Preserves distinct salts and dosage forms without false merging |
 
-### Declarative Domain Packs (`registry/packs.yaml`) & Self-Hosted AI Registry (`registry/models.yaml`)
+### Declarative Domain Packs (`registry/packs.yaml`), Feeds (`registry/feeds.yaml`), & AI Registry (`registry/models.yaml`)
 
-`registry/packs.yaml` defines **7 fault-isolated domain packs** (`mycorrhizal-ecology`, `clinical-famr`, `natural-products`, `yeast-systems`, `prokaryote-strains`, `fungal-pharma`, `bacterial-pharma`) paired with **32 revision-pinned Hugging Face models** (`20` biological/chemical foundation models + `12` self-hosted medical NLP/retrieval/reasoning models).
+`registry/packs.yaml` defines **7 fault-isolated domain packs** (`mycorrhizal-ecology`, `clinical-famr`, `natural-products`, `yeast-systems`, `prokaryote-strains`, `fungal-pharma`, `bacterial-pharma`) paired with **11 live feeds**, **7 download recipes**, **20 exported JSON Schemas**, and **32 revision-pinned Hugging Face models** (`20` biological/chemical foundation models + `12` self-hosted medical NLP/retrieval/reasoning models).
 
 ## Documentation & Methodology Suite
 

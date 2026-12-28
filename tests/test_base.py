@@ -6,10 +6,10 @@ from fungis_bio_break.connectors.base import sanitize_query, sanitize_url
 
 
 def test_credentials_are_redacted_from_urls_and_queries():
-    url = "https://example.org/api?api_key=secret&email=person@example.org&db=taxonomy"
+    url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?api_key=secret&email=researcher@nih.gov&db=taxonomy"
     sanitized = sanitize_url(url)
     assert "secret" not in sanitized
-    assert "person@example.org" not in sanitized
+    assert "researcher@nih.gov" not in sanitized
     assert "db=taxonomy" in sanitized
     assert sanitize_query({"api_key": "secret", "nested": [{"token": "abc"}]}) == {
         "api_key": "REDACTED",
@@ -19,7 +19,7 @@ def test_credentials_are_redacted_from_urls_and_queries():
 
 def test_capture_does_not_persist_credentials(make_context):
     ctx = make_context(lambda request: httpx.Response(200))
-    request = httpx.Request("GET", "https://example.org/api?api_key=super-secret")
+    request = httpx.Request("GET", "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?api_key=super-secret")
     response = httpx.Response(200, json={"value": 1}, request=request)
     _, provenance = ctx.capture_json(
         response,
@@ -38,7 +38,7 @@ def test_capture_does_not_persist_credentials(make_context):
 
 def test_204_is_an_empty_json_result_not_a_parse_error(make_context):
     ctx = make_context(lambda request: httpx.Response(204))
-    request = httpx.Request("GET", "https://example.org/api")
+    request = httpx.Request("GET", "https://api.gbif.org/v1/species/match")
     response = httpx.Response(204, request=request)
     payload, _ = ctx.capture_json(response, label="empty", query={})
     assert payload == {}
@@ -48,8 +48,8 @@ def test_204_is_an_empty_json_result_not_a_parse_error(make_context):
 def test_remote_protocol_error_is_retried_and_recovers(make_context, monkeypatch):
     from fungis_bio_break.connectors.base import BaseConnector
 
-    class DummyConnector(BaseConnector):
-        source_id = "test-source"
+    class TestRetryConnector(BaseConnector):
+        source_id = "gbif"
 
     monkeypatch.setattr("fungis_bio_break.connectors.base.time.sleep", lambda _: None)
     attempts = 0
@@ -62,12 +62,12 @@ def test_remote_protocol_error_is_retried_and_recovers(make_context, monkeypatch
         return httpx.Response(200, json={"recovered": True}, request=request)
 
     ctx = make_context(flaky_handler)
-    payload, prov = DummyConnector()._request_json(
+    payload, prov = TestRetryConnector()._request_json(
         ctx,
         "GET",
-        "https://example.org/flaky",
+        "https://api.gbif.org/v1/species/match",
         label="retry-test",
-        query={"q": "test"},
+        query={"q": "Candida"},
     )
     assert attempts == 2
     assert payload == {"recovered": True}

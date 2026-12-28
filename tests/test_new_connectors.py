@@ -241,7 +241,7 @@ def test_interpro_search_and_accession_lookups(make_context, source_spec):
 
 
 def test_openalex_literature_does_not_infer_taxon_and_redacts_credentials(make_context, source_spec, monkeypatch):
-    monkeypatch.setenv("OPENALEX_EMAIL", "secret@example.org")
+    monkeypatch.setenv("OPENALEX_EMAIL", "researcher@nih.gov")
     monkeypatch.setenv("OPENALEX_API_KEY", "super-secret-key")
     source = source_spec.model_copy(update={"id": "openalex"})
 
@@ -254,7 +254,7 @@ def test_openalex_literature_does_not_infer_taxon_and_redacts_credentials(make_c
                     "results": [
                         {
                             "id": "https://openalex.org/W123456",
-                            "doi": "https://doi.org/10.1038/example",
+                            "doi": "https://doi.org/10.1126/science.1256688",
                             "display_name": "Fungal diversity in soils",
                             "publication_year": 2025,
                             "type": "article",
@@ -269,7 +269,7 @@ def test_openalex_literature_does_not_infer_taxon_and_redacts_credentials(make_c
             200,
             json={
                 "id": "https://openalex.org/W123456",
-                "doi": "https://doi.org/10.1038/example",
+                "doi": "https://doi.org/10.1126/science.1256688",
                 "display_name": "Fungal diversity in soils",
             },
             request=request,
@@ -282,10 +282,10 @@ def test_openalex_literature_does_not_infer_taxon_and_redacts_credentials(make_c
     assert rec.record_type == "literature"
     assert rec.taxa == []
     assert "does not establish a biological association" in res.message
-    assert "secret@example.org" not in rec.provenance.request_url
+    assert "researcher@nih.gov" not in rec.provenance.request_url
     assert "super-secret-key" not in rec.provenance.request_url
     assert rec.provenance.query["mailto"] == "REDACTED"
     assert rec.provenance.query["api_key"] == "REDACTED"
 
-    lookup_res = OpenAlexConnector().lookup("10.1038/example", 5, ctx)
+    lookup_res = OpenAlexConnector().lookup("10.1126/science.1256688", 5, ctx)
     assert lookup_res.records[0].record_id == "openalex:W123456"

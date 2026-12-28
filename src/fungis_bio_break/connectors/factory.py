@@ -10,6 +10,7 @@ from fungis_bio_break.connectors.clinicaltrials_gov import ClinicalTrialsGovConn
 from fungis_bio_break.connectors.crossref import CrossrefConnector
 from fungis_bio_break.connectors.dailymed import DailyMedConnector
 from fungis_bio_break.connectors.europe_pmc import EuropePMCConnector
+from fungis_bio_break.connectors.fda_crl import FDACRLArchiveConnector
 from fungis_bio_break.connectors.gbif import GBIFConnector
 from fungis_bio_break.connectors.globi import GloBIConnector
 from fungis_bio_break.connectors.gnverifier import GlobalNamesVerifierConnector
@@ -37,6 +38,7 @@ CONNECTORS: dict[str, type[BaseConnector]] = {
     "crossref": CrossrefConnector,
     "dailymed": DailyMedConnector,
     "europe-pmc": EuropePMCConnector,
+    "fda-crl-archive": FDACRLArchiveConnector,
     "gbif": GBIFConnector,
     "global-names-verifier": GlobalNamesVerifierConnector,
     "globi": GloBIConnector,

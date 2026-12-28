@@ -12,17 +12,17 @@ def test_exported_record_schema_validates_a_real_model_instance():
     schema = json.loads((ROOT / "schemas/assertion-record.schema.json").read_text())
     Draft202012Validator.check_schema(schema)
     record = AssertionRecord(
-        record_id="example:123",
-        source="example",
+        record_id="gbif:123",
+        source="gbif",
         source_record_id="123",
-        record_type="test",
+        record_type="taxon",
         provenance=Provenance(
-            source="example",
-            source_homepage="https://example.org",
-            request_url="https://example.org/api",
+            source="gbif",
+            source_homepage="https://www.gbif.org",
+            request_url="https://api.gbif.org/v1/species/match",
             query={},
-            connector_version="0.1.0",
-            license_note="Test only",
+            connector_version="0.8.0",
+            license_note="CC BY 4.0",
         ),
     )
     Draft202012Validator(schema).validate(record.model_dump(mode="json"))
@@ -30,7 +30,7 @@ def test_exported_record_schema_validates_a_real_model_instance():
 
 def test_all_exported_schemas_are_draft_2020_12_valid():
     paths = sorted((ROOT / "schemas").glob("*.schema.json"))
-    assert len(paths) == 17
+    assert len(paths) == 20
     for path in paths:
         Draft202012Validator.check_schema(json.loads(path.read_text()))
 
@@ -121,7 +121,7 @@ def test_v03_v04_v05_exported_schemas_validate_real_instances():
     Draft202012Validator(model_schema).validate(model_spec.model_dump(mode="json"))
 
     ver_report = VerificationReport(
-        target_path="runs/example",
+        target_path="runs/gbif-pleurotus",
         artifact_type="run",
         verified=True,
         sha256_verified_files=1,

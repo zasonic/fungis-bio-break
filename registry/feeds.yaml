@@ -1,0 +1,161 @@
+feeds_version: 1
+reviewed_at: '2026-12-27'
+policy: >-
+  Official zero-auth public RSS 2.0, Atom 1.0, and incremental REST delta feeds for continuous
+  discovery of fungal, yeast, bacterial, clinical-trial, and FDA regulatory updates. Arbitrary
+  ad-hoc feeds can also be crawled without editing this file via `fbb feeds crawl --url <URL>`
+  or `fbb feeds crawl --topic <TERM> --since <YYYY-MM-DD>`.
+feeds:
+- id: ctgov-antifungal-rss
+  source_id: clinicaltrials-gov
+  title: ClinicalTrials.gov Antifungal Study Updates (RSS)
+  protocol: rss_atom
+  feed_url: https://clinicaltrials.gov/api/rss?intr=antifungal&dateField=LastUpdatePostDate
+  default_params: {}
+  topic_category: clinical_trials
+  organism_groups:
+  - fungi
+  - yeast
+  license: Public domain (U.S. NLM / ClinicalTrials.gov)
+  license_verified: true
+  notes: Tracks newly posted or updated antifungal intervention clinical trials.
+- id: ctgov-antibacterial-rss
+  source_id: clinicaltrials-gov
+  title: ClinicalTrials.gov Antibiotic Study Updates (RSS)
+  protocol: rss_atom
+  feed_url: https://clinicaltrials.gov/api/rss?intr=antibiotic&dateField=LastUpdatePostDate
+  default_params: {}
+  topic_category: clinical_trials
+  organism_groups:
+  - bacteria
+  license: Public domain (U.S. NLM / ClinicalTrials.gov)
+  license_verified: true
+  notes: Tracks newly posted or updated antibacterial intervention clinical trials.
+- id: ctgov-microbiome-lbp-rss
+  source_id: clinicaltrials-gov
+  title: ClinicalTrials.gov Microbiota & LBP Study Updates (RSS)
+  protocol: rss_atom
+  feed_url: https://clinicaltrials.gov/api/rss?intr=microbiota&dateField=LastUpdatePostDate
+  default_params: {}
+  topic_category: clinical_trials
+  organism_groups:
+  - bacteria
+  - fungi
+  license: Public domain (U.S. NLM / ClinicalTrials.gov)
+  license_verified: true
+  notes: Tracks live biotherapeutic product (LBP) and microbiota clinical trial updates.
+- id: ctgov-delta-api
+  source_id: clinicaltrials-gov
+  title: ClinicalTrials.gov API v2 Incremental Delta Feed
+  protocol: ctgov_delta_api
+  feed_url: https://clinicaltrials.gov/api/v2/studies
+  default_params:
+    query.term: antifungal OR antibiotic OR microbiota
+  topic_category: clinical_trials
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  license: Public domain (U.S. NLM / ClinicalTrials.gov)
+  license_verified: true
+  notes: Cursor-paginated REST delta using AREA[LastUpdatePostDate]RANGE[<since>,MAX]; override query via --topic.
+- id: dailymed-spl-rss
+  source_id: dailymed
+  title: DailyMed Updated Drug Labels (RSS)
+  protocol: rss_atom
+  feed_url: https://dailymed.nlm.nih.gov/dailymed/rss.cfm
+  default_params: {}
+  topic_category: regulatory_labels
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  license: Public domain (U.S. NLM DailyMed SPL)
+  license_verified: true
+  notes: Captures updated CDER and CBER SPL drug labeling including LBPs.
+- id: fda-drugs-whats-new-rss
+  source_id: openfda
+  title: FDA Drugs — What's New (RSS)
+  protocol: rss_atom
+  feed_url: https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/drugs/rss.xml
+  default_params: {}
+  topic_category: regulatory_news
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  license: Public domain (U.S. FDA)
+  license_verified: true
+  notes: Official FDA CDER updates, guidance announcements, and regulatory milestones.
+- id: fda-recalls-rss
+  source_id: openfda
+  title: FDA Recalls, Market Withdrawals & Safety Alerts (RSS)
+  protocol: rss_atom
+  feed_url: https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/recalls/rss.xml
+  default_params: {}
+  topic_category: regulatory_recalls
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  license: Public domain (U.S. FDA)
+  license_verified: true
+  notes: Continuous discovery of Module 3 CMC manufacturing recalls and safety withdrawals.
+- id: fda-medwatch-rss
+  source_id: openfda
+  title: FDA MedWatch Safety Alerts (RSS)
+  protocol: rss_atom
+  feed_url: https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml
+  default_params: {}
+  topic_category: safety_alerts
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  license: Public domain (U.S. FDA)
+  license_verified: true
+  notes: Post-marketing adverse event communications and labeling safety changes.
+- id: fda-press-releases-rss
+  source_id: openfda
+  title: FDA Press Releases & Announcements (RSS)
+  protocol: rss_atom
+  feed_url: https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml
+  default_params: {}
+  topic_category: regulatory_press
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  license: Public domain (U.S. FDA)
+  license_verified: true
+  notes: FDA approvals, advisory committee outcomes, and major regulatory decisions.
+- id: openfda-crl-delta-api
+  source_id: fda-crl-archive
+  title: openFDA Transparency Complete Response Letters Delta Feed
+  protocol: openfda_crl_delta_api
+  feed_url: https://api.fda.gov/transparency/crl.json
+  default_params:
+    search: letter_type:"COMPLETE RESPONSE"
+  topic_category: regulatory_crl
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  license: Public domain (U.S. FDA Transparency CRL API)
+  license_verified: true
+  notes: Discovers publicly disclosed FDA Complete Response Letters with automated eCTD deficiency tagging.
+- id: europe-pmc-microbial-pharma-delta
+  source_id: europe-pmc
+  title: Europe PMC Microbial Therapeutics & Preprints Delta Feed
+  protocol: europe_pmc_delta_api
+  feed_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search
+  default_params:
+    query: (antifungal OR antibacterial OR "live biotherapeutic") AND (trial OR FDA)
+  topic_category: literature_and_preprints
+  organism_groups:
+  - fungi
+  - yeast
+  - bacteria
+  license: CC BY / mixed publisher terms (metadata open; verify per-article reuse rights)
+  license_verified: true
+  notes: Cursor-paginated FIRST_PDATE window covering peer-reviewed articles and SRC:PPR preprints.

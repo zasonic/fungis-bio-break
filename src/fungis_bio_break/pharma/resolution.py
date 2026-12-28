@@ -158,6 +158,9 @@ class PharmaceuticalEntityResolver:
         chembl_id: str | None = None,
         inchikey: str | None = None,
         fda_app: str | None = None,
+        resolve_live: bool = False,
+        output_root: Path | None = None,
+        commercial_safe: bool = False,
     ) -> tuple[CanonicalDrug, list[AmbiguousEntityMatch]]:
         """Resolve a drug string or identifier deterministically before approximate matching."""
 
@@ -253,6 +256,21 @@ class PharmaceuticalEntityResolver:
                 ambiguous.append(match)
                 self.ambiguous_queue.append(match)
 
+        # 4. Dynamic zero-hardcode live resolution across RxNorm, ChEMBL, PubChem, and openFDA
+        if resolve_live and clean:
+            live_drug = resolve_drug_live(
+                clean,
+                rxcui=rxcui,
+                chembl_id=chembl_id,
+                inchikey=inchikey,
+                fda_app=fda_app,
+                output_root=output_root,
+                commercial_safe=commercial_safe,
+            )
+            if live_drug is not None:
+                self._catalog[live_drug.drug_id] = live_drug
+                return live_drug, ambiguous
+
         # Unregistered novel query: mint deterministic provisional identity without false merging
         slug = re.sub(r"[^a-z0-9]+", "-", clean.lower()).strip("-") or "unknown"
         provisional = CanonicalDrug(
@@ -267,6 +285,133 @@ class PharmaceuticalEntityResolver:
             resolution_confidence=0.5 if ambiguous else 0.85,
         )
         return provisional, ambiguous
+
+
+def resolve_drug_live(
+    query: str,
+    *,
+    rxcui: str | None = None,
+    chembl_id: str | None = None,
+    inchikey: str | None = None,
+    fda_app: str | None = None,
+    output_root: Path | None = None,
+    commercial_safe: bool = False,
+) -> CanonicalDrug | None:
+    """Dynamically resolve any pharmaceutical via live zero-auth RxNorm, ChEMBL, PubChem, and openFDA APIs."""
+
+    import tempfile
+
+    from fungis_bio_break.runner import execute
+
+    clean = query.strip()
+    if not clean:
+        return None
+    opts = {"commercial_safe": True} if commercial_safe else {}
+    resolved_rxcui = rxcui
+    resolved_chembl = chembl_id
+    resolved_cid: str | None = None
+    resolved_inchikey = inchikey
+    resolved_unii: str | None = None
+    canonical_name = clean
+    generics: list[str] = [clean.lower()]
+    brands: list[str] = []
+    apps: list[str] = [fda_app] if fda_app else []
+    saw_authority_id = bool(rxcui or chembl_id or inchikey or fda_app)
+
+    def _run_lookup(src: str, root: Path) -> list[AssertionRecord]:
+        try:
+            rdir, _ = execute("lookup", [src], clean, limit=3, output_root=root, options=opts)
+            rec_path = rdir / "records.jsonl"
+            if not rec_path.exists():
+                return []
+            return [
+                AssertionRecord.model_validate_json(ln)
+                for ln in rec_path.read_text(encoding="utf-8").splitlines()
+                if ln.strip()
+            ]
+        except Exception:
+            return []
+
+    def _harvest(root: Path) -> None:
+        nonlocal resolved_rxcui, resolved_chembl, resolved_cid, resolved_inchikey, resolved_unii
+        nonlocal canonical_name, saw_authority_id
+        for rec in _run_lookup("rxnorm", root):
+            attrs = rec.attributes
+            if attrs.get("rxcui") and not resolved_rxcui:
+                resolved_rxcui = str(attrs["rxcui"])
+                saw_authority_id = True
+            if rec.title:
+                canonical_name = rec.title
+                generics.append(rec.title.lower())
+            for s in attrs.get("synonyms") or []:
+                if isinstance(s, str) and s.strip():
+                    generics.append(s.strip().lower())
+            for b in attrs.get("brand_names") or []:
+                if isinstance(b, str) and b.strip():
+                    brands.append(b.strip())
+            if attrs.get("unii") and not resolved_unii:
+                resolved_unii = str(attrs["unii"])
+
+        for rec in _run_lookup("chembl", root):
+            attrs = rec.attributes
+            if attrs.get("molecule_chembl_id") and not resolved_chembl:
+                resolved_chembl = str(attrs["molecule_chembl_id"])
+                saw_authority_id = True
+            elif rec.source_record_id.upper().startswith("CHEMBL") and not resolved_chembl:
+                resolved_chembl = rec.source_record_id.upper()
+                saw_authority_id = True
+            if attrs.get("inchikey") and not resolved_inchikey:
+                resolved_inchikey = str(attrs["inchikey"])
+            if rec.title and canonical_name == clean:
+                canonical_name = rec.title
+
+        for rec in _run_lookup("pubchem", root):
+            attrs = rec.attributes
+            if attrs.get("cid") and not resolved_cid:
+                resolved_cid = str(attrs["cid"])
+                saw_authority_id = True
+            if attrs.get("inchikey") and not resolved_inchikey:
+                resolved_inchikey = str(attrs["inchikey"])
+                saw_authority_id = True
+
+        for rec in _run_lookup("openfda", root):
+            attrs = rec.attributes
+            if attrs.get("application_number"):
+                apps.append(str(attrs["application_number"]))
+                saw_authority_id = True
+            for b in attrs.get("brand_names") or []:
+                if isinstance(b, str) and b.strip():
+                    brands.append(b.strip())
+            for g in attrs.get("generic_names") or []:
+                if isinstance(g, str) and g.strip():
+                    generics.append(g.strip().lower())
+            for u in attrs.get("unii") or []:
+                if isinstance(u, str) and u.strip() and not resolved_unii:
+                    resolved_unii = u.strip()
+
+    if output_root is not None:
+        _harvest(output_root / "resolve-live")
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            _harvest(Path(tmp))
+
+    if not saw_authority_id:
+        return None
+    slug = re.sub(r"[^a-z0-9]+", "-", canonical_name.lower()).strip("-") or "unknown"
+    return CanonicalDrug(
+        drug_id=f"drug:{slug}",
+        canonical_name=canonical_name,
+        rxcui=resolved_rxcui,
+        chembl_id=resolved_chembl,
+        pubchem_cid=resolved_cid,
+        inchikey=resolved_inchikey,
+        unii=resolved_unii,
+        generic_names=list(dict.fromkeys(generics)),
+        brand_names=list(dict.fromkeys(brands)),
+        fda_application_numbers=list(dict.fromkeys(apps)),
+        resolution_method="deterministic_id",
+        resolution_confidence=0.98,
+    )
 
 
 def deduplicate_study_families(records: list[AssertionRecord]) -> list[StudyFamily]:

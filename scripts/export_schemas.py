@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from fungis_bio_break.crosswalk import CrosswalkReport  # noqa: E402
+from fungis_bio_break.feeds import FeedCrawlReport, FeedSpec  # noqa: E402
 from fungis_bio_break.fetch import DownloadRecipe, FetchManifest  # noqa: E402
+from fungis_bio_break.migrate import MigrationBundleManifest  # noqa: E402
 from fungis_bio_break.models import AssertionRecord, RunManifest, SourceSpec, SourceStatus  # noqa: E402
 from fungis_bio_break.models_hub import ModelSpec  # noqa: E402
 from fungis_bio_break.packs import DomainPack, PackRunManifest  # noqa: E402
@@ -32,7 +34,10 @@ MODELS = {
     "crosswalk-report.schema.json": CrosswalkReport,
     "domain-pack.schema.json": DomainPack,
     "download-recipe.schema.json": DownloadRecipe,
+    "feed-crawl-report.schema.json": FeedCrawlReport,
+    "feed-spec.schema.json": FeedSpec,
     "fetch-manifest.schema.json": FetchManifest,
+    "migration-bundle-manifest.schema.json": MigrationBundleManifest,
     "model-spec.schema.json": ModelSpec,
     "outcome-classification.schema.json": OutcomeClassification,
     "pack-run-manifest.schema.json": PackRunManifest,

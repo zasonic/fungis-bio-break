@@ -168,15 +168,18 @@ class OpenFDAConnector(BaseConnector):
 
         quoted = clean.replace('"', "")
         df_expr = (
-            f'openfda.generic_name:"{quoted}"+openfda.brand_name:"{quoted}"'
-            f'+products.brand_name:"{quoted}"+products.active_ingredients.name:"{quoted}"'
+            f'openfda.generic_name:"{quoted}" OR openfda.brand_name:"{quoted}"'
+            f' OR products.brand_name:"{quoted}" OR products.active_ingredients.name:"{quoted}"'
         )
         df_items, df_prov, u1 = self._safe_fda_get(ctx, "drugsfda", df_expr, cap, "drugsfda")
         urls.append(u1)
         if df_prov:
             records.extend(self._parse_drugsfda(i, df_prov) for i in df_items)
 
-        lbl_expr = f'openfda.generic_name:"{quoted}"+openfda.brand_name:"{quoted}"+openfda.substance_name:"{quoted}"'
+        lbl_expr = (
+            f'openfda.generic_name:"{quoted}" OR openfda.brand_name:"{quoted}"'
+            f' OR openfda.substance_name:"{quoted}"'
+        )
         lbl_items, lbl_prov, u2 = self._safe_fda_get(ctx, "label", lbl_expr, min(cap, 5), "label")
         urls.append(u2)
         if lbl_prov:

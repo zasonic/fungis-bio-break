@@ -1,6 +1,6 @@
 {
   "name": "fungis-bio-break",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Provenance-first fungal, yeast, bacterial, and archaeal biodiversity and pharmaceutical research intelligence CLI, atlas, bitemporal evidence warehouse, and MCP server.",
   "license": "MIT",
   "homepage": "https://github.com/zasonic/fungis-bio-break",
